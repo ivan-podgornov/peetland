@@ -2,6 +2,7 @@ import type { AchieveAngleOptions, GoToCoordsOptions } from '@peetland/game';
 import type { ParallelTaskOptions, PrimitiveTask, Task } from '@peetland/htn';
 import type { Booze, Food, Item } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
+import type { PlaceData } from '@peetland/places';
 
 import type { AddItemTaskOptions } from './add-item-task';
 import type { AddictionsConsumeTaskOptions } from './addictions-consume-task';
@@ -31,6 +32,8 @@ export interface INpcTaskFactory {
   rememberFact(options: RememberFactTaskOptions): NpcPrimitiveTask;
   /** Убедиться, что место свободно (см. EnsurePlaceFreeTask) */
   ensurePlaceFree(options: EnsurePlaceFreeTaskOptions): NpcPrimitiveTask;
+  /** Подойти к месту, если оно свободно (см. ApproachPlaceTask) */
+  approachPlace(options: ApproachPlaceTaskOptions): Task<NpcState, NpcContext>;
   /** Сообщить психике о поступке (см. PsycheReactTask) */
   psycheReact(options: PsycheReactTaskOptions): NpcPrimitiveTask;
   /** Сообщить потребностям о занятии (см. NeedsPerformTask) */
@@ -48,6 +51,18 @@ export interface INpcTaskFactory {
   /** Выпить пойло из инвентаря там, где NPC стоит (см. DrinkTask) */
   drink(options: DrinkTaskOptions): Task<NpcState, NpcContext>;
 }
+
+/** Опции подхода к месту: финальный радиус — как у goToCoords, координаты, идентификатор и угол берутся из места */
+export type ApproachPlaceTaskOptions = Omit<GoToCoordsOptions, 'coords'> & {
+  /** Место, к которому нужно подойти */
+  place: PlaceData;
+  /** На каком расстоянии от места начинается проверка свободности, в метрах */
+  approachRadius: number;
+  /** На каком расстоянии от места проверка свободности повторяется, в метрах */
+  confirmRadius: number;
+  /** Допустимое отклонение от угла места, при котором можно считать, что NPC повернулся, в градусах */
+  facingTolerance: number;
+};
 
 export type PurchaseTaskOptions = {
   /** Какой предмет купить */

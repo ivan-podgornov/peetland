@@ -11,6 +11,7 @@ import { AddItemTask } from './add-item-task';
 import type { AddItemTaskOptions } from './add-item-task';
 import { AddictionsConsumeTask } from './addictions-consume-task';
 import type { AddictionsConsumeTaskOptions } from './addictions-consume-task';
+import { ApproachPlaceTask } from './approach-place-task';
 import { DrinkTask } from './drink-task';
 import { EatTask } from './eat-task';
 import { EnsurePlaceFreeTask } from './ensure-place-free-task';
@@ -30,6 +31,7 @@ import type { RemoveItemTaskOptions } from './remove-item-task';
 import { TryLuckTask } from './try-luck-task';
 import type { TryLuckTaskOptions } from './try-luck-task';
 import type {
+  ApproachPlaceTaskOptions,
   DrinkTaskOptions,
   EatTaskOptions,
   INpcTaskFactory,
@@ -103,6 +105,10 @@ export class NpcTaskFactory implements INpcTaskFactory {
 
   parallel(options: ParallelTaskOptions<NpcState, NpcContext>): NpcPrimitiveTask {
     return new ParallelTask(options);
+  }
+
+  approachPlace(options: ApproachPlaceTaskOptions): Task<NpcState, NpcContext> {
+    return new ApproachPlaceTask(options, { npcTaskFactory: this });
   }
 
   purchase(options: PurchaseTaskOptions): Task<NpcState, NpcContext> {

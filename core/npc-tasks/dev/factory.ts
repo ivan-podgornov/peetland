@@ -32,6 +32,7 @@ export function createNpcTaskFactory(factory: Partial<INpcTaskFactory> = {}): IN
     removeItem: (options) => real.removeItem(options),
     rememberFact: (options) => real.rememberFact(options),
     ensurePlaceFree: (options) => real.ensurePlaceFree(options),
+    approachPlace: (options) => real.approachPlace(options),
     psycheReact: (options) => real.psycheReact(options),
     needsPerform: (options) => real.needsPerform(options),
     addictionsConsume: (options) => real.addictionsConsume(options),

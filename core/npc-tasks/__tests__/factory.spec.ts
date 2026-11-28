@@ -177,6 +177,7 @@ describe('NpcTaskFactory', () => {
         completeRadius: 0.5,
         approachRadius: 30,
         confirmRadius: 5,
+        facingTolerance: 15,
       });
 
       expect(task).toBeInstanceOf(ApproachPlaceTask);

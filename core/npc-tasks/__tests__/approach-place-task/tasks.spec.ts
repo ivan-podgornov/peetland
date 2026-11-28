@@ -9,7 +9,7 @@ import { createApproachPlaceTask, createNpcTaskFactory, createStubNpcTask } from
 describe('ApproachPlaceTask', () => {
   describe('Метод approach-free-place', () => {
     describe('Задачи', () => {
-      it('Планирует подходы к месту с проверкой свободности между ними', () => {
+      it('Планирует подходы к месту с проверкой свободности между ними и поворот в конце', () => {
         const task = createApproachPlaceTask();
 
         expect(planTree(planSteps(task, NpcStateBuilder.default()) ?? [])).toStrictEqual(
@@ -21,6 +21,7 @@ describe('ApproachPlaceTask', () => {
                 .primitive('go-to-coords')
                 .primitive('ensure-place-free')
                 .primitive('go-to-coords')
+                .primitive('achieve-angle')
             )
             .build()
         );
@@ -42,6 +43,7 @@ describe('ApproachPlaceTask', () => {
           createNpcTaskFactory({
             goToCoords,
             ensurePlaceFree: vi.fn(),
+            achieveAngle: vi.fn(),
           })
         );
 
@@ -70,6 +72,7 @@ describe('ApproachPlaceTask', () => {
           createNpcTaskFactory({
             goToCoords,
             ensurePlaceFree: vi.fn(),
+            achieveAngle: vi.fn(),
           })
         );
 
@@ -91,6 +94,7 @@ describe('ApproachPlaceTask', () => {
           createNpcTaskFactory({
             ensurePlaceFree,
             goToCoords: vi.fn(),
+            achieveAngle: vi.fn(),
           })
         );
 
@@ -101,6 +105,31 @@ describe('ApproachPlaceTask', () => {
         expect(ensurePlaceFree).toHaveBeenNthCalledWith(2, {
           placeId: place.id,
           position: place.position,
+        });
+      });
+
+      it('Поворачивается на угол места после финального подхода', () => {
+        const place = createPlace({
+          id: 'place-1',
+          angle: 90,
+        });
+        const achieveAngle = vi.fn(() => createStubNpcTask('achieve-angle'));
+
+        createApproachPlaceTask(
+          {
+            place,
+            facingTolerance: 15,
+          },
+          createNpcTaskFactory({
+            achieveAngle,
+            goToCoords: vi.fn(),
+            ensurePlaceFree: vi.fn(),
+          })
+        );
+
+        expect(achieveAngle).toHaveBeenCalledExactlyOnceWith({
+          angle: 90,
+          tolerance: 15,
         });
       });
     });

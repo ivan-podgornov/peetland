@@ -17,8 +17,8 @@ export class ApproachPlaceTask implements CompoundTask<NpcState, NpcContext> {
   readonly methods: Method<NpcState, NpcContext>[];
 
   constructor(options: ApproachPlaceTaskOptions, deps: ApproachPlaceTaskDeps) {
-    const { place, completeRadius, approachRadius, confirmRadius } = options;
-    const { id: placeId, position } = place;
+    const { place, completeRadius, approachRadius, confirmRadius, facingTolerance } = options;
+    const { id: placeId, position, angle } = place;
     const { npcTaskFactory } = deps;
 
     this.methods = [
@@ -45,6 +45,10 @@ export class ApproachPlaceTask implements CompoundTask<NpcState, NpcContext> {
           npcTaskFactory.goToCoords({
             coords: position,
             completeRadius,
+          }),
+          npcTaskFactory.achieveAngle({
+            angle,
+            tolerance: facingTolerance,
           }),
         ],
       },

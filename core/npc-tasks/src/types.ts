@@ -52,7 +52,7 @@ export interface INpcTaskFactory {
   drink(options: DrinkTaskOptions): Task<NpcState, NpcContext>;
 }
 
-/** Опции подхода к месту: финальный радиус — как у goToCoords, координаты и идентификатор берутся из места */
+/** Опции подхода к месту: финальный радиус — как у goToCoords, координаты, идентификатор и угол берутся из места */
 export type ApproachPlaceTaskOptions = Omit<GoToCoordsOptions, 'coords'> & {
   /** Место, к которому нужно подойти */
   place: PlaceData;
@@ -60,6 +60,8 @@ export type ApproachPlaceTaskOptions = Omit<GoToCoordsOptions, 'coords'> & {
   approachRadius: number;
   /** На каком расстоянии от места проверка свободности повторяется, в метрах */
   confirmRadius: number;
+  /** Допустимое отклонение от угла места, при котором можно считать, что NPC повернулся, в градусах */
+  facingTolerance: number;
 };
 
 export type PurchaseTaskOptions = {

@@ -4,7 +4,6 @@ import type { PlayAnimationTaskOptions } from '@peetland/npc-tasks';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { PlaceType } from '@peetland/places';
 import { createPlace } from '@peetland/places/dev';
-import { createMockedRandom } from '@peetland/random/dev';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -68,16 +67,21 @@ describe('BegTask', () => {
         );
       });
 
-      it('Место выбирает рандом, а не ближайшее', () => {
+      it('Место выбирает ближайшее к NPC из не занятых по памяти', () => {
         const spot = createPlace({ type: PlaceType.BeggingSpot });
-        const random = createMockedRandom(false);
+        const places = createPlacesWithBeggingSpot(spot);
+        const state = new NpcStateBuilder().withPosition(1, 2, 3).build();
 
-        plan(
-          createBegTask(createPlacesWithBeggingSpot(spot), undefined, random),
-          NpcStateBuilder.default()
+        plan(createBegTask(places), state);
+
+        expect(places.findNearestAmong).toHaveBeenCalledWith(
+          {
+            x: 1,
+            y: 2,
+            z: 3,
+          },
+          [spot]
         );
-
-        expect(random.pick).toHaveBeenCalledExactlyOnceWith([spot]);
       });
 
       it('Подходит к месту, которое выбрал рандом', () => {

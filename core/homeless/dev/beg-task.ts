@@ -13,8 +13,6 @@ import {
   createMockedTraitFactory,
 } from '@peetland/psyche/dev';
 import type { PsycheBuilder } from '@peetland/psyche/dev';
-import type { IRandom } from '@peetland/random';
-import { createMockedRandom } from '@peetland/random/dev';
 import { vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
@@ -59,13 +57,11 @@ export function withBeggingTraits(
 /** Создаёт задачу попрошайничества с настоящей фабрикой примитивов, если другая не передана */
 export function createBegTask(
   places: IPlaces,
-  npcTaskFactory: INpcTaskFactory = createNpcTaskFactory(),
-  random: IRandom = createMockedRandom(false)
+  npcTaskFactory: INpcTaskFactory = createNpcTaskFactory()
 ): BegTask {
   return new BegTask({
     npcTaskFactory,
     places,
-    random,
   });
 }
 
@@ -75,6 +71,7 @@ export function createPlacesWithBeggingSpot(
 ) {
   return createMockedPlaces({
     filter: vi.fn(() => [spot]),
+    findNearestAmong: vi.fn(() => spot),
   });
 }
 

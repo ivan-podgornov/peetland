@@ -6,7 +6,6 @@ import { PlaceType } from '@peetland/places';
 import type { IPlaces, PlaceData } from '@peetland/places';
 import { Deed, Feeling } from '@peetland/psyche';
 import type { IPsyche, IReadonlyPsyche } from '@peetland/psyche';
-import type { IRandom } from '@peetland/random';
 
 import {
   BEGGING_CHANCE,
@@ -19,7 +18,6 @@ export type BegTaskDeps = {
   /** Места мира. Попрошайничают в местах типа PlaceType.BeggingSpot */
   places: IPlaces;
   npcTaskFactory: INpcTaskFactory;
-  random: IRandom;
 };
 
 /**
@@ -66,13 +64,19 @@ export class BegTask implements CompoundTask<NpcState, NpcContext> {
    * для попрошайничества, не занятое по памяти
    */
   private canBeg(state: NpcState): boolean {
-    return this.countRewards(state.self.psyche) > 0 && this.findFreeSpots(state).length > 0;
+    return (
+      this.countRewards(state.self.psyche) > 0 && this.findNearestFreeSpot(state) !== undefined
+    );
   }
 
-  /** Собирает задачи захода к случайному свободному месту для попрошайничества */
+  /** Собирает задачи захода к ближайшему свободному месту для попрошайничества */
   private begAtFreeSpot(state: NpcState): Task<NpcState, NpcContext>[] {
-    const { npcTaskFactory, random } = this.deps;
-    const spot = random.pick(this.findFreeSpots(state));
+    const { npcTaskFactory } = this.deps;
+    const spot = this.findNearestFreeSpot(state);
+
+    if (!spot) {
+      throw new Error('Предусловие пройдено, а свободного места для попрошайничества нет');
+    }
 
     const tasks: Task<NpcState, NpcContext>[] = [
       npcTaskFactory.approachPlace({
@@ -118,9 +122,9 @@ export class BegTask implements CompoundTask<NpcState, NpcContext> {
     return tasks;
   }
 
-  /** Возвращает места для попрошайничества, не занятые по памяти */
-  private findFreeSpots(state: NpcState): readonly PlaceData[] {
-    return this.places.filter(
+  /** Возвращает ближайшее к актору место для попрошайничества, не занятое по памяти */
+  private findNearestFreeSpot(state: NpcState): PlaceData | undefined {
+    const freeSpots = this.places.filter(
       {
         type: PlaceType.BeggingSpot,
         rules: [
@@ -132,6 +136,8 @@ export class BegTask implements CompoundTask<NpcState, NpcContext> {
       },
       state
     );
+
+    return this.places.findNearestAmong(state.self.actor.position, freeSpots);
   }
 
   /**

@@ -8712,12 +8712,17 @@ ____exports.PlaceType.BeggingSpot = "begging-spot"
 ____exports.PlaceType.MealSpot = "meal-spot"
 return ____exports
  end,
+["core.places.src.filter"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+return ____exports
+ end,
 ["core.places.src.places"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
-local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__ArraySlice = ____lualib.__TS__ArraySlice
 local __TS__ArrayReduce = ____lualib.__TS__ArrayReduce
+local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__ArraySome = ____lualib.__TS__ArraySome
 local ____exports = {}
 ____exports.Places = __TS__Class()
@@ -8728,17 +8733,20 @@ function Places.prototype.____constructor(self, options, deps)
     self.deps = deps
 end
 function Places.prototype.ofType(self, ____type)
-    return __TS__ArrayFilter(
-        self.places,
-        function(____, place) return place.type == ____type end
-    )
+    return self:filter({type = ____type, rules = {}})
 end
 function Places.prototype.findNearest(self, position, ____type)
+    return self:findNearestAmong(
+        position,
+        self:ofType(____type)
+    )
+end
+function Places.prototype.findNearestAmong(self, position, places)
     local ____self_deps_0 = self.deps
     local geometry = ____self_deps_0.geometry
-    local ____temp_1 = self:ofType(____type)
-    local first = ____temp_1[1]
-    local rest = __TS__ArraySlice(____temp_1, 1)
+    local ____places_1 = places
+    local first = ____places_1[1]
+    local rest = __TS__ArraySlice(____places_1, 1)
     if not first then
         return nil
     end
@@ -8752,9 +8760,40 @@ function Places.prototype.findNearest(self, position, ____type)
         first
     )
 end
+function Places.prototype.filter(self, query, state)
+    local places = __TS__ArrayFilter(
+        self.places,
+        function(____, place) return place.type == query.type end
+    )
+    if not state then
+        return places
+    end
+    local memory = state.self.memory
+    local time = state.world.time:getState()
+    return __TS__ArrayFilter(
+        places,
+        function(____, place) return not self:isExcluded({place = place, rules = query.rules, memory = memory, time = time}) end
+    )
+end
+function Places.prototype.isExcluded(self, options)
+    local ____options_2 = options
+    local place = ____options_2.place
+    local rules = ____options_2.rules
+    local memory = ____options_2.memory
+    local time = ____options_2.time
+    local ____self_deps_3 = self.deps
+    local timeSpan = ____self_deps_3.timeSpan
+    return __TS__ArraySome(
+        rules,
+        function(____, rule) return __TS__ArraySome(
+            memory:recall(rule.factType),
+            function(____, fact) return fact.details.placeId == place.id and not timeSpan:hasPassed(fact.rememberedAt, time, rule.laterThan) end
+        ) end
+    )
+end
 function Places.prototype.isNear(self, position, ____type, radius)
-    local ____self_deps_2 = self.deps
-    local geometry = ____self_deps_2.geometry
+    local ____self_deps_4 = self.deps
+    local geometry = ____self_deps_4.geometry
     return __TS__ArraySome(
         self:ofType(____type),
         function(____, place) return geometry:isWithinRadius3d(position, place.position, radius) end
@@ -10929,6 +10968,8 @@ local PsycheFactory = ____psyche.PsycheFactory
 local ____random = require("toolkit.random.src.index")
 local Random = ____random.Random
 local ____timings = require("toolkit.timings.src.index")
+local TimeSpan = ____timings.TimeSpan
+local ____timings = require("toolkit.timings.src.index")
 local Timer = ____timings.Timer
 local ____actor_2Dnpc_2Dregistry = require("core.world.src.actor-npc-registry")
 local ActorNpcRegistry = ____actor_2Dnpc_2Dregistry.ActorNpcRegistry
@@ -10975,7 +11016,13 @@ function World.prototype.bigBang(self)
         end
         local placesFactory = ____self_deps_1.placesFactory
         if placesFactory == nil then
-            placesFactory = __TS__New(PlacesFactory, {geometry = game.geometry})
+            placesFactory = __TS__New(
+                PlacesFactory,
+                {
+                    geometry = game.geometry,
+                    timeSpan = __TS__New(TimeSpan)
+                }
+            )
         end
         local actorNpcRegistry = ____self_deps_1.actorNpcRegistry
         if actorNpcRegistry == nil then

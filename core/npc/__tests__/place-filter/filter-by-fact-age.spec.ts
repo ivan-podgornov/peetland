@@ -20,7 +20,7 @@ const SHOP_QUERY: PlaceQuery = {
 
 describe('PlaceFilter', () => {
   describe('#filter', () => {
-    it('Если у места нет фактов из правил, место проходит фильтр', () => {
+    it('Если в памяти нет фактов о месте, место проходит фильтр', () => {
       const shop = createPlace({ id: 'place-1' });
       const filter = new PlaceFilter({ places: createPlaces([shop]) });
 
@@ -32,7 +32,7 @@ describe('PlaceFilter', () => {
       expect(places).toEqual([shop]);
     });
 
-    it('Если факт места старше TTL из правила, место проходит фильтр', () => {
+    it('Если память содержит факт о месте старше TTL, место проходит фильтр', () => {
       const now = {
         day: 2,
         hours: 14,
@@ -59,7 +59,7 @@ describe('PlaceFilter', () => {
       expect(places).toEqual([shop]);
     });
 
-    it('Если факт места свежее TTL из правила, место отфильтровывается', () => {
+    it('Если память содержит факт о месте свежее TTL, место отфильтровывается', () => {
       const now = {
         day: 2,
         hours: 14,
@@ -86,7 +86,7 @@ describe('PlaceFilter', () => {
       expect(places).toEqual([]);
     });
 
-    it('Возраст факта через полночь считается от смены дня, а не от разницы времени суток', () => {
+    it('Если память содержит факт о месте, запомненный до полуночи, возраст факта считается от смены дня', () => {
       const memory = new Memory();
       memory.remember({
         type: 'placeTaken',

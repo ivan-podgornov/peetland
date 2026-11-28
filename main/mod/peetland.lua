@@ -9485,6 +9485,44 @@ return ____exports
 local ____exports = {}
 return ____exports
  end,
+["core.npc-tasks.src.approach-place-task"] = function(...) 
+local ____lualib = require("lualib_bundle")
+local __TS__Class = ____lualib.__TS__Class
+local ____exports = {}
+--- Подойти к месту, если оно свободно: на дальнем и на ближнем подходе NPC убеждается, что место
+-- никто не занял, и только затем подходит вплотную
+____exports.ApproachPlaceTask = __TS__Class()
+local ApproachPlaceTask = ____exports.ApproachPlaceTask
+ApproachPlaceTask.name = "ApproachPlaceTask"
+function ApproachPlaceTask.prototype.____constructor(self, options, deps)
+    self.name = "approach-place"
+    local ____options_0 = options
+    local place = ____options_0.place
+    local completeRadius = ____options_0.completeRadius
+    local approachRadius = ____options_0.approachRadius
+    local confirmRadius = ____options_0.confirmRadius
+    local facingTolerance = ____options_0.facingTolerance
+    local ____place_1 = place
+    local placeId = ____place_1.id
+    local position = ____place_1.position
+    local angle = ____place_1.angle
+    local ____deps_2 = deps
+    local npcTaskFactory = ____deps_2.npcTaskFactory
+    self.methods = {{
+        name = "approach-free-place",
+        preconditions = function() return true end,
+        tasks = {
+            npcTaskFactory:goToCoords({coords = position, completeRadius = approachRadius}),
+            npcTaskFactory:ensurePlaceFree({placeId = placeId, position = position}),
+            npcTaskFactory:goToCoords({coords = position, completeRadius = confirmRadius}),
+            npcTaskFactory:ensurePlaceFree({placeId = placeId, position = position}),
+            npcTaskFactory:goToCoords({coords = position, completeRadius = completeRadius}),
+            npcTaskFactory:achieveAngle({angle = angle, tolerance = facingTolerance})
+        }
+    }}
+end
+return ____exports
+ end,
 ["core.npc-tasks.src.drink-task"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
@@ -9634,6 +9672,8 @@ local ____add_2Ditem_2Dtask = require("core.npc-tasks.src.add-item-task")
 local AddItemTask = ____add_2Ditem_2Dtask.AddItemTask
 local ____addictions_2Dconsume_2Dtask = require("core.npc-tasks.src.addictions-consume-task")
 local AddictionsConsumeTask = ____addictions_2Dconsume_2Dtask.AddictionsConsumeTask
+local ____approach_2Dplace_2Dtask = require("core.npc-tasks.src.approach-place-task")
+local ApproachPlaceTask = ____approach_2Dplace_2Dtask.ApproachPlaceTask
 local ____drink_2Dtask = require("core.npc-tasks.src.drink-task")
 local DrinkTask = ____drink_2Dtask.DrinkTask
 local ____eat_2Dtask = require("core.npc-tasks.src.eat-task")
@@ -9702,6 +9742,9 @@ function NpcTaskFactory.prototype.tryLuck(self, options)
 end
 function NpcTaskFactory.prototype.parallel(self, options)
     return __TS__New(ParallelTask, options)
+end
+function NpcTaskFactory.prototype.approachPlace(self, options)
+    return __TS__New(ApproachPlaceTask, options, {npcTaskFactory = self})
 end
 function NpcTaskFactory.prototype.purchase(self, options)
     return __TS__New(PurchaseTask, options, {npcTaskFactory = self})

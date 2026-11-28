@@ -6,7 +6,7 @@ import { PlaceType } from '../src';
 
 describe('Places', () => {
   describe('#ofType', () => {
-    it('Возвращает места переданного типа', () => {
+    it('Возвращает места указанного типа', () => {
       const shop = createPlace({
         id: 'shop',
         type: PlaceType.Shop,
@@ -19,7 +19,7 @@ describe('Places', () => {
       expect(createPlaces([shop, bin]).ofType(PlaceType.Shop)).toStrictEqual([shop]);
     });
 
-    it('Если мест переданного типа нет, возвращает пустой список', () => {
+    it('Если мест указанного типа нет, возвращает пустой список', () => {
       const places = createPlaces([createPlace({ type: PlaceType.TrashBin })]);
 
       expect(places.ofType(PlaceType.Shop)).toStrictEqual([]);

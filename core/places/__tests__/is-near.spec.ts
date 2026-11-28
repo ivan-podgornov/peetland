@@ -12,7 +12,7 @@ const ORIGIN = {
 
 describe('Places', () => {
   describe('#isNear', () => {
-    it('Если место переданного типа ближе радиуса, возвращает true', () => {
+    it('Если место указанного типа ближе радиуса, возвращает true', () => {
       const places = createPlaces([
         createPlace({
           position: {
@@ -26,7 +26,7 @@ describe('Places', () => {
       expect(places.isNear(ORIGIN, PlaceType.Shop, 3)).toBe(true);
     });
 
-    it('Если место переданного типа ровно на радиусе, возвращает true', () => {
+    it('Если место указанного типа ровно на радиусе, возвращает true', () => {
       const places = createPlaces([
         createPlace({
           position: {
@@ -40,7 +40,7 @@ describe('Places', () => {
       expect(places.isNear(ORIGIN, PlaceType.Shop, 3)).toBe(true);
     });
 
-    it('Если место переданного типа дальше радиуса, возвращает false', () => {
+    it('Если место указанного типа дальше радиуса, возвращает false', () => {
       const places = createPlaces([
         createPlace({
           position: {

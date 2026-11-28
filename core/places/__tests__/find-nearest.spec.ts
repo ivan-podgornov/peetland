@@ -12,7 +12,7 @@ const ORIGIN = {
 
 describe('Places', () => {
   describe('#findNearest', () => {
-    it('Возвращает место переданного типа, ближайшее к позиции', () => {
+    it('Возвращает место указанного типа, ближайшее к позиции', () => {
       const near = createPlace({
         id: 'near',
         position: {
@@ -72,7 +72,7 @@ describe('Places', () => {
       expect(createPlaces([first, second]).findNearest(ORIGIN, PlaceType.Shop)).toBe(first);
     });
 
-    it('Если мест переданного типа нет, возвращает undefined', () => {
+    it('Если мест указанного типа нет, возвращает undefined', () => {
       const places = createPlaces([createPlace({ type: PlaceType.TrashBin })]);
 
       expect(places.findNearest(ORIGIN, PlaceType.Shop)).toBeUndefined();

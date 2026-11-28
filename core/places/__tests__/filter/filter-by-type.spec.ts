@@ -20,7 +20,7 @@ const SHOP_QUERY: PlaceQuery = {
 
 describe('Places', () => {
   describe('#filter', () => {
-    it('Возвращает только места запрошенного типа', () => {
+    it('Возвращает только места указанного типа', () => {
       const shop = createPlace({ id: 'place-1' });
       const mealSpot = createPlace({
         id: 'place-2',
@@ -36,7 +36,7 @@ describe('Places', () => {
       expect(result).toStrictEqual([shop]);
     });
 
-    it('Если память содержит свежий факт о месте типа, которого нет в правилах, место проходит фильтр', () => {
+    it('Если память содержит свежий факт типа, которого нет в правилах, место проходит фильтр', () => {
       const memory = new Memory();
       memory.remember({
         type: 'binSearched',

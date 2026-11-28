@@ -8,12 +8,12 @@ import type { PlaceFilterRule, PlaceQuery } from './filter';
 
 /** Запросы к местам мира. Места уже загружены, поэтому запросы синхронные */
 export interface IPlaces {
-  /** Возвращает места типа */
+  /** Возвращает места указанного типа */
   ofType(type: PlaceType): readonly PlaceData[];
 
   /**
-   * Возвращает место типа, ближайшее к позиции. Если ближайших несколько, возвращает первое из них.
-   * Если мест такого типа нет, возвращает undefined
+   * Возвращает место указанного типа, ближайшее к позиции. Если ближайших несколько, возвращает первое из них.
+   * Если мест указанного типа нет, возвращает undefined
    */
   findNearest(position: Vector3, type: PlaceType): PlaceData | undefined;
 
@@ -23,10 +23,10 @@ export interface IPlaces {
    */
   findNearestAmong(position: Vector3, places: readonly PlaceData[]): PlaceData | undefined;
 
-  /** Возвращает места типа из запроса, не исключённые свежими фактами из памяти NPC */
+  /** Возвращает места указанного типа из запроса, не исключённые свежими фактами из памяти NPC */
   filter(query: PlaceQuery, state: NpcState): readonly PlaceData[];
 
-  /** Проверяет, есть ли место типа не дальше радиуса от позиции */
+  /** Проверяет, есть ли место указанного типа не дальше радиуса от позиции */
   isNear(position: Vector3, type: PlaceType, radius: number): boolean;
 }
 

@@ -1,3 +1,4 @@
+import { Geometry } from '@peetland/geometry';
 import { plan, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
 import { Item } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
@@ -77,14 +78,7 @@ describe('CollectBottlesTask', () => {
 
         plan(createCollectBottlesTask(places), state);
 
-        expect(places.findNearestAmong).toHaveBeenCalledWith(
-          {
-            x: 1,
-            y: 2,
-            z: 3,
-          },
-          [bin]
-        );
+        expect(places.findNearestAmong).toHaveBeenCalledWith(Geometry.vector3(1, 2, 3), [bin]);
       });
 
       it('Подходит к ближайшей подходящей мусорке', () => {

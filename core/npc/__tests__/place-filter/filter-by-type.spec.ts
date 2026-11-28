@@ -20,7 +20,7 @@ const SHOP_QUERY: PlaceQuery = {
 };
 
 describe('PlaceFilter', () => {
-  describe('#filter', () => {
+  describe('#apply', () => {
     it('Возвращает только места запрошенного типа', () => {
       const shop = createPlace({ id: 'place-1' });
       const mealSpot = createPlace({
@@ -32,12 +32,12 @@ describe('PlaceFilter', () => {
         timeSpan: createMockedTimeSpan(),
       });
 
-      const places = filter.filter(
+      const places = filter.apply(
         SHOP_QUERY,
         new NpcStateBuilder().withMemory(new Memory()).build()
       );
 
-      expect(places).toEqual([shop]);
+      expect(places).toStrictEqual([shop]);
     });
 
     it('Если память содержит свежий факт о месте типа, которого нет в правилах, место проходит фильтр', () => {
@@ -57,9 +57,9 @@ describe('PlaceFilter', () => {
         timeSpan: createMockedTimeSpan(),
       });
 
-      const places = filter.filter(SHOP_QUERY, new NpcStateBuilder().withMemory(memory).build());
+      const places = filter.apply(SHOP_QUERY, new NpcStateBuilder().withMemory(memory).build());
 
-      expect(places).toEqual([shop]);
+      expect(places).toStrictEqual([shop]);
     });
 
     it('Если память содержит свежий факт о другом месте, место проходит фильтр', () => {
@@ -79,9 +79,9 @@ describe('PlaceFilter', () => {
         timeSpan: createMockedTimeSpan(),
       });
 
-      const places = filter.filter(SHOP_QUERY, new NpcStateBuilder().withMemory(memory).build());
+      const places = filter.apply(SHOP_QUERY, new NpcStateBuilder().withMemory(memory).build());
 
-      expect(places).toEqual([shop]);
+      expect(places).toStrictEqual([shop]);
     });
   });
 });

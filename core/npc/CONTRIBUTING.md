@@ -83,7 +83,7 @@ NPC не зависит от задач. Корневую задачу HTN-аг�
 `IPlaces.findNearestAmong`, случайное — `IRandom.pick`.
 
 ```ts
-const freePlaces = placeFilter.filter(
+const freePlaces = placeFilter.apply(
   {
     type: PlaceType.TrashBin,
     rules: [

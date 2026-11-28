@@ -24,6 +24,14 @@ export type PlaceFilterDeps = {
   timeSpan: ITimeSpan;
 };
 
+/** Данные, по которым место проверяется на исключение */
+type PlaceExclusionOptions = {
+  place: PlaceData;
+  rules: readonly PlaceFilterRule[];
+  memory: IReadonlyMemory;
+  time: TimeState;
+};
+
 /** Фильтрует места по памяти NPC: оставляет места запрошенного типа, не исключённые свежими фактами */
 export class PlaceFilter {
   private readonly places: IPlaces;
@@ -35,7 +43,7 @@ export class PlaceFilter {
   }
 
   /** Возвращает места запрошенного типа, не исключённые свежими фактами */
-  filter(query: PlaceQuery, state: NpcState): readonly PlaceData[] {
+  apply(query: PlaceQuery, state: NpcState): readonly PlaceData[] {
     const memory = state.self.memory;
     const time = state.world.time.getState();
 
@@ -51,12 +59,7 @@ export class PlaceFilter {
   }
 
   /** Свежий факт из правил про место исключает его */
-  private isExcluded(options: {
-    place: PlaceData;
-    rules: readonly PlaceFilterRule[];
-    memory: IReadonlyMemory;
-    time: TimeState;
-  }): boolean {
+  private isExcluded(options: PlaceExclusionOptions): boolean {
     const { place, rules, memory, time } = options;
 
     return rules.some((rule) =>

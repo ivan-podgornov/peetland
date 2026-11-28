@@ -1,7 +1,11 @@
 import { plan, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
 import { NpcStateBuilder } from '@peetland/npc/dev';
-import type { PlayAnimationTaskOptions } from '@peetland/npc-tasks';
-import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
+import type {
+  ApproachPlaceTaskOptions,
+  PlayAnimationTaskOptions,
+  RememberFactTaskOptions,
+} from '@peetland/npc-tasks';
+import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { PlaceType } from '@peetland/places';
 import { createPlace } from '@peetland/places/dev';
 import { describe, expect, it, vi } from 'vitest';
@@ -21,84 +25,111 @@ function createStateForOneReward() {
 }
 
 describe('BegTask', () => {
-  describe('Метод beg-at-nearest-spot', () => {
+  describe('Метод beg-at-free-spot', () => {
     describe('Задачи', () => {
-      it('Планирует дойти до места, повернуться и попрошайничать', () => {
+      it('Планирует подойти к месту, попрошайничать и запомнить, что место занято', () => {
         const task = createBegTask(createPlacesWithBeggingSpot());
         const state = createStateForOneReward();
 
         expect(planTree(planSteps(task, state) ?? [])).toStrictEqual(
           new PlanStructureBuilder()
-            .compound('beg', 'beg-at-nearest-spot', (beg) =>
+            .compound('beg', 'beg-at-free-spot', (beg) =>
               beg
-                .primitive('go-to-coords')
-                .primitive('achieve-angle')
+                .compound('approach-place', 'approach-free-place', (approach) =>
+                  approach
+                    .primitive('go-to-coords')
+                    .primitive('ensure-place-free')
+                    .primitive('go-to-coords')
+                    .primitive('ensure-place-free')
+                    .primitive('go-to-coords')
+                    .primitive('achieve-angle')
+                )
                 .primitive('parallel')
                 .primitive('add-item')
+                .primitive('remember-fact')
             )
             .build()
         );
       });
 
-      it('Ищет место для попрошайничества, ближайшее к NPC', () => {
+      it('Выбирает место из не занятых по памяти', () => {
         const places = createPlacesWithBeggingSpot();
+
+        plan(createBegTask(places), NpcStateBuilder.default());
+
+        expect(places.filter).toHaveBeenCalledWith(
+          {
+            type: PlaceType.BeggingSpot,
+            rules: [
+              {
+                factType: 'placeTaken',
+                laterThan: 120,
+              },
+            ],
+          },
+          expect.anything()
+        );
+      });
+
+      it('Место выбирает ближайшее к NPC из не занятых по памяти', () => {
+        const spot = createPlace({ type: PlaceType.BeggingSpot });
+        const places = createPlacesWithBeggingSpot(spot);
         const state = new NpcStateBuilder().withPosition(1, 2, 3).build();
 
         plan(createBegTask(places), state);
 
-        expect(places.findNearest).toHaveBeenCalledExactlyOnceWith(
+        expect(places.findNearestAmong).toHaveBeenCalledWith(
           {
             x: 1,
             y: 2,
             z: 3,
           },
-          PlaceType.BeggingSpot
+          [spot]
         );
       });
 
-      it('Идёт к месту, которое вернул places.findNearest', () => {
-        const goToCoords = vi.fn(() => createStubNpcTask('go-to-coords'));
+      it('Подходит к ближайшему свободному месту', () => {
         const spot = createPlace({
+          id: 'begging-spot-1',
           type: PlaceType.BeggingSpot,
-          position: {
-            x: 50,
-            y: 0,
-            z: 0,
-          },
         });
+        const approachPlace = vi.fn((options: ApproachPlaceTaskOptions) =>
+          createNpcTaskFactory().approachPlace(options)
+        );
         const task = createBegTask(
           createPlacesWithBeggingSpot(spot),
-          createNpcTaskFactory({ goToCoords })
+          createNpcTaskFactory({ approachPlace })
         );
 
         plan(task, NpcStateBuilder.default());
 
-        expect(goToCoords).toHaveBeenCalledExactlyOnceWith({
-          coords: {
-            x: 50,
-            y: 0,
-            z: 0,
-          },
+        expect(approachPlace).toHaveBeenCalledExactlyOnceWith({
+          place: spot,
           completeRadius: 0.5,
+          approachRadius: 30,
+          confirmRadius: 5,
+          facingTolerance: 15,
         });
       });
 
-      it('Поворачивается на угол места, которое вернул places.findNearest', () => {
-        const achieveAngle = vi.fn(() => createStubNpcTask('achieve-angle'));
+      it('В конце захода запоминает, что место занято', () => {
         const spot = createPlace({
+          id: 'begging-spot-1',
           type: PlaceType.BeggingSpot,
-          angle: 90,
         });
+        const rememberFact = vi.fn((options: RememberFactTaskOptions) =>
+          createNpcTaskFactory().rememberFact(options)
+        );
         const task = createBegTask(
           createPlacesWithBeggingSpot(spot),
-          createNpcTaskFactory({ achieveAngle })
+          createNpcTaskFactory({ rememberFact })
         );
 
         plan(task, NpcStateBuilder.default());
 
-        expect(achieveAngle).toHaveBeenCalledExactlyOnceWith({
-          angle: 90,
-          tolerance: 15,
+        expect(rememberFact).toHaveBeenCalledExactlyOnceWith({
+          type: 'placeTaken',
+          details: { placeId: 'begging-spot-1' },
         });
       });
 

@@ -22,7 +22,7 @@ function planTryLuck() {
 }
 
 describe('BegTask', () => {
-  describe('Метод beg-at-nearest-spot', () => {
+  describe('Метод beg-at-free-spot', () => {
     describe('Опции tryLuck', () => {
       it('Пытает удачу с шансом BEGGING_CHANCE', () => {
         expect(planTryLuck()?.chance).toBe(BEGGING_CHANCE);

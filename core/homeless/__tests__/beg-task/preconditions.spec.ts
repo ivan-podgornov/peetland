@@ -14,7 +14,7 @@ import {
 import { BEGGING_SHAME_LIMIT } from '../../src/constants';
 
 describe('BegTask', () => {
-  describe('Метод beg-at-nearest-spot', () => {
+  describe('Метод beg-at-free-spot', () => {
     describe('Предусловия', () => {
       it('Если стыд достиг BEGGING_SHAME_LIMIT, план не составляется', () => {
         const task = createBegTask(createPlacesWithBeggingSpot());
@@ -25,8 +25,8 @@ describe('BegTask', () => {
         expect(planSteps(task, state)).toBeNull();
       });
 
-      it('Если мест для попрошайничества нет, план не составляется', () => {
-        const places = createMockedPlaces({ ofType: vi.fn(() => []) });
+      it('Если свободных мест для попрошайничества нет, план не составляется', () => {
+        const places = createMockedPlaces({ filter: vi.fn(() => []) });
 
         expect(planSteps(createBegTask(places), NpcStateBuilder.default())).toBeNull();
       });

@@ -27,6 +27,7 @@ export function createMockedPlaces(places: Partial<IPlaces> = {}): Mocked<IPlace
   return {
     ofType: vi.fn(() => []),
     findNearest: vi.fn(() => undefined),
+    findNearestAmong: vi.fn(() => undefined),
     filter: vi.fn(() => []),
     isNear: vi.fn(() => false),
     ...places,

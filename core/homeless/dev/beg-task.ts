@@ -65,13 +65,13 @@ export function createBegTask(
   });
 }
 
-/** Создаёт мок мест, в которых ближайшее место для попрошайничества — переданное */
+/** Создаёт мок мест, в которых свободное место для попрошайничества — переданное */
 export function createPlacesWithBeggingSpot(
   spot: PlaceData = createPlace({ type: PlaceType.BeggingSpot })
 ) {
   return createMockedPlaces({
-    ofType: vi.fn(() => [spot]),
-    findNearest: vi.fn(() => spot),
+    filter: vi.fn(() => [spot]),
+    findNearestAmong: vi.fn(() => spot),
   });
 }
 

@@ -170,8 +170,10 @@ describe('NpcTaskFactory', () => {
 
       const task = factory.approachPlace({
         placeId: 'place-1',
-        position: Geometry.vector3(10, 0, 0),
-        finalRadius: 0.5,
+        coords: Geometry.vector3(10, 0, 0),
+        completeRadius: 0.5,
+        approachRadius: 30,
+        confirmRadius: 5,
       });
 
       expect(task).toBeInstanceOf(ApproachPlaceTask);

@@ -8,7 +8,8 @@ import { createNpcTaskFactory } from './factory';
 
 /**
  * Создаёт задачу подхода к месту с настоящей фабрикой примитивов, если другая не передана. Опции,
- * которые не переданы, — подход к месту в 10 метрах от начала координат с финальным радиусом 0.5
+ * которые не переданы, — подход к месту в 10 метрах от начала координат: проверка свободности на 30
+ * и на 5 метрах, финальный подход на 0.5
  */
 export function createApproachPlaceTask(
   options: Partial<ApproachPlaceTaskOptions> = {},
@@ -17,8 +18,10 @@ export function createApproachPlaceTask(
   return new ApproachPlaceTask(
     {
       placeId: 'place-1',
-      position: Geometry.vector3(10, 0, 0),
-      finalRadius: 0.5,
+      coords: Geometry.vector3(10, 0, 0),
+      completeRadius: 0.5,
+      approachRadius: 30,
+      confirmRadius: 5,
       ...options,
     },
     { npcTaskFactory }

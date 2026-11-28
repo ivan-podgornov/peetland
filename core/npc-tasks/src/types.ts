@@ -1,5 +1,4 @@
 import type { AchieveAngleOptions, GoToCoordsOptions } from '@peetland/game';
-import type { Vector3 } from '@peetland/geometry';
 import type { ParallelTaskOptions, PrimitiveTask, Task } from '@peetland/htn';
 import type { Booze, Food, Item } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
@@ -52,13 +51,14 @@ export interface INpcTaskFactory {
   drink(options: DrinkTaskOptions): Task<NpcState, NpcContext>;
 }
 
-export type ApproachPlaceTaskOptions = {
+/** Опции подхода к месту: куда идти и на каком радиусе закончить — как у goToCoords, плюс расстояния проверок свободности */
+export type ApproachPlaceTaskOptions = GoToCoordsOptions & {
   /** Идентификатор места, к которому нужно подойти */
   placeId: string;
-  /** Позиция места, к которому нужно подойти */
-  position: Vector3;
-  /** На каком расстоянии от места подход считается законченным, в метрах */
-  finalRadius: number;
+  /** На каком расстоянии от места начинается проверка свободности, в метрах */
+  approachRadius: number;
+  /** На каком расстоянии от места проверка свободности повторяется, в метрах */
+  confirmRadius: number;
 };
 
 export type PurchaseTaskOptions = {

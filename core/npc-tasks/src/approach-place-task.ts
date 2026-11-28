@@ -12,18 +12,12 @@ export type ApproachPlaceTaskDeps = {
  * никто не занял, и только затем подходит вплотную
  */
 export class ApproachPlaceTask implements CompoundTask<NpcState, NpcContext> {
-  /** На каком расстоянии от места начинается проверка свободности, в метрах */
-  static readonly APPROACH_RADIUS = 30;
-
-  /** На каком расстоянии от места проверка свободности повторяется, в метрах */
-  static readonly CONFIRM_RADIUS = 5;
-
   readonly name = 'approach-place';
 
   readonly methods: Method<NpcState, NpcContext>[];
 
   constructor(options: ApproachPlaceTaskOptions, deps: ApproachPlaceTaskDeps) {
-    const { placeId, position, finalRadius } = options;
+    const { placeId, coords, completeRadius, approachRadius, confirmRadius } = options;
     const { npcTaskFactory } = deps;
 
     this.methods = [
@@ -32,24 +26,24 @@ export class ApproachPlaceTask implements CompoundTask<NpcState, NpcContext> {
         preconditions: () => true,
         tasks: [
           npcTaskFactory.goToCoords({
-            coords: position,
-            completeRadius: ApproachPlaceTask.APPROACH_RADIUS,
+            coords,
+            completeRadius: approachRadius,
           }),
           npcTaskFactory.ensurePlaceFree({
             placeId,
-            position,
+            position: coords,
           }),
           npcTaskFactory.goToCoords({
-            coords: position,
-            completeRadius: ApproachPlaceTask.CONFIRM_RADIUS,
+            coords,
+            completeRadius: confirmRadius,
           }),
           npcTaskFactory.ensurePlaceFree({
             placeId,
-            position,
+            position: coords,
           }),
           npcTaskFactory.goToCoords({
-            coords: position,
-            completeRadius: finalRadius,
+            coords,
+            completeRadius,
           }),
         ],
       },

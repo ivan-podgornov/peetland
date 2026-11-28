@@ -25,14 +25,36 @@ describe('ApproachPlaceTask', () => {
         );
       });
 
-      it('Идёт к месту с дальним, ближним и финальным радиусами', () => {
-        const position = Geometry.vector3(1, 2, 3);
+      it('Подходит к месту сначала на approachRadius, затем на confirmRadius', () => {
+        const coords = Geometry.vector3(1, 2, 3);
+        const goToCoords = vi.fn(() => createStubNpcTask('go-to-coords'));
+
+        createApproachPlaceTask(
+          { coords },
+          createNpcTaskFactory({
+            goToCoords,
+            ensurePlaceFree: vi.fn(),
+          })
+        );
+
+        expect(goToCoords).toHaveBeenNthCalledWith(1, {
+          coords,
+          completeRadius: 30,
+        });
+        expect(goToCoords).toHaveBeenNthCalledWith(2, {
+          coords,
+          completeRadius: 5,
+        });
+      });
+
+      it('Завершает подход на completeRadius', () => {
+        const coords = Geometry.vector3(1, 2, 3);
         const goToCoords = vi.fn(() => createStubNpcTask('go-to-coords'));
 
         createApproachPlaceTask(
           {
-            position,
-            finalRadius: 0.5,
+            coords,
+            completeRadius: 1.5,
           },
           createNpcTaskFactory({
             goToCoords,
@@ -40,54 +62,32 @@ describe('ApproachPlaceTask', () => {
           })
         );
 
-        expect(goToCoords.mock.calls).toStrictEqual([
-          [
-            {
-              coords: position,
-              completeRadius: 30,
-            },
-          ],
-          [
-            {
-              coords: position,
-              completeRadius: 5,
-            },
-          ],
-          [
-            {
-              coords: position,
-              completeRadius: 0.5,
-            },
-          ],
-        ]);
+        expect(goToCoords).toHaveBeenNthCalledWith(3, {
+          coords,
+          completeRadius: 1.5,
+        });
       });
 
       it('Проверяет свободность места после каждого подхода', () => {
-        const position = Geometry.vector3(1, 2, 3);
+        const coords = Geometry.vector3(1, 2, 3);
         const ensurePlaceFree = vi.fn(() => createStubNpcTask('ensure-place-free'));
 
         createApproachPlaceTask(
-          { position },
+          { coords },
           createNpcTaskFactory({
             ensurePlaceFree,
             goToCoords: vi.fn(),
           })
         );
 
-        expect(ensurePlaceFree.mock.calls).toStrictEqual([
-          [
-            {
-              placeId: 'place-1',
-              position,
-            },
-          ],
-          [
-            {
-              placeId: 'place-1',
-              position,
-            },
-          ],
-        ]);
+        expect(ensurePlaceFree).toHaveBeenNthCalledWith(1, {
+          placeId: 'place-1',
+          position: coords,
+        });
+        expect(ensurePlaceFree).toHaveBeenNthCalledWith(2, {
+          placeId: 'place-1',
+          position: coords,
+        });
       });
     });
   });

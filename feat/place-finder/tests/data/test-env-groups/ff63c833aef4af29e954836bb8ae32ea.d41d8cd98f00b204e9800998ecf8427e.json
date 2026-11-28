@@ -1,1 +1,0 @@
-{"id":"ff63c833aef4af29e954836bb8ae32ea.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/npc/__tests__/place-finder.spec.ts#PlaceFinder #find с режимом random Если подходящих мест нет, возвращает undefined","name":"Если подходящих мест нет, возвращает undefined","status":"passed","testResultsByEnv":{"default":"ba798649226bd2e2c54caba3f2f38660"}}

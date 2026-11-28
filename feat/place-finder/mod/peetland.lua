@@ -8663,11 +8663,17 @@ function Places.prototype.ofType(self, ____type)
     )
 end
 function Places.prototype.findNearest(self, position, ____type)
+    return self:findNearestAmong(
+        position,
+        self:ofType(____type)
+    )
+end
+function Places.prototype.findNearestAmong(self, position, places)
     local ____self_deps_0 = self.deps
     local geometry = ____self_deps_0.geometry
-    local ____temp_1 = self:ofType(____type)
-    local first = ____temp_1[1]
-    local rest = __TS__ArraySlice(____temp_1, 1)
+    local ____places_1 = places
+    local first = ____places_1[1]
+    local rest = __TS__ArraySlice(____places_1, 1)
     if not first then
         return nil
     end
@@ -8780,14 +8786,11 @@ local __TS__Class = ____lualib.__TS__Class
 local __TS__New = ____lualib.__TS__New
 local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__ArraySome = ____lualib.__TS__ArraySome
-local __TS__ArraySlice = ____lualib.__TS__ArraySlice
-local __TS__ArrayReduce = ____lualib.__TS__ArrayReduce
 local ____exports = {}
 local ____timings = require("toolkit.timings.src.index")
 local TimeSpan = ____timings.TimeSpan
---- Подбирает место по критериям памяти: выкидывает места, испорченные свежими фактами, из
--- подходящих возвращает ближайшее к актору или случайное. Механика без доменных знаний: какие
--- факты с каким TTL портят место и в каком режиме выбирать, приезжает с вызывающим
+--- Подбирает место по памяти NPC: ближайшее к актору или случайное из мест, не исключённых свежими
+-- фактами
 ____exports.PlaceFinder = __TS__Class()
 local PlaceFinder = ____exports.PlaceFinder
 PlaceFinder.name = "PlaceFinder"
@@ -8795,44 +8798,31 @@ function PlaceFinder.prototype.____constructor(self, deps)
     self.timeSpan = __TS__New(TimeSpan)
     self.places = deps.places
     self.random = deps.random
-    self.geometry = deps.geometry
 end
-function PlaceFinder.prototype.find(self, query, state)
-    local candidates = __TS__ArrayFilter(
-        self.places:ofType(query.type),
-        function(____, place) return not self:isBlocked(place, query.block, state) end
+function PlaceFinder.prototype.findNearestPlace(self, query, state)
+    return self.places:findNearestAmong(
+        state.self.actor.position,
+        self:findCandidates(query, state)
     )
-    if query.mode == "random" then
-        return #candidates > 0 and self.random:pick(candidates) or nil
-    end
-    return self:findNearest(candidates, state.self.actor.position)
 end
-function PlaceFinder.prototype.isBlocked(self, place, block, state)
+function PlaceFinder.prototype.findRandomPlace(self, query, state)
+    local candidates = self:findCandidates(query, state)
+    return #candidates > 0 and self.random:pick(candidates) or nil
+end
+function PlaceFinder.prototype.findCandidates(self, query, state)
     local time = state.world.time:getState()
-    local memory = state.self.memory
+    return __TS__ArrayFilter(
+        self.places:ofType(query.type),
+        function(____, place) return not self:isExcluded(place, query.block, state, time) end
+    )
+end
+function PlaceFinder.prototype.isExcluded(self, place, block, state, time)
     return __TS__ArraySome(
         block,
         function(____, rule) return __TS__ArraySome(
-            memory:recall(rule.factType),
+            state.self.memory:recall(rule.factType),
             function(____, fact) return fact.details.placeId == place.id and not self.timeSpan:hasPassed(fact.rememberedAt, time, rule.ttlHours * 60) end
         ) end
-    )
-end
-function PlaceFinder.prototype.findNearest(self, candidates, position)
-    local ____candidates_0 = candidates
-    local first = ____candidates_0[1]
-    local rest = __TS__ArraySlice(____candidates_0, 1)
-    if not first then
-        return nil
-    end
-    return __TS__ArrayReduce(
-        rest,
-        function(____, nearest, place)
-            local distance = self.geometry:getDistance3d(position, place.position)
-            local nearestDistance = self.geometry:getDistance3d(position, nearest.position)
-            return distance < nearestDistance and place or nearest
-        end,
-        first
     )
 end
 return ____exports

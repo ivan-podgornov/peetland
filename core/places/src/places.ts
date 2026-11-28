@@ -40,6 +40,14 @@ export type PlacesDeps = {
   timeSpan: ITimeSpan;
 };
 
+/** Данные, по которым место проверяется на исключение */
+type PlaceExclusionOptions = {
+  place: PlaceData;
+  rules: readonly PlaceFilterRule[];
+  memory: IReadonlyMemory;
+  time: TimeState;
+};
+
 export class Places implements IPlaces {
   private readonly places: readonly PlaceData[];
   private readonly deps: PlacesDeps;
@@ -89,12 +97,7 @@ export class Places implements IPlaces {
   }
 
   /** Свежий факт из правил про место исключает его */
-  private isExcluded(options: {
-    place: PlaceData;
-    rules: readonly PlaceFilterRule[];
-    memory: IReadonlyMemory;
-    time: TimeState;
-  }): boolean {
+  private isExcluded(options: PlaceExclusionOptions): boolean {
     const { place, rules, memory, time } = options;
     const { timeSpan } = this.deps;
 

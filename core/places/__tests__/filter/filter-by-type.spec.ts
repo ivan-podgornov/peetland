@@ -33,7 +33,7 @@ describe('Places', () => {
         new NpcStateBuilder().withMemory(new Memory()).build()
       );
 
-      expect(result).toEqual([shop]);
+      expect(result).toStrictEqual([shop]);
     });
 
     it('Если память содержит свежий факт о месте типа, которого нет в правилах, место проходит фильтр', () => {
@@ -52,7 +52,7 @@ describe('Places', () => {
 
       const result = places.filter(SHOP_QUERY, new NpcStateBuilder().withMemory(memory).build());
 
-      expect(result).toEqual([shop]);
+      expect(result).toStrictEqual([shop]);
     });
 
     it('Если память содержит свежий факт о другом месте, место проходит фильтр', () => {
@@ -71,7 +71,7 @@ describe('Places', () => {
 
       const result = places.filter(SHOP_QUERY, new NpcStateBuilder().withMemory(memory).build());
 
-      expect(result).toEqual([shop]);
+      expect(result).toStrictEqual([shop]);
     });
   });
 });

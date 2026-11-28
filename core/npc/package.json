@@ -19,7 +19,6 @@
     "@peetland/needs": "0.0.0",
     "@peetland/places": "0.0.0",
     "@peetland/psyche": "0.0.0",
-    "@peetland/random": "0.0.0",
     "@peetland/timings": "0.0.0"
   },
   "devDependencies": {

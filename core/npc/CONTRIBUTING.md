@@ -72,18 +72,18 @@ NPC не зависит от задач. Корневую задачу HTN-аг�
 тот, кто создаёт NPC: пакет `world` даёт `ActorNpcRegistry` (см.
 [мир](../world/CONTRIBUTING.md#связь-актора-и-npc)).
 
-## Подбор места по памяти
+## Фильтр мест по памяти
 
-`PlaceFinder` подбирает место по памяти NPC: среди мест запрошенного типа, не исключённых свежими
-фактами, — ближайшее к актору (`findNearestPlace`) или случайное (`findRandomPlace`). Подходящих
-мест нет — `undefined`, тогда задача не составляется.
-
-Правило исключения (`PlaceBlockRule`) — тип факта о месте (`FactAboutPlace` из `@peetland/memory`) и
-TTL в часах: свежий факт про место исключает его, а факт старше TTL — нет. Возраст факта считается
+`PlaceFilter` возвращает места запрошенного типа, не исключённые свежими фактами из памяти NPC.
+Правило исключения (`PlaceBlockRule`) — тип факта о месте (`PlaceFact` из `@peetland/memory`) и TTL
+в часах: свежий факт про место исключает его, а факт старше TTL — нет. Возраст факта считается
 через `TimeSpan` из `@peetland/timings`.
 
+Что делать с отфильтрованными местами, решает вызывающий: ближайшее возвращает
+`IPlaces.findNearestAmong`, случайное — `IRandom.pick`.
+
 ```ts
-const place = placeFinder.findNearestPlace(
+const freePlaces = placeFilter.filter(
   {
     type: PlaceType.TrashBin,
     block: [
@@ -93,6 +93,7 @@ const place = placeFinder.findNearestPlace(
   },
   state
 );
+const bin = places.findNearestAmong(state.self.actor.position, freePlaces);
 ```
 
 ## Для тестов

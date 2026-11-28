@@ -36,6 +36,15 @@ describe('Places', () => {
       expect(result).toStrictEqual([shop]);
     });
 
+    it('Если состояние не передано, возвращает все места указанного типа', () => {
+      const shop = createPlace({ id: 'place-1' });
+      const places = createPlaces([shop]);
+
+      const result = places.filter(SHOP_QUERY);
+
+      expect(result).toStrictEqual([shop]);
+    });
+
     it('Если память содержит свежий факт типа, которого нет в правилах, место проходит фильтр', () => {
       const memory = new Memory();
       memory.remember({

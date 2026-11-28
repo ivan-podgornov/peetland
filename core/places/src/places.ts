@@ -23,8 +23,11 @@ export interface IPlaces {
    */
   findNearestAmong(position: Vector3, places: readonly PlaceData[]): PlaceData | undefined;
 
-  /** Возвращает места указанного типа из запроса, не исключённые свежими фактами из памяти NPC */
-  filter(query: PlaceQuery, state: NpcState): readonly PlaceData[];
+  /**
+   * Возвращает места указанного типа из запроса, не исключённые свежими фактами из памяти NPC.
+   * Без состояния возвращает все места указанного типа
+   */
+  filter(query: PlaceQuery, state?: NpcState): readonly PlaceData[];
 
   /** Проверяет, есть ли место указанного типа не дальше радиуса от позиции */
   isNear(position: Vector3, type: PlaceType, radius: number): boolean;
@@ -58,7 +61,10 @@ export class Places implements IPlaces {
   }
 
   ofType(type: PlaceType): readonly PlaceData[] {
-    return this.places.filter((place) => place.type === type);
+    return this.filter({
+      type,
+      rules: [],
+    });
   }
 
   findNearest(position: Vector3, type: PlaceType): PlaceData | undefined {
@@ -81,11 +87,17 @@ export class Places implements IPlaces {
     }, first);
   }
 
-  filter(query: PlaceQuery, state: NpcState): readonly PlaceData[] {
+  filter(query: PlaceQuery, state?: NpcState): readonly PlaceData[] {
+    const places = this.places.filter((place) => place.type === query.type);
+
+    if (!state) {
+      return places;
+    }
+
     const memory = state.self.memory;
     const time = state.world.time.getState();
 
-    return this.ofType(query.type).filter(
+    return places.filter(
       (place) =>
         !this.isExcluded({
           place,

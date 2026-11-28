@@ -13,6 +13,12 @@ export interface IPlaces {
    */
   findNearest(position: Vector3, type: PlaceType): PlaceData | undefined;
 
+  /**
+   * Возвращает место из переданных мест, ближайшее к позиции. Если ближайших несколько, возвращает
+   * первое из них. Если мест нет, возвращает undefined
+   */
+  findNearestAmong(position: Vector3, places: readonly PlaceData[]): PlaceData | undefined;
+
   /** Проверяет, есть ли место типа не дальше радиуса от позиции */
   isNear(position: Vector3, type: PlaceType, radius: number): boolean;
 }
@@ -40,8 +46,12 @@ export class Places implements IPlaces {
   }
 
   findNearest(position: Vector3, type: PlaceType): PlaceData | undefined {
+    return this.findNearestAmong(position, this.ofType(type));
+  }
+
+  findNearestAmong(position: Vector3, places: readonly PlaceData[]): PlaceData | undefined {
     const { geometry } = this.deps;
-    const [first, ...rest] = this.ofType(type);
+    const [first, ...rest] = places;
 
     if (!first) {
       return undefined;

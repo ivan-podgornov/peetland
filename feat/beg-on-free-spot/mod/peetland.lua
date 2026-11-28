@@ -10455,6 +10455,13 @@ return ____exports
 ["core.homeless.src.beg-task"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
+local Error = ____lualib.Error
+local RangeError = ____lualib.RangeError
+local ReferenceError = ____lualib.ReferenceError
+local SyntaxError = ____lualib.SyntaxError
+local TypeError = ____lualib.TypeError
+local URIError = ____lualib.URIError
+local __TS__New = ____lualib.__TS__New
 local __TS__ObjectAssign = ____lualib.__TS__ObjectAssign
 local __TS__ArrayPush = ____lualib.__TS__ArrayPush
 local ____exports = {}
@@ -10486,13 +10493,18 @@ function BegTask.prototype.____constructor(self, deps)
     }}
 end
 function BegTask.prototype.canBeg(self, state)
-    return self:countRewards(state.self.psyche) > 0 and #self:findFreeSpots(state) > 0
+    return self:countRewards(state.self.psyche) > 0 and self:findNearestFreeSpot(state) ~= nil
 end
 function BegTask.prototype.begAtFreeSpot(self, state)
     local ____self_deps_0 = self.deps
     local npcTaskFactory = ____self_deps_0.npcTaskFactory
-    local random = ____self_deps_0.random
-    local spot = random:pick(self:findFreeSpots(state))
+    local spot = self:findNearestFreeSpot(state)
+    if not spot then
+        error(
+            __TS__New(Error, "Предусловие пройдено, а свободного места для попрошайничества нет"),
+            0
+        )
+    end
     local tasks = {npcTaskFactory:approachPlace({
         place = spot,
         completeRadius = ____exports.BegTask.SPOT_COMPLETE_RADIUS,
@@ -10530,8 +10542,9 @@ function BegTask.prototype.begAtFreeSpot(self, state)
     tasks[#tasks + 1] = npcTaskFactory:rememberFact({type = "placeTaken", details = {placeId = spot.id}})
     return tasks
 end
-function BegTask.prototype.findFreeSpots(self, state)
-    return self.places:filter({type = PlaceType.BeggingSpot, rules = {{factType = "placeTaken", laterThan = ____exports.BegTask.PLACE_TAKEN_LATER_THAN}}}, state)
+function BegTask.prototype.findNearestFreeSpot(self, state)
+    local freeSpots = self.places:filter({type = PlaceType.BeggingSpot, rules = {{factType = "placeTaken", laterThan = ____exports.BegTask.PLACE_TAKEN_LATER_THAN}}}, state)
+    return self.places:findNearestAmong(state.self.actor.position, freeSpots)
 end
 function BegTask.prototype.countRewards(self, psyche)
     local rewards = 0
@@ -10753,8 +10766,7 @@ function HomelessTaskFactory.prototype.beg(self)
     local ____self_deps_2 = self.deps
     local npcTaskFactory = ____self_deps_2.npcTaskFactory
     local places = ____self_deps_2.places
-    local random = ____self_deps_2.random
-    return __TS__New(BegTask, {npcTaskFactory = npcTaskFactory, places = places, random = random})
+    return __TS__New(BegTask, {npcTaskFactory = npcTaskFactory, places = places})
 end
 return ____exports
  end,

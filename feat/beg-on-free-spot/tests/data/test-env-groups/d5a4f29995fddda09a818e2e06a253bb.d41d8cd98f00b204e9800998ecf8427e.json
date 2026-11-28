@@ -1,1 +1,0 @@
-{"id":"d5a4f29995fddda09a818e2e06a253bb.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/homeless/__tests__/beg-task/tasks/route.spec.ts#BegTask Метод beg-at-free-spot Задачи Место выбирает рандом, а не ближайшее","name":"Место выбирает рандом, а не ближайшее","status":"passed","testResultsByEnv":{"default":"e4863b01444b480e8fd27c2b3284ec22"}}

@@ -72,30 +72,6 @@ NPC не зависит от задач. Корневую задачу HTN-аг�
 тот, кто создаёт NPC: пакет `world` даёт `ActorNpcRegistry` (см.
 [мир](../world/CONTRIBUTING.md#связь-актора-и-npc)).
 
-## Фильтр мест по памяти
-
-`PlaceFilter` возвращает места запрошенного типа, не исключённые свежими фактами из памяти NPC.
-Правило (`PlaceFilterRule`) — тип факта о месте (`PlaceFact` из `@peetland/memory`) и срок в минутах
-`laterThan`: факт, запомненный позже, чем `laterThan` минут назад, исключает место, а более старый —
-нет. Возраст факта считает `ITimeSpan` из `@peetland/timings`.
-
-Что делать с отфильтрованными местами, решает вызывающий: ближайшее возвращает
-`IPlaces.findNearestAmong`, случайное — `IRandom.pick`.
-
-```ts
-const freePlaces = placeFilter.apply(
-  {
-    type: PlaceType.TrashBin,
-    rules: [
-      { factType: 'binSearched', laterThan: 360 },
-      { factType: 'placeTaken', laterThan: 120 },
-    ],
-  },
-  state
-);
-const bin = places.findNearestAmong(state.self.actor.position, freePlaces);
-```
-
 ## Для тестов
 
 Точка входа `@peetland/npc/dev` даёт builder состояния NPC (`NpcStateBuilder`), контекст NPC

@@ -12,6 +12,7 @@ import { NpcTaskFactory } from '../src';
 import { AchieveAngleTask } from '../src/achieve-angle-task';
 import { AddItemTask } from '../src/add-item-task';
 import { AddictionsConsumeTask } from '../src/addictions-consume-task';
+import { ApproachPlaceTask } from '../src/approach-place-task';
 import { DrinkTask } from '../src/drink-task';
 import { EatTask } from '../src/eat-task';
 import { EnsurePlaceFreeTask } from '../src/ensure-place-free-task';
@@ -160,6 +161,20 @@ describe('NpcTaskFactory', () => {
       });
 
       expect(task).toBeInstanceOf(ParallelTask);
+    });
+  });
+
+  describe('#approachPlace', () => {
+    it('Возвращает ApproachPlaceTask', () => {
+      const factory = new NpcTaskFactory(createNpcTaskFactoryDeps());
+
+      const task = factory.approachPlace({
+        placeId: 'place-1',
+        position: Geometry.vector3(10, 0, 0),
+        finalRadius: 0.5,
+      });
+
+      expect(task).toBeInstanceOf(ApproachPlaceTask);
     });
   });
 

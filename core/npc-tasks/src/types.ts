@@ -1,4 +1,5 @@
 import type { AchieveAngleOptions, GoToCoordsOptions } from '@peetland/game';
+import type { Vector3 } from '@peetland/geometry';
 import type { ParallelTaskOptions, PrimitiveTask, Task } from '@peetland/htn';
 import type { Booze, Food, Item } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
@@ -31,6 +32,8 @@ export interface INpcTaskFactory {
   rememberFact(options: RememberFactTaskOptions): NpcPrimitiveTask;
   /** Убедиться, что место свободно (см. EnsurePlaceFreeTask) */
   ensurePlaceFree(options: EnsurePlaceFreeTaskOptions): NpcPrimitiveTask;
+  /** Подойти к месту, если оно свободно (см. ApproachPlaceTask) */
+  approachPlace(options: ApproachPlaceTaskOptions): Task<NpcState, NpcContext>;
   /** Сообщить психике о поступке (см. PsycheReactTask) */
   psycheReact(options: PsycheReactTaskOptions): NpcPrimitiveTask;
   /** Сообщить потребностям о занятии (см. NeedsPerformTask) */
@@ -48,6 +51,15 @@ export interface INpcTaskFactory {
   /** Выпить пойло из инвентаря там, где NPC стоит (см. DrinkTask) */
   drink(options: DrinkTaskOptions): Task<NpcState, NpcContext>;
 }
+
+export type ApproachPlaceTaskOptions = {
+  /** Идентификатор места, к которому нужно подойти */
+  placeId: string;
+  /** Позиция места, к которому нужно подойти */
+  position: Vector3;
+  /** На каком расстоянии от места подход считается законченным, в метрах */
+  finalRadius: number;
+};
 
 export type PurchaseTaskOptions = {
   /** Какой предмет купить */

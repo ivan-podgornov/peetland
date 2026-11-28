@@ -1,6 +1,7 @@
 export { NpcTaskFactory } from './factory';
 export type { NpcTaskFactoryDeps } from './factory';
 export type {
+  ApproachPlaceTaskOptions,
   DrinkTaskOptions,
   EatTaskOptions,
   INpcTaskFactory,

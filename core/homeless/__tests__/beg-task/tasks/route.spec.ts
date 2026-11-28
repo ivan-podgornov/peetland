@@ -88,7 +88,7 @@ describe('BegTask', () => {
         );
       });
 
-      it('Подходит к месту, которое выбрал рандом', () => {
+      it('Подходит к ближайшему свободному месту', () => {
         const spot = createPlace({
           id: 'begging-spot-1',
           type: PlaceType.BeggingSpot,

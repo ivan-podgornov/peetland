@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">@peetland/homeless | Peetland</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://ivan-podgornov.github.io/peetland/main/docs/core/homeless/CONTRIBUTING/"><meta data-rh="true" property="og:locale" content="ru"><meta data-rh="true" name="docusaurus_locale" content="ru"><meta data-rh="true" name="docsearch:language" content="ru"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-core-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-core-current"><meta data-rh="true" property="og:title" content="@peetland/homeless | Peetland"><meta data-rh="true" name="description" content="Задачи бомжа и его деятельность. Как бомж живёт с точки зрения игрока, описано в"><meta data-rh="true" property="og:description" content="Задачи бомжа и его деятельность. Как бомж живёт с точки зрения игрока, описано в"><link data-rh="true" rel="canonical" href="https://ivan-podgornov.github.io/peetland/main/docs/core/homeless/CONTRIBUTING/"><link data-rh="true" rel="alternate" href="https://ivan-podgornov.github.io/peetland/main/docs/core/homeless/CONTRIBUTING/" hreflang="ru"><link data-rh="true" rel="alternate" href="https://ivan-podgornov.github.io/peetland/main/docs/core/homeless/CONTRIBUTING/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"@peetland/homeless","item":"https://ivan-podgornov.github.io/peetland/main/docs/core/homeless/CONTRIBUTING"}]}</script><link rel="stylesheet" href="/peetland/main/docs/assets/css/styles.3f58d634.css">
-<script src="/peetland/main/docs/assets/js/runtime~main.fd93116e.js" defer="defer"></script>
+<script src="/peetland/main/docs/assets/js/runtime~main.a6a62f5f.js" defer="defer"></script>
 <script src="/peetland/main/docs/assets/js/main.a7a5916d.js" defer="defer"></script>
 </head>
 <body>
@@ -33,8 +33,11 @@
 <li class=""><strong>Сдать бутылки</strong> (<code>SellBottlesTask</code>) — дойти до ближайшей приёмки и сдать бутылки по
 <code>BOTTLE_PRICE</code>, когда их накопилось не меньше <code>BOTTLES_TO_SELL</code>: столько с собой таскать уже
 тяжело.</li>
-<li class=""><strong>Собрать бутылки</strong> (<code>CollectBottlesTask</code>) — дойти до случайной мусорки и искать в ней бутылки.
-Находка уменьшает стыд.</li>
+<li class=""><strong>Собрать бутылки</strong> (<code>CollectBottlesTask</code>) — дойти до ближайшей подходящей мусорки — не исследованной
+последние <code>BIN_SEARCHED_LATER_THAN</code> минут и не занятые последние <code>PLACE_TAKEN_LATER_THAN</code> минут — и
+искать в ней бутылки. Подход — с проверками свободности: если мусорку заняли после планирования,
+заход сорвётся и HTN перепланирует. Находка уменьшает стыд. В конце захода бомж запоминает
+<code>binSearched</code>: мусорка исследована им.</li>
 <li class=""><strong>Попрошайничать</strong> (<code>BegTask</code>) — дойти до ближайшего места для попрошайничества, не занятого по
 памяти, и просить деньги, пока стыд ниже <code>BEGGING_SHAME_LIMIT</code>, но не больше
 <code>MAX_BEGGING_REWARDS_PER_VISIT</code> подачек за заход. Подход — с проверками свободности: если место

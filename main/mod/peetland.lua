@@ -10583,6 +10583,12 @@ return ____exports
 ["core.homeless.src.collect-bottles-task"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
+local Error = ____lualib.Error
+local RangeError = ____lualib.RangeError
+local ReferenceError = ____lualib.ReferenceError
+local SyntaxError = ____lualib.SyntaxError
+local TypeError = ____lualib.TypeError
+local URIError = ____lualib.URIError
 local __TS__New = ____lualib.__TS__New
 local __TS__ArrayPush = ____lualib.__TS__ArrayPush
 local ____exports = {}
@@ -10598,10 +10604,11 @@ local ____constants = require("core.homeless.src.constants")
 local BOTTLE_FIND_CHANCE = ____constants.BOTTLE_FIND_CHANCE
 local MAX_BOTTLES = ____constants.MAX_BOTTLES
 local MAX_BOTTLES_PER_VISIT = ____constants.MAX_BOTTLES_PER_VISIT
---- Собрать бутылки: один заход к случайной мусорке. NPC роется в ней с анимацией, пока не найдёт
--- MAX_BOTTLES_PER_VISIT бутылок или пока не наберёт MAX_BOTTLES. Каждая найденная бутылка — поступок
--- Deed.BottleFound: бомж сам зарабатывает и не попрошайничает, и стыд от этого падает. Мусорка и сколько бутылок искать
--- определяются при планировании, один раз на весь план. Следующий заход — следующий план
+--- Собрать бутылки: один заход к ближайшей подходящей мусорке. NPC роется в ней с анимацией, пока не
+-- найдёт MAX_BOTTLES_PER_VISIT бутылок или пока не наберёт MAX_BOTTLES. Каждая найденная бутылка —
+-- поступок Deed.BottleFound: бомж сам зарабатывает и не попрошайничает, и стыд от этого падает.
+-- Мусорка и сколько бутылок искать определяются при планировании, один раз на весь план. Следующий
+-- заход — следующий план
 ____exports.CollectBottlesTask = __TS__Class()
 local CollectBottlesTask = ____exports.CollectBottlesTask
 CollectBottlesTask.name = "CollectBottlesTask"
@@ -10610,26 +10617,39 @@ function CollectBottlesTask.prototype.____constructor(self, deps)
     self.places = deps.places
     self.deps = deps
     self.methods = {{
-        name = "search-random-trash-bin",
+        name = "search-nearest-trash-bin",
         preconditions = function(____, state) return self:canCollect(state) end,
-        tasks = function(state) return self:searchRandomTrashBin(state) end
+        tasks = function(state) return self:searchNearestTrashBin(state) end
     }}
 end
 function CollectBottlesTask.prototype.canCollect(self, state)
-    return self:countBottles(state) < MAX_BOTTLES and #self.places:ofType(PlaceType.TrashBin) > 0
+    if not self:findNearestFreeBin(state) then
+        return false
+    end
+    return self:countBottles(state) < MAX_BOTTLES
 end
-function CollectBottlesTask.prototype.searchRandomTrashBin(self, state)
+function CollectBottlesTask.prototype.searchNearestTrashBin(self, state)
     local ____self_deps_0 = self.deps
-    local random = ____self_deps_0.random
     local npcTaskFactory = ____self_deps_0.npcTaskFactory
-    local bin = random:pick(self.places:ofType(PlaceType.TrashBin))
+    local bin = self:findNearestFreeBin(state)
+    if not bin then
+        error(
+            __TS__New(Error, "Предусловие пройдено, а подходящей мусорки нет"),
+            0
+        )
+    end
     local bottles = math.min(
         MAX_BOTTLES_PER_VISIT,
         MAX_BOTTLES - self:countBottles(state)
     )
     local tasks = {
-        npcTaskFactory:goToCoords({coords = bin.position, completeRadius = ____exports.CollectBottlesTask.TRASH_BIN_COMPLETE_RADIUS}),
-        npcTaskFactory:achieveAngle({angle = bin.angle, tolerance = ____exports.CollectBottlesTask.TRASH_BIN_FACING_TOLERANCE}),
+        npcTaskFactory:approachPlace({
+            place = bin,
+            completeRadius = ____exports.CollectBottlesTask.TRASH_BIN_COMPLETE_RADIUS,
+            approachRadius = ____exports.CollectBottlesTask.TRASH_BIN_APPROACH_RADIUS,
+            confirmRadius = ____exports.CollectBottlesTask.TRASH_BIN_CONFIRM_RADIUS,
+            facingTolerance = ____exports.CollectBottlesTask.TRASH_BIN_FACING_TOLERANCE
+        }),
         npcTaskFactory:playAnimation({animation = "trash-search-start"})
     }
     do
@@ -10654,14 +10674,26 @@ function CollectBottlesTask.prototype.searchRandomTrashBin(self, state)
             index = index + 1
         end
     end
-    tasks[#tasks + 1] = npcTaskFactory:playAnimation({animation = "trash-search-end"})
+    __TS__ArrayPush(
+        tasks,
+        npcTaskFactory:playAnimation({animation = "trash-search-end"}),
+        npcTaskFactory:rememberFact({type = "binSearched", details = {placeId = bin.id}})
+    )
     return tasks
+end
+function CollectBottlesTask.prototype.findNearestFreeBin(self, state)
+    local freeBins = self.places:filter({type = PlaceType.TrashBin, rules = {{factType = "binSearched", laterThan = ____exports.CollectBottlesTask.BIN_SEARCHED_LATER_THAN}, {factType = "placeTaken", laterThan = ____exports.CollectBottlesTask.PLACE_TAKEN_LATER_THAN}}}, state)
+    return self.places:findNearestAmong(state.self.actor.position, freeBins)
 end
 function CollectBottlesTask.prototype.countBottles(self, state)
     return state.self.inventory:get(Item.Bottles)
 end
+CollectBottlesTask.TRASH_BIN_APPROACH_RADIUS = 30
+CollectBottlesTask.TRASH_BIN_CONFIRM_RADIUS = 5
 CollectBottlesTask.TRASH_BIN_COMPLETE_RADIUS = 0.5
 CollectBottlesTask.TRASH_BIN_FACING_TOLERANCE = 15
+CollectBottlesTask.BIN_SEARCHED_LATER_THAN = 360
+CollectBottlesTask.PLACE_TAKEN_LATER_THAN = 120
 return ____exports
  end,
 ["core.homeless.src.sell-bottles-task"] = function(...) 
@@ -10762,8 +10794,7 @@ function HomelessTaskFactory.prototype.collectBottles(self)
     local ____self_deps_1 = self.deps
     local npcTaskFactory = ____self_deps_1.npcTaskFactory
     local places = ____self_deps_1.places
-    local random = ____self_deps_1.random
-    return __TS__New(CollectBottlesTask, {npcTaskFactory = npcTaskFactory, places = places, random = random})
+    return __TS__New(CollectBottlesTask, {npcTaskFactory = npcTaskFactory, places = places})
 end
 function HomelessTaskFactory.prototype.beg(self)
     local ____self_deps_2 = self.deps
@@ -10801,7 +10832,7 @@ function HomelessActivityTaskFactory.prototype.____constructor(self, deps)
     end
     local homelessTaskFactory = ____deps_0.homelessTaskFactory
     if homelessTaskFactory == nil then
-        homelessTaskFactory = __TS__New(HomelessTaskFactory, {npcTaskFactory = npcTaskFactory, places = places, random = random})
+        homelessTaskFactory = __TS__New(HomelessTaskFactory, {npcTaskFactory = npcTaskFactory, places = places})
     end
     self.homelessTaskFactory = homelessTaskFactory
 end

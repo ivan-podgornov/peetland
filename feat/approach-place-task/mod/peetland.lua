@@ -9501,9 +9501,11 @@ function ApproachPlaceTask.prototype.____constructor(self, options, deps)
     local completeRadius = ____options_0.completeRadius
     local approachRadius = ____options_0.approachRadius
     local confirmRadius = ____options_0.confirmRadius
+    local facingTolerance = ____options_0.facingTolerance
     local ____place_1 = place
     local placeId = ____place_1.id
     local position = ____place_1.position
+    local angle = ____place_1.angle
     local ____deps_2 = deps
     local npcTaskFactory = ____deps_2.npcTaskFactory
     self.methods = {{
@@ -9514,7 +9516,8 @@ function ApproachPlaceTask.prototype.____constructor(self, options, deps)
             npcTaskFactory:ensurePlaceFree({placeId = placeId, position = position}),
             npcTaskFactory:goToCoords({coords = position, completeRadius = confirmRadius}),
             npcTaskFactory:ensurePlaceFree({placeId = placeId, position = position}),
-            npcTaskFactory:goToCoords({coords = position, completeRadius = completeRadius})
+            npcTaskFactory:goToCoords({coords = position, completeRadius = completeRadius}),
+            npcTaskFactory:achieveAngle({angle = angle, tolerance = facingTolerance})
         }
     }}
 end

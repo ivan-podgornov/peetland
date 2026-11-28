@@ -10477,8 +10477,8 @@ local BEGGING_CHANCE = ____constants.BEGGING_CHANCE
 local BEGGING_REWARD = ____constants.BEGGING_REWARD
 local BEGGING_SHAME_LIMIT = ____constants.BEGGING_SHAME_LIMIT
 local MAX_BEGGING_REWARDS_PER_VISIT = ____constants.MAX_BEGGING_REWARDS_PER_VISIT
---- Попрошайничать у ближайшего места для попрошайничества, пока не станет стыдно, но не больше
--- MAX_BEGGING_REWARDS_PER_VISIT подачек за заход
+--- Попрошайничать на свободном месте, пока не станет стыдно, но не больше MAX_BEGGING_REWARDS_PER_VISIT
+-- подачек за заход
 ____exports.BegTask = __TS__Class()
 local BegTask = ____exports.BegTask
 BegTask.name = "BegTask"
@@ -10487,28 +10487,34 @@ function BegTask.prototype.____constructor(self, deps)
     self.places = deps.places
     self.deps = deps
     self.methods = {{
-        name = "beg-at-nearest-spot",
+        name = "beg-at-free-spot",
         preconditions = function(____, state) return self:canBeg(state) end,
-        tasks = function(state) return self:begAtNearestSpot(state) end
+        tasks = function(state) return self:begAtFreeSpot(state) end
     }}
 end
 function BegTask.prototype.canBeg(self, state)
-    return self:countRewards(state.self.psyche) > 0 and #self.places:ofType(PlaceType.BeggingSpot) > 0
+    if not self:findNearestFreeSpot(state) then
+        return false
+    end
+    return self:countRewards(state.self.psyche) > 0
 end
-function BegTask.prototype.begAtNearestSpot(self, state)
+function BegTask.prototype.begAtFreeSpot(self, state)
     local ____self_deps_0 = self.deps
     local npcTaskFactory = ____self_deps_0.npcTaskFactory
-    local spot = self.places:findNearest(state.self.actor.position, PlaceType.BeggingSpot)
+    local spot = self:findNearestFreeSpot(state)
     if not spot then
         error(
-            __TS__New(Error, "Не из чего выбрать место для попрошайничества"),
+            __TS__New(Error, "Предусловие пройдено, а свободного места для попрошайничества нет"),
             0
         )
     end
-    local tasks = {
-        npcTaskFactory:goToCoords({coords = spot.position, completeRadius = ____exports.BegTask.SPOT_COMPLETE_RADIUS}),
-        npcTaskFactory:achieveAngle({angle = spot.angle, tolerance = ____exports.BegTask.SPOT_FACING_TOLERANCE})
-    }
+    local tasks = {npcTaskFactory:approachPlace({
+        place = spot,
+        completeRadius = ____exports.BegTask.SPOT_COMPLETE_RADIUS,
+        approachRadius = ____exports.BegTask.SPOT_APPROACH_RADIUS,
+        confirmRadius = ____exports.BegTask.SPOT_CONFIRM_RADIUS,
+        facingTolerance = ____exports.BegTask.SPOT_FACING_TOLERANCE
+    })}
     do
         local index = 0
         while index < self:countRewards(state.self.psyche) do
@@ -10536,7 +10542,12 @@ function BegTask.prototype.begAtNearestSpot(self, state)
             index = index + 1
         end
     end
+    tasks[#tasks + 1] = npcTaskFactory:rememberFact({type = "placeTaken", details = {placeId = spot.id}})
     return tasks
+end
+function BegTask.prototype.findNearestFreeSpot(self, state)
+    local freeSpots = self.places:filter({type = PlaceType.BeggingSpot, rules = {{factType = "placeTaken", laterThan = ____exports.BegTask.PLACE_TAKEN_LATER_THAN}}}, state)
+    return self.places:findNearestAmong(state.self.actor.position, freeSpots)
 end
 function BegTask.prototype.countRewards(self, psyche)
     local rewards = 0
@@ -10562,8 +10573,11 @@ end
 function BegTask.prototype.isAshamed(self, psyche)
     return psyche:getState().feelings[Feeling.Shame] >= BEGGING_SHAME_LIMIT
 end
+BegTask.SPOT_APPROACH_RADIUS = 30
+BegTask.SPOT_CONFIRM_RADIUS = 5
 BegTask.SPOT_COMPLETE_RADIUS = 0.5
 BegTask.SPOT_FACING_TOLERANCE = 15
+BegTask.PLACE_TAKEN_LATER_THAN = 120
 return ____exports
  end,
 ["core.homeless.src.collect-bottles-task"] = function(...) 

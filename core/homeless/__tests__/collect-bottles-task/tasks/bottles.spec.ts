@@ -22,7 +22,7 @@ function planOneBottle(overrides: Parameters<typeof createNpcTaskFactory>[0]) {
 }
 
 describe('CollectBottlesTask', () => {
-  describe('Метод search-random-trash-bin', () => {
+  describe('Метод search-nearest-trash-bin', () => {
     describe('Задачи', () => {
       it('Если до MAX_BOTTLES осталось не меньше MAX_BOTTLES_PER_VISIT, за заход ищет MAX_BOTTLES_PER_VISIT бутылок', () => {
         const tryLuck = vi.fn((options: TryLuckTaskOptions) =>
@@ -92,16 +92,25 @@ describe('CollectBottlesTask', () => {
 
         expect(planTree(planSteps(task, state) ?? [])).toStrictEqual(
           new PlanStructureBuilder()
-            .compound('collect-bottles', 'search-random-trash-bin', (collect) =>
+            .compound('collect-bottles', 'search-nearest-trash-bin', (collect) =>
               buildPocketBottle(
                 buildPocketBottle(
                   collect
-                    .primitive('go-to-coords')
-                    .primitive('achieve-angle')
+                    .compound('approach-place', 'approach-free-place', (approach) =>
+                      approach
+                        .primitive('go-to-coords')
+                        .primitive('ensure-place-free')
+                        .primitive('go-to-coords')
+                        .primitive('ensure-place-free')
+                        .primitive('go-to-coords')
+                        .primitive('achieve-angle')
+                    )
                     .primitive('play-animation')
                     .primitive('parallel')
                 ).primitive('parallel')
-              ).primitive('play-animation')
+              )
+                .primitive('play-animation')
+                .primitive('remember-fact')
             )
             .build()
         );

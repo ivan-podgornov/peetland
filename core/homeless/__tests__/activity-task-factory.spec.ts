@@ -1,7 +1,8 @@
 import { Geometry } from '@peetland/geometry';
-import { createStubPrimitiveTask, createStubTask, planSteps } from '@peetland/htn/dev';
+import { createStubTask, planSteps } from '@peetland/htn/dev';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
+import type { ApproachPlaceTaskOptions } from '@peetland/npc-tasks';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { PlaceType } from '@peetland/places';
 import { createMockedPlaces, createPlace, createPlaces } from '@peetland/places/dev';
@@ -48,18 +49,20 @@ describe('HomelessActivityTaskFactory', () => {
     });
 
     it('Если homelessTaskFactory не передана, задачи бомжа получают npcTaskFactory из зависимостей', () => {
-      const goToCoords = vi.fn(() => createStubPrimitiveTask<NpcState, NpcContext>('go-to-coords'));
+      const approachPlace = vi.fn((options: ApproachPlaceTaskOptions) =>
+        createNpcTaskFactory().approachPlace(options)
+      );
       const factory = new HomelessActivityTaskFactory(
         createDeps({
           places: createPlaces([createPlace({ type: PlaceType.TrashBin })]),
-          npcTaskFactory: createNpcTaskFactory({ goToCoords }),
+          npcTaskFactory: createNpcTaskFactory({ approachPlace }),
         })
       );
 
       // Бутылок и денег нет, попрошайничать негде: бомж идёт собирать бутылки
       planSteps(factory.create(), NpcStateBuilder.default());
 
-      expect(goToCoords).toHaveBeenCalled();
+      expect(approachPlace).toHaveBeenCalled();
     });
   });
 });

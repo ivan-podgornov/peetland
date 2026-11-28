@@ -2,7 +2,6 @@ import type { Task } from '@peetland/htn';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
 import type { IPlaces } from '@peetland/places';
-import type { IRandom } from '@peetland/random';
 
 import { BegTask } from './beg-task';
 import { CollectBottlesTask } from './collect-bottles-task';
@@ -16,7 +15,6 @@ export type HomelessTaskFactoryDeps = {
   npcTaskFactory: INpcTaskFactory;
   /** Места мира, которые получают создаваемые задачи */
   places: IPlaces;
-  random: IRandom;
 };
 
 export class HomelessTaskFactory implements IHomelessTaskFactory {
@@ -36,12 +34,11 @@ export class HomelessTaskFactory implements IHomelessTaskFactory {
   }
 
   collectBottles(): NpcTask {
-    const { npcTaskFactory, places, random } = this.deps;
+    const { npcTaskFactory, places } = this.deps;
 
     return new CollectBottlesTask({
       npcTaskFactory,
       places,
-      random,
     });
   }
 

@@ -52,7 +52,7 @@ describe('World', () => {
 
         ticks.subscriber.next(undefined);
 
-        expect(worldPlaces.ofType).toHaveBeenCalled();
+        expect(worldPlaces.filter).toHaveBeenCalled();
       });
     });
   });

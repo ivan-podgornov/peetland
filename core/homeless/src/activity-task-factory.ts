@@ -43,7 +43,6 @@ export class HomelessActivityTaskFactory implements IActivityTaskFactory {
       homelessTaskFactory = new HomelessTaskFactory({
         npcTaskFactory,
         places,
-        random,
       }),
     } = deps;
 

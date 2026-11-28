@@ -24,7 +24,7 @@ export type Fact = {
   }>;
 }[keyof MemoryMap];
 
-/** Типы фактов, у которых в деталях есть placeId: такие факты можно вешать на место */
-export type PlaceIdFactType = {
+/** Типы фактов о месте: в их деталях есть placeId, поэтому такой факт можно вешать на место */
+export type FactAboutPlace = {
   [K in keyof MemoryMap]: MemoryMap[K] extends { placeId: string } ? K : never;
 }[keyof MemoryMap];

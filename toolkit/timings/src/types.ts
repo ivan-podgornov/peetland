@@ -55,3 +55,23 @@ export interface ITime extends IReadonlyTime {
    */
   set(state: TimeState): void;
 }
+
+/** Считает, сколько игрового времени прошло между двумя моментами, в том числе через полночь */
+export interface ITimeSpan {
+  /**
+   * Возвращает, сколько минут прошло от from до to. Если to раньше from, число отрицательное.
+   * Выбрасывает RangeError, если from или to не момент времени (см. ITime.set)
+   * @param from - слепок начала
+   * @param to - слепок конца
+   */
+  elapsedMinutes(from: TimeState, to: TimeState): number;
+
+  /**
+   * Возвращает, прошло ли от from до to не меньше minutes минут.
+   * Выбрасывает RangeError, если from или to не момент времени (см. ITime.set)
+   * @param from - слепок начала
+   * @param to - слепок конца
+   * @param minutes - сколько минут должно пройти
+   */
+  hasPassed(from: TimeState, to: TimeState, minutes: number): boolean;
+}

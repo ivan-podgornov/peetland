@@ -23,3 +23,8 @@ export type Fact = {
     rememberedAt: TimeState;
   }>;
 }[keyof MemoryMap];
+
+/** Типы фактов, у которых в деталях есть placeId: такие факты можно вешать на место */
+export type PlaceIdFactType = {
+  [K in keyof MemoryMap]: MemoryMap[K] extends { placeId: string } ? K : never;
+}[keyof MemoryMap];

@@ -75,9 +75,9 @@ NPC не зависит от задач. Корневую задачу HTN-аг�
 ## Фильтр мест по памяти
 
 `PlaceFilter` возвращает места запрошенного типа, не исключённые свежими фактами из памяти NPC.
-Правило исключения (`PlaceBlockRule`) — тип факта о месте (`PlaceFact` из `@peetland/memory`) и TTL
-в часах: свежий факт про место исключает его, а факт старше TTL — нет. Возраст факта считается
-через `TimeSpan` из `@peetland/timings`.
+Правило (`PlaceFilterRule`) — тип факта о месте (`PlaceFact` из `@peetland/memory`) и срок в минутах
+`laterThan`: факт, запомненный позже, чем `laterThan` минут назад, исключает место, а более старый —
+нет. Возраст факта считает `ITimeSpan` из `@peetland/timings`.
 
 Что делать с отфильтрованными местами, решает вызывающий: ближайшее возвращает
 `IPlaces.findNearestAmong`, случайное — `IRandom.pick`.
@@ -86,9 +86,9 @@ NPC не зависит от задач. Корневую задачу HTN-аг�
 const freePlaces = placeFilter.filter(
   {
     type: PlaceType.TrashBin,
-    block: [
-      { factType: 'binSearched', ttlHours: 6 },
-      { factType: 'placeTaken', ttlHours: 2 },
+    rules: [
+      { factType: 'binSearched', laterThan: 360 },
+      { factType: 'placeTaken', laterThan: 120 },
     ],
   },
   state

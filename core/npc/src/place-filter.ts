@@ -1,59 +1,71 @@
 import type { PlaceFact } from '@peetland/memory';
+import type { IReadonlyMemory } from '@peetland/memory';
 import type { PlaceData, PlaceType } from '@peetland/places';
 import type { IPlaces } from '@peetland/places';
-import type { TimeState } from '@peetland/timings';
-import { TimeSpan } from '@peetland/timings';
+import type { ITimeSpan, TimeState } from '@peetland/timings';
 
 import type { NpcState } from './types';
 
-/** Правило исключения места: свежий факт такого типа про место делает его неподходящим */
-export type PlaceBlockRule = {
+/** Правило фильтра мест: свежий факт такого типа про место исключает его */
+export type PlaceFilterRule = {
   factType: PlaceFact;
-  /** Сколько часов с момента запоминания факт исключает место */
-  ttlHours: number;
+  /** Факт, запомненный позже, чем столько минут назад, исключает место */
+  laterThan: number;
 };
 
-/** Запрос мест: тип места и факты, которые исключают места */
+/** Запрос мест: тип места и правила, по которым места исключаются */
 export type PlaceQuery = {
   type: PlaceType;
-  block: readonly PlaceBlockRule[];
+  rules: readonly PlaceFilterRule[];
 };
 
 export type PlaceFilterDeps = {
   places: IPlaces;
+  timeSpan: ITimeSpan;
 };
 
 /** Фильтрует места по памяти NPC: оставляет места запрошенного типа, не исключённые свежими фактами */
 export class PlaceFilter {
   private readonly places: IPlaces;
-  private readonly timeSpan = new TimeSpan();
+  private readonly timeSpan: ITimeSpan;
 
   constructor(deps: PlaceFilterDeps) {
     this.places = deps.places;
+    this.timeSpan = deps.timeSpan;
   }
 
   /** Возвращает места запрошенного типа, не исключённые свежими фактами */
   filter(query: PlaceQuery, state: NpcState): readonly PlaceData[] {
+    const memory = state.self.memory;
     const time = state.world.time.getState();
 
-    return this.places
-      .ofType(query.type)
-      .filter((place) => !this.isExcluded(place, query.block, state, time));
+    return this.places.ofType(query.type).filter(
+      (place) =>
+        !this.isExcluded({
+          place,
+          rules: query.rules,
+          memory,
+          time,
+        })
+    );
   }
 
-  private isExcluded(
-    place: PlaceData,
-    block: readonly PlaceBlockRule[],
-    state: NpcState,
-    time: TimeState
-  ): boolean {
-    return block.some((rule) =>
-      state.self.memory
+  /** Свежий факт из правил про место исключает его */
+  private isExcluded(options: {
+    place: PlaceData;
+    rules: readonly PlaceFilterRule[];
+    memory: IReadonlyMemory;
+    time: TimeState;
+  }): boolean {
+    const { place, rules, memory, time } = options;
+
+    return rules.some((rule) =>
+      memory
         .recall(rule.factType)
         .some(
           (fact) =>
             fact.details.placeId === place.id &&
-            !this.timeSpan.hasPassed(fact.rememberedAt, time, rule.ttlHours * 60)
+            !this.timeSpan.hasPassed(fact.rememberedAt, time, rule.laterThan)
         )
     );
   }

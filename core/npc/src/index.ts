@@ -5,7 +5,7 @@ export type { INpcFactory, NpcFactoryDeps } from './factory';
 export { NpcKind } from './kind';
 export { Npc } from './npc';
 export { PlaceFilter } from './place-filter';
-export type { PlaceBlockRule, PlaceFilterDeps, PlaceQuery } from './place-filter';
+export type { PlaceFilterDeps, PlaceFilterRule, PlaceQuery } from './place-filter';
 export type { IActivityTaskFactory, IRootTaskFactory } from './root-task-factory';
 export type {
   NpcActorState,

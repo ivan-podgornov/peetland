@@ -1,6 +1,10 @@
 import { plan, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
 import { NpcStateBuilder } from '@peetland/npc/dev';
-import type { PlayAnimationTaskOptions } from '@peetland/npc-tasks';
+import type {
+  ApproachPlaceTaskOptions,
+  PlayAnimationTaskOptions,
+  RememberFactTaskOptions,
+} from '@peetland/npc-tasks';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { PlaceType } from '@peetland/places';
 import { createPlace } from '@peetland/places/dev';
@@ -89,8 +93,8 @@ describe('BegTask', () => {
           id: 'begging-spot-1',
           type: PlaceType.BeggingSpot,
         });
-        const approachPlace = vi.fn((...args: unknown[]) =>
-          createNpcTaskFactory().approachPlace(args[0] as never)
+        const approachPlace = vi.fn((options: ApproachPlaceTaskOptions) =>
+          createNpcTaskFactory().approachPlace(options)
         );
         const task = createBegTask(
           createPlacesWithBeggingSpot(spot),
@@ -113,8 +117,8 @@ describe('BegTask', () => {
           id: 'begging-spot-1',
           type: PlaceType.BeggingSpot,
         });
-        const rememberFact = vi.fn((...args: unknown[]) =>
-          createNpcTaskFactory().rememberFact(args[0] as never)
+        const rememberFact = vi.fn((options: RememberFactTaskOptions) =>
+          createNpcTaskFactory().rememberFact(options)
         );
         const task = createBegTask(
           createPlacesWithBeggingSpot(spot),

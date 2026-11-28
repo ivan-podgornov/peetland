@@ -64,9 +64,11 @@ export class BegTask implements CompoundTask<NpcState, NpcContext> {
    * для попрошайничества, не занятое по памяти
    */
   private canBeg(state: NpcState): boolean {
-    return (
-      this.countRewards(state.self.psyche) > 0 && this.findNearestFreeSpot(state) !== undefined
-    );
+    if (!this.findNearestFreeSpot(state)) {
+      return false;
+    }
+
+    return this.countRewards(state.self.psyche) > 0;
   }
 
   /** Собирает задачи захода к ближайшему свободному месту для попрошайничества */

@@ -8742,7 +8742,7 @@ function PlaceFilter.prototype.____constructor(self, deps)
     self.places = deps.places
     self.timeSpan = deps.timeSpan
 end
-function PlaceFilter.prototype.filter(self, query, state)
+function PlaceFilter.prototype.apply(self, query, state)
     local memory = state.self.memory
     local time = state.world.time:getState()
     return __TS__ArrayFilter(

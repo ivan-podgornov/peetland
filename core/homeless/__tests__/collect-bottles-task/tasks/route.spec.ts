@@ -1,10 +1,11 @@
+import { Geometry } from '@peetland/geometry';
 import { plan, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
 import { Item } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
+import type { ApproachPlaceTaskOptions, RememberFactTaskOptions } from '@peetland/npc-tasks';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
 import { PlaceType } from '@peetland/places';
 import { createPlace } from '@peetland/places/dev';
-import { createMockedRandom } from '@peetland/random/dev';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -15,9 +16,9 @@ import {
 import { MAX_BOTTLES } from '../../../src/constants';
 
 describe('CollectBottlesTask', () => {
-  describe('Метод search-random-trash-bin', () => {
+  describe('Метод search-nearest-trash-bin', () => {
     describe('Задачи', () => {
-      it('Планирует дойти до мусорки, повернуться к ней, начать рыться, найти бутылку, забрать её одной транзакцией и перестать рыться', () => {
+      it('Планирует подойти к мусорке с проверками, начать рыться, найти бутылку, забрать её одной транзакцией, перестать рыться и запомнить мусорку', () => {
         const task = createCollectBottlesTask(createPlacesWithTrashBins());
         const state = new NpcStateBuilder()
           .withInventory({ [Item.Bottles]: MAX_BOTTLES - 1 })
@@ -25,89 +26,103 @@ describe('CollectBottlesTask', () => {
 
         expect(planTree(planSteps(task, state) ?? [])).toStrictEqual(
           new PlanStructureBuilder()
-            .compound('collect-bottles', 'search-random-trash-bin', (collect) =>
+            .compound('collect-bottles', 'search-nearest-trash-bin', (collect) =>
               buildPocketBottle(
                 collect
-                  .primitive('go-to-coords')
-                  .primitive('achieve-angle')
+                  .compound('approach-place', 'approach-free-place', (approach) =>
+                    approach
+                      .primitive('go-to-coords')
+                      .primitive('ensure-place-free')
+                      .primitive('go-to-coords')
+                      .primitive('ensure-place-free')
+                      .primitive('go-to-coords')
+                      .primitive('achieve-angle')
+                  )
                   .primitive('play-animation')
                   .primitive('parallel')
-              ).primitive('play-animation')
+              )
+                .primitive('play-animation')
+                .primitive('remember-fact')
             )
             .build()
         );
       });
 
-      it('Выбирает случайную мусорку из всех мусорок', () => {
-        const bins = [
-          createPlace({
-            id: 'bin-1',
-            type: PlaceType.TrashBin,
-          }),
-          createPlace({
-            id: 'bin-2',
-            type: PlaceType.TrashBin,
-          }),
-        ];
-        const random = createMockedRandom(false);
+      it('Выбирает мусорку из не исследованных и не занятых по памяти', () => {
+        const places = createPlacesWithTrashBins();
 
-        plan(
-          createCollectBottlesTask(createPlacesWithTrashBins(bins), createNpcTaskFactory(), random),
-          NpcStateBuilder.default()
+        plan(createCollectBottlesTask(places), NpcStateBuilder.default());
+
+        expect(places.filter).toHaveBeenCalledWith(
+          {
+            type: PlaceType.TrashBin,
+            rules: [
+              {
+                factType: 'binSearched',
+                laterThan: 360,
+              },
+              {
+                factType: 'placeTaken',
+                laterThan: 120,
+              },
+            ],
+          },
+          expect.anything()
         );
-
-        expect(random.pick).toHaveBeenCalledExactlyOnceWith(bins);
       });
 
-      it('Идёт к мусорке, которую вернул random.pick', () => {
-        const goToCoords = vi.fn(() => createStubNpcTask('go-to-coords'));
+      it('Мусорку выбирает ближайшую к NPC', () => {
+        const bin = createPlace({ type: PlaceType.TrashBin });
+        const places = createPlacesWithTrashBins([bin]);
+        const state = new NpcStateBuilder().withPosition(1, 2, 3).build();
+
+        plan(createCollectBottlesTask(places), state);
+
+        expect(places.findNearestAmong).toHaveBeenCalledWith(Geometry.vector3(1, 2, 3), [bin]);
+      });
+
+      it('Подходит к ближайшей подходящей мусорке', () => {
         const bin = createPlace({
+          id: 'trash-bin-1',
           type: PlaceType.TrashBin,
-          position: {
-            x: 50,
-            y: 0,
-            z: 0,
-          },
         });
-        const random = createMockedRandom(false);
-        random.pick.mockReturnValue(bin);
+        const approachPlace = vi.fn((options: ApproachPlaceTaskOptions) =>
+          createNpcTaskFactory().approachPlace(options)
+        );
         const task = createCollectBottlesTask(
-          createPlacesWithTrashBins(),
-          createNpcTaskFactory({ goToCoords }),
-          random
+          createPlacesWithTrashBins([bin]),
+          createNpcTaskFactory({ approachPlace })
         );
 
         plan(task, NpcStateBuilder.default());
 
-        expect(goToCoords).toHaveBeenCalledExactlyOnceWith({
-          coords: {
-            x: 50,
-            y: 0,
-            z: 0,
-          },
+        expect(approachPlace).toHaveBeenCalledExactlyOnceWith({
+          place: bin,
           completeRadius: 0.5,
+          approachRadius: 30,
+          confirmRadius: 5,
+          facingTolerance: 15,
         });
       });
 
-      it('Поворачивается лицом к мусорке, которую вернул random.pick', () => {
-        const achieveAngle = vi.fn(() => createStubNpcTask('achieve-angle'));
+      it('В конце захода запоминает, что мусорка исследована', () => {
         const bin = createPlace({
+          id: 'trash-bin-1',
           type: PlaceType.TrashBin,
-          angle: 90,
         });
-        const random = createMockedRandom(false);
-        random.pick.mockReturnValue(bin);
+        const rememberFact = vi.fn((options: RememberFactTaskOptions) =>
+          createNpcTaskFactory().rememberFact(options)
+        );
         const task = createCollectBottlesTask(
-          createPlacesWithTrashBins(),
-          createNpcTaskFactory({ achieveAngle }),
-          random
+          createPlacesWithTrashBins([bin]),
+          createNpcTaskFactory({ rememberFact })
         );
 
         plan(task, NpcStateBuilder.default());
 
-        expect(achieveAngle).toHaveBeenCalledExactlyOnceWith({
-          angle: 90,
-          tolerance: 15,
+        expect(rememberFact).toHaveBeenCalledExactlyOnceWith({
+          type: 'binSearched',
+          details: { placeId: 'trash-bin-1' },
         });
       });
 

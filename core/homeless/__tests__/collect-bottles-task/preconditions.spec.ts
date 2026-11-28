@@ -9,7 +9,7 @@ import { createCollectBottlesTask, createPlacesWithTrashBins } from '../../dev';
 import { MAX_BOTTLES } from '../../src/constants';
 
 describe('CollectBottlesTask', () => {
-  describe('Метод search-random-trash-bin', () => {
+  describe('Метод search-nearest-trash-bin', () => {
     describe('Предусловия', () => {
       it('Если NPC унесёт ещё бутылку и мусорки есть, план составляется', () => {
         const task = createCollectBottlesTask(createPlacesWithTrashBins());
@@ -27,8 +27,8 @@ describe('CollectBottlesTask', () => {
         expect(planSteps(task, state)).toBeNull();
       });
 
-      it('Если мусорок нет, план не составляется', () => {
-        const places = createMockedPlaces({ ofType: vi.fn(() => []) });
+      it('Если подходящих мусорок нет, план не составляется', () => {
+        const places = createMockedPlaces({ filter: vi.fn(() => []) });
 
         expect(planSteps(createCollectBottlesTask(places), NpcStateBuilder.default())).toBeNull();
       });
@@ -38,7 +38,10 @@ describe('CollectBottlesTask', () => {
 
         plan(createCollectBottlesTask(places), NpcStateBuilder.default());
 
-        expect(places.ofType).toHaveBeenCalledWith(PlaceType.TrashBin);
+        expect(places.filter).toHaveBeenCalledWith(
+          expect.objectContaining({ type: PlaceType.TrashBin }),
+          expect.anything()
+        );
       });
     });
   });

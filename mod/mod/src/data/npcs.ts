@@ -46,7 +46,8 @@ export const npcs: NpcData[] = [
   {
     id: 'alan',
     kind: NpcKind.Homeless,
-    modelId: 230,
+    // Бомж с коробкой на голове (swmotr3, Boxhead)
+    modelId: 137,
     // Рядом с Peet в бомжарне
     spawnPosition: {
       x: 1272.41,

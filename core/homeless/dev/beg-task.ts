@@ -13,6 +13,8 @@ import {
   createMockedTraitFactory,
 } from '@peetland/psyche/dev';
 import type { PsycheBuilder } from '@peetland/psyche/dev';
+import type { IRandom } from '@peetland/random';
+import { createMockedRandom } from '@peetland/random/dev';
 import { vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
@@ -57,21 +59,22 @@ export function withBeggingTraits(
 /** Создаёт задачу попрошайничества с настоящей фабрикой примитивов, если другая не передана */
 export function createBegTask(
   places: IPlaces,
-  npcTaskFactory: INpcTaskFactory = createNpcTaskFactory()
+  npcTaskFactory: INpcTaskFactory = createNpcTaskFactory(),
+  random: IRandom = createMockedRandom(false)
 ): BegTask {
   return new BegTask({
     npcTaskFactory,
     places,
+    random,
   });
 }
 
-/** Создаёт мок мест, в которых ближайшее место для попрошайничества — переданное */
+/** Создаёт мок мест, в которых свободное место для попрошайничества — переданное */
 export function createPlacesWithBeggingSpot(
   spot: PlaceData = createPlace({ type: PlaceType.BeggingSpot })
 ) {
   return createMockedPlaces({
-    ofType: vi.fn(() => [spot]),
-    findNearest: vi.fn(() => spot),
+    filter: vi.fn(() => [spot]),
   });
 }
 

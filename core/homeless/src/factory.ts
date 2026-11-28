@@ -46,11 +46,12 @@ export class HomelessTaskFactory implements IHomelessTaskFactory {
   }
 
   beg(): NpcTask {
-    const { npcTaskFactory, places } = this.deps;
+    const { npcTaskFactory, places, random } = this.deps;
 
     return new BegTask({
       npcTaskFactory,
       places,
+      random,
     });
   }
 }

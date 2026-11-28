@@ -3,9 +3,10 @@ import { Item } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
 import { PlaceType } from '@peetland/places';
-import type { IPlaces } from '@peetland/places';
+import type { IPlaces, PlaceData } from '@peetland/places';
 import { Deed, Feeling } from '@peetland/psyche';
 import type { IPsyche, IReadonlyPsyche } from '@peetland/psyche';
+import type { IRandom } from '@peetland/random';
 
 import {
   BEGGING_CHANCE,
@@ -18,18 +19,28 @@ export type BegTaskDeps = {
   /** Места мира. Попрошайничают в местах типа PlaceType.BeggingSpot */
   places: IPlaces;
   npcTaskFactory: INpcTaskFactory;
+  random: IRandom;
 };
 
 /**
- * Попрошайничать у ближайшего места для попрошайничества, пока не станет стыдно, но не больше
- * MAX_BEGGING_REWARDS_PER_VISIT подачек за заход
+ * Попрошайничать на свободном месте, пока не станет стыдно, но не больше MAX_BEGGING_REWARDS_PER_VISIT
+ * подачек за заход
  */
 export class BegTask implements CompoundTask<NpcState, NpcContext> {
+  /** На каком расстоянии от места начинается проверка свободности, в метрах */
+  private static readonly SPOT_APPROACH_RADIUS = 30;
+
+  /** На каком расстоянии от места проверка свободности повторяется, в метрах */
+  private static readonly SPOT_CONFIRM_RADIUS = 5;
+
   /** На каком расстоянии от места для попрошайничества можно считать, что NPC до него дошёл, в метрах */
   private static readonly SPOT_COMPLETE_RADIUS = 0.5;
 
   /** Насколько NPC может быть отвёрнут от нужного направления, чтобы попрошайничать, в градусах */
   private static readonly SPOT_FACING_TOLERANCE = 15;
+
+  /** Сколько минут место для попрошайничества считается занятым после захода */
+  private static readonly PLACE_TAKEN_LATER_THAN = 120;
 
   readonly name = 'beg';
 
@@ -43,41 +54,33 @@ export class BegTask implements CompoundTask<NpcState, NpcContext> {
     this.deps = deps;
     this.methods = [
       {
-        name: 'beg-at-nearest-spot',
+        name: 'beg-at-free-spot',
         preconditions: (state) => this.canBeg(state),
-        tasks: (state) => this.begAtNearestSpot(state),
+        tasks: (state) => this.begAtFreeSpot(state),
       },
     ];
   }
 
   /**
    * Попрошайничать стоит, если до порога стыда NPC успеет получить хотя бы одну подачку и есть место
-   * для попрошайничества
+   * для попрошайничества, не занятое по памяти
    */
   private canBeg(state: NpcState): boolean {
-    return (
-      this.countRewards(state.self.psyche) > 0 &&
-      this.places.ofType(PlaceType.BeggingSpot).length > 0
-    );
+    return this.countRewards(state.self.psyche) > 0 && this.findFreeSpots(state).length > 0;
   }
 
-  /** Собирает задачи захода к ближайшему месту для попрошайничества */
-  private begAtNearestSpot(state: NpcState): Task<NpcState, NpcContext>[] {
-    const { npcTaskFactory } = this.deps;
-    const spot = this.places.findNearest(state.self.actor.position, PlaceType.BeggingSpot);
-
-    if (!spot) {
-      throw new Error('Не из чего выбрать место для попрошайничества');
-    }
+  /** Собирает задачи захода к случайному свободному месту для попрошайничества */
+  private begAtFreeSpot(state: NpcState): Task<NpcState, NpcContext>[] {
+    const { npcTaskFactory, random } = this.deps;
+    const spot = random.pick(this.findFreeSpots(state));
 
     const tasks: Task<NpcState, NpcContext>[] = [
-      npcTaskFactory.goToCoords({
-        coords: spot.position,
+      npcTaskFactory.approachPlace({
+        place: spot,
         completeRadius: BegTask.SPOT_COMPLETE_RADIUS,
-      }),
-      npcTaskFactory.achieveAngle({
-        angle: spot.angle,
-        tolerance: BegTask.SPOT_FACING_TOLERANCE,
+        approachRadius: BegTask.SPOT_APPROACH_RADIUS,
+        confirmRadius: BegTask.SPOT_CONFIRM_RADIUS,
+        facingTolerance: BegTask.SPOT_FACING_TOLERANCE,
       }),
     ];
 
@@ -105,7 +108,30 @@ export class BegTask implements CompoundTask<NpcState, NpcContext> {
       );
     }
 
+    tasks.push(
+      npcTaskFactory.rememberFact({
+        type: 'placeTaken',
+        details: { placeId: spot.id },
+      })
+    );
+
     return tasks;
+  }
+
+  /** Возвращает места для попрошайничества, не занятые по памяти */
+  private findFreeSpots(state: NpcState): readonly PlaceData[] {
+    return this.places.filter(
+      {
+        type: PlaceType.BeggingSpot,
+        rules: [
+          {
+            factType: 'placeTaken',
+            laterThan: BegTask.PLACE_TAKEN_LATER_THAN,
+          },
+        ],
+      },
+      state
+    );
   }
 
   /**

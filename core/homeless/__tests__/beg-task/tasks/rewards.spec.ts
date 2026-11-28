@@ -23,7 +23,7 @@ function createState(shame: number, attempts: number) {
 }
 
 describe('BegTask', () => {
-  describe('Метод beg-at-nearest-spot', () => {
+  describe('Метод beg-at-free-spot', () => {
     describe('Задачи', () => {
       it('Пытает удачу столько раз, сколько подачек, по ожиданию психики, успеет получить до BEGGING_SHAME_LIMIT', () => {
         const { tryLuck, npcTaskFactory } = createTaskFactoryWithTryLuckSpy();

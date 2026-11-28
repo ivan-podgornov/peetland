@@ -8720,9 +8720,9 @@ return ____exports
 ["core.places.src.places"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
-local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__ArraySlice = ____lualib.__TS__ArraySlice
 local __TS__ArrayReduce = ____lualib.__TS__ArrayReduce
+local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__ArraySome = ____lualib.__TS__ArraySome
 local ____exports = {}
 ____exports.Places = __TS__Class()
@@ -8733,10 +8733,7 @@ function Places.prototype.____constructor(self, options, deps)
     self.deps = deps
 end
 function Places.prototype.ofType(self, ____type)
-    return __TS__ArrayFilter(
-        self.places,
-        function(____, place) return place.type == ____type end
-    )
+    return self:filter({type = ____type, rules = {}})
 end
 function Places.prototype.findNearest(self, position, ____type)
     return self:findNearestAmong(
@@ -8764,10 +8761,17 @@ function Places.prototype.findNearestAmong(self, position, places)
     )
 end
 function Places.prototype.filter(self, query, state)
+    local places = __TS__ArrayFilter(
+        self.places,
+        function(____, place) return place.type == query.type end
+    )
+    if not state then
+        return places
+    end
     local memory = state.self.memory
     local time = state.world.time:getState()
     return __TS__ArrayFilter(
-        self:ofType(query.type),
+        places,
         function(____, place) return not self:isExcluded({place = place, rules = query.rules, memory = memory, time = time}) end
     )
 end

@@ -10493,7 +10493,10 @@ function BegTask.prototype.____constructor(self, deps)
     }}
 end
 function BegTask.prototype.canBeg(self, state)
-    return self:countRewards(state.self.psyche) > 0 and self:findNearestFreeSpot(state) ~= nil
+    if not self:findNearestFreeSpot(state) then
+        return false
+    end
+    return self:countRewards(state.self.psyche) > 0
 end
 function BegTask.prototype.begAtFreeSpot(self, state)
     local ____self_deps_0 = self.deps

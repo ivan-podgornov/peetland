@@ -8728,59 +8728,7 @@ do
 end
 return ____exports
  end,
-["toolkit.random.src.types"] = function(...) 
---[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
-local ____exports = {}
-return ____exports
- end,
-["toolkit.random.src.random"] = function(...) 
-local ____lualib = require("lualib_bundle")
-local __TS__Class = ____lualib.__TS__Class
-local Error = ____lualib.Error
-local RangeError = ____lualib.RangeError
-local ReferenceError = ____lualib.ReferenceError
-local SyntaxError = ____lualib.SyntaxError
-local TypeError = ____lualib.TypeError
-local URIError = ____lualib.URIError
-local __TS__New = ____lualib.__TS__New
-local ____exports = {}
---- Источник случайных чисел на Math.random
-____exports.Random = __TS__Class()
-local Random = ____exports.Random
-Random.name = "Random"
-function Random.prototype.____constructor(self)
-end
-function Random.prototype.chance(self, probability)
-    if not (probability >= 0 and probability <= 1) then
-        error(
-            __TS__New(RangeError, "Вероятность должна быть числом от 0 до 1"),
-            0
-        )
-    end
-    return math.random() < probability
-end
-function Random.prototype.pick(self, items)
-    local item = items[math.floor(math.random() * #items) + 1]
-    if item == nil then
-        error(
-            __TS__New(RangeError, "Нельзя выбрать из пустого списка"),
-            0
-        )
-    end
-    return item
-end
-return ____exports
- end,
-["toolkit.random.src.index"] = function(...) 
---[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
-local ____exports = {}
-do
-    local ____random = require("toolkit.random.src.random")
-    ____exports.Random = ____random.Random
-end
-return ____exports
- end,
-["core.npc.src.place-finder"] = function(...) 
+["core.npc.src.place-filter"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local __TS__New = ____lualib.__TS__New
@@ -8789,34 +8737,22 @@ local __TS__ArraySome = ____lualib.__TS__ArraySome
 local ____exports = {}
 local ____timings = require("toolkit.timings.src.index")
 local TimeSpan = ____timings.TimeSpan
---- Подбирает место по памяти NPC: ближайшее к актору или случайное из мест, не исключённых свежими
--- фактами
-____exports.PlaceFinder = __TS__Class()
-local PlaceFinder = ____exports.PlaceFinder
-PlaceFinder.name = "PlaceFinder"
-function PlaceFinder.prototype.____constructor(self, deps)
+--- Фильтрует места по памяти NPC: оставляет места запрошенного типа, не исключённые свежими фактами
+____exports.PlaceFilter = __TS__Class()
+local PlaceFilter = ____exports.PlaceFilter
+PlaceFilter.name = "PlaceFilter"
+function PlaceFilter.prototype.____constructor(self, deps)
     self.timeSpan = __TS__New(TimeSpan)
     self.places = deps.places
-    self.random = deps.random
 end
-function PlaceFinder.prototype.findNearestPlace(self, query, state)
-    return self.places:findNearestAmong(
-        state.self.actor.position,
-        self:findCandidates(query, state)
-    )
-end
-function PlaceFinder.prototype.findRandomPlace(self, query, state)
-    local candidates = self:findCandidates(query, state)
-    return #candidates > 0 and self.random:pick(candidates) or nil
-end
-function PlaceFinder.prototype.findCandidates(self, query, state)
+function PlaceFilter.prototype.filter(self, query, state)
     local time = state.world.time:getState()
     return __TS__ArrayFilter(
         self.places:ofType(query.type),
         function(____, place) return not self:isExcluded(place, query.block, state, time) end
     )
 end
-function PlaceFinder.prototype.isExcluded(self, place, block, state, time)
+function PlaceFilter.prototype.isExcluded(self, place, block, state, time)
     return __TS__ArraySome(
         block,
         function(____, rule) return __TS__ArraySome(
@@ -8843,8 +8779,8 @@ do
     ____exports.Npc = ____npc.Npc
 end
 do
-    local ____place_2Dfinder = require("core.npc.src.place-finder")
-    ____exports.PlaceFinder = ____place_2Dfinder.PlaceFinder
+    local ____place_2Dfilter = require("core.npc.src.place-filter")
+    ____exports.PlaceFilter = ____place_2Dfilter.PlaceFilter
 end
 return ____exports
  end,
@@ -8899,6 +8835,58 @@ function ActorNpcRegistry.prototype.getNpc(self, actor)
         )
     end
     return npc
+end
+return ____exports
+ end,
+["toolkit.random.src.types"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+return ____exports
+ end,
+["toolkit.random.src.random"] = function(...) 
+local ____lualib = require("lualib_bundle")
+local __TS__Class = ____lualib.__TS__Class
+local Error = ____lualib.Error
+local RangeError = ____lualib.RangeError
+local ReferenceError = ____lualib.ReferenceError
+local SyntaxError = ____lualib.SyntaxError
+local TypeError = ____lualib.TypeError
+local URIError = ____lualib.URIError
+local __TS__New = ____lualib.__TS__New
+local ____exports = {}
+--- Источник случайных чисел на Math.random
+____exports.Random = __TS__Class()
+local Random = ____exports.Random
+Random.name = "Random"
+function Random.prototype.____constructor(self)
+end
+function Random.prototype.chance(self, probability)
+    if not (probability >= 0 and probability <= 1) then
+        error(
+            __TS__New(RangeError, "Вероятность должна быть числом от 0 до 1"),
+            0
+        )
+    end
+    return math.random() < probability
+end
+function Random.prototype.pick(self, items)
+    local item = items[math.floor(math.random() * #items) + 1]
+    if item == nil then
+        error(
+            __TS__New(RangeError, "Нельзя выбрать из пустого списка"),
+            0
+        )
+    end
+    return item
+end
+return ____exports
+ end,
+["toolkit.random.src.index"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+do
+    local ____random = require("toolkit.random.src.random")
+    ____exports.Random = ____random.Random
 end
 return ____exports
  end,

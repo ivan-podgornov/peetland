@@ -1,6 +1,7 @@
 import { Geometry } from '@peetland/geometry';
 import { planSteps, planTree, PlanStructureBuilder } from '@peetland/htn/dev';
 import { NpcStateBuilder } from '@peetland/npc/dev';
+import { createPlace } from '@peetland/places/dev';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createApproachPlaceTask, createNpcTaskFactory, createStubNpcTask } from '../../dev';
@@ -26,11 +27,18 @@ describe('ApproachPlaceTask', () => {
       });
 
       it('Подходит к месту сначала на approachRadius, затем на confirmRadius', () => {
-        const coords = Geometry.vector3(1, 2, 3);
+        const place = createPlace({
+          id: 'place-1',
+          position: Geometry.vector3(1, 2, 3),
+        });
         const goToCoords = vi.fn(() => createStubNpcTask('go-to-coords'));
 
         createApproachPlaceTask(
-          { coords },
+          {
+            place,
+            approachRadius: 30,
+            confirmRadius: 5,
+          },
           createNpcTaskFactory({
             goToCoords,
             ensurePlaceFree: vi.fn(),
@@ -38,22 +46,25 @@ describe('ApproachPlaceTask', () => {
         );
 
         expect(goToCoords).toHaveBeenNthCalledWith(1, {
-          coords,
+          coords: place.position,
           completeRadius: 30,
         });
         expect(goToCoords).toHaveBeenNthCalledWith(2, {
-          coords,
+          coords: place.position,
           completeRadius: 5,
         });
       });
 
       it('Завершает подход на completeRadius', () => {
-        const coords = Geometry.vector3(1, 2, 3);
+        const place = createPlace({
+          id: 'place-1',
+          position: Geometry.vector3(1, 2, 3),
+        });
         const goToCoords = vi.fn(() => createStubNpcTask('go-to-coords'));
 
         createApproachPlaceTask(
           {
-            coords,
+            place,
             completeRadius: 1.5,
           },
           createNpcTaskFactory({
@@ -63,17 +74,20 @@ describe('ApproachPlaceTask', () => {
         );
 
         expect(goToCoords).toHaveBeenNthCalledWith(3, {
-          coords,
+          coords: place.position,
           completeRadius: 1.5,
         });
       });
 
       it('Проверяет свободность места после каждого подхода', () => {
-        const coords = Geometry.vector3(1, 2, 3);
+        const place = createPlace({
+          id: 'place-1',
+          position: Geometry.vector3(1, 2, 3),
+        });
         const ensurePlaceFree = vi.fn(() => createStubNpcTask('ensure-place-free'));
 
         createApproachPlaceTask(
-          { coords },
+          { place },
           createNpcTaskFactory({
             ensurePlaceFree,
             goToCoords: vi.fn(),
@@ -81,12 +95,12 @@ describe('ApproachPlaceTask', () => {
         );
 
         expect(ensurePlaceFree).toHaveBeenNthCalledWith(1, {
-          placeId: 'place-1',
-          position: coords,
+          placeId: place.id,
+          position: place.position,
         });
         expect(ensurePlaceFree).toHaveBeenNthCalledWith(2, {
-          placeId: 'place-1',
-          position: coords,
+          placeId: place.id,
+          position: place.position,
         });
       });
     });

@@ -2,6 +2,7 @@ import type { AchieveAngleOptions, GoToCoordsOptions } from '@peetland/game';
 import type { ParallelTaskOptions, PrimitiveTask, Task } from '@peetland/htn';
 import type { Booze, Food, Item } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
+import type { PlaceData } from '@peetland/places';
 
 import type { AddItemTaskOptions } from './add-item-task';
 import type { AddictionsConsumeTaskOptions } from './addictions-consume-task';
@@ -51,10 +52,10 @@ export interface INpcTaskFactory {
   drink(options: DrinkTaskOptions): Task<NpcState, NpcContext>;
 }
 
-/** Опции подхода к месту: куда идти и на каком радиусе закончить — как у goToCoords, плюс расстояния проверок свободности */
-export type ApproachPlaceTaskOptions = GoToCoordsOptions & {
-  /** Идентификатор места, к которому нужно подойти */
-  placeId: string;
+/** Опции подхода к месту: финальный радиус — как у goToCoords, координаты и идентификатор берутся из места */
+export type ApproachPlaceTaskOptions = Omit<GoToCoordsOptions, 'coords'> & {
+  /** Место, к которому нужно подойти */
+  place: PlaceData;
   /** На каком расстоянии от места начинается проверка свободности, в метрах */
   approachRadius: number;
   /** На каком расстоянии от места проверка свободности повторяется, в метрах */

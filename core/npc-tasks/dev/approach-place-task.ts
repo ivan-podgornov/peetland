@@ -1,4 +1,5 @@
 import { Geometry } from '@peetland/geometry';
+import { createPlace } from '@peetland/places/dev';
 
 import type { INpcTaskFactory } from '../src';
 import type { ApproachPlaceTaskOptions } from '../src';
@@ -17,8 +18,10 @@ export function createApproachPlaceTask(
 ): ApproachPlaceTask {
   return new ApproachPlaceTask(
     {
-      placeId: 'place-1',
-      coords: Geometry.vector3(10, 0, 0),
+      place: createPlace({
+        id: 'place-1',
+        position: Geometry.vector3(10, 0, 0),
+      }),
       completeRadius: 0.5,
       approachRadius: 30,
       confirmRadius: 5,

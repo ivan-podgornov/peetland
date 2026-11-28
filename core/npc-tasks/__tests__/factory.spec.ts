@@ -4,6 +4,7 @@ import { ParallelTask } from '@peetland/htn';
 import { Item } from '@peetland/inventory';
 import { ActivityType } from '@peetland/needs';
 import { NpcStateBuilder } from '@peetland/npc/dev';
+import { createPlace } from '@peetland/places/dev';
 import { Deed, Feeling, Trait } from '@peetland/psyche';
 import { describe, expect, it } from 'vitest';
 
@@ -169,8 +170,10 @@ describe('NpcTaskFactory', () => {
       const factory = new NpcTaskFactory(createNpcTaskFactoryDeps());
 
       const task = factory.approachPlace({
-        placeId: 'place-1',
-        coords: Geometry.vector3(10, 0, 0),
+        place: createPlace({
+          id: 'place-1',
+          position: Geometry.vector3(10, 0, 0),
+        }),
         completeRadius: 0.5,
         approachRadius: 30,
         confirmRadius: 5,

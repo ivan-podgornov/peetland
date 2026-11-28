@@ -8731,33 +8731,36 @@ return ____exports
 ["core.npc.src.place-filter"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
-local __TS__New = ____lualib.__TS__New
 local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__ArraySome = ____lualib.__TS__ArraySome
 local ____exports = {}
-local ____timings = require("toolkit.timings.src.index")
-local TimeSpan = ____timings.TimeSpan
 --- Фильтрует места по памяти NPC: оставляет места запрошенного типа, не исключённые свежими фактами
 ____exports.PlaceFilter = __TS__Class()
 local PlaceFilter = ____exports.PlaceFilter
 PlaceFilter.name = "PlaceFilter"
 function PlaceFilter.prototype.____constructor(self, deps)
-    self.timeSpan = __TS__New(TimeSpan)
     self.places = deps.places
+    self.timeSpan = deps.timeSpan
 end
 function PlaceFilter.prototype.filter(self, query, state)
+    local memory = state.self.memory
     local time = state.world.time:getState()
     return __TS__ArrayFilter(
         self.places:ofType(query.type),
-        function(____, place) return not self:isExcluded(place, query.block, state, time) end
+        function(____, place) return not self:isExcluded({place = place, rules = query.rules, memory = memory, time = time}) end
     )
 end
-function PlaceFilter.prototype.isExcluded(self, place, block, state, time)
+function PlaceFilter.prototype.isExcluded(self, options)
+    local ____options_0 = options
+    local place = ____options_0.place
+    local rules = ____options_0.rules
+    local memory = ____options_0.memory
+    local time = ____options_0.time
     return __TS__ArraySome(
-        block,
+        rules,
         function(____, rule) return __TS__ArraySome(
-            state.self.memory:recall(rule.factType),
-            function(____, fact) return fact.details.placeId == place.id and not self.timeSpan:hasPassed(fact.rememberedAt, time, rule.ttlHours * 60) end
+            memory:recall(rule.factType),
+            function(____, fact) return fact.details.placeId == place.id and not self.timeSpan:hasPassed(fact.rememberedAt, time, rule.laterThan) end
         ) end
     )
 end

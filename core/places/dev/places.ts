@@ -20,13 +20,14 @@ export function createPlace(place: Partial<PlaceData> = {}): PlaceData {
 }
 
 /**
- * Создаёт мок запросов к местам. Методы, которые не переданы, отвечают, что мест нет: ofType
- * возвращает пустой список, findNearest — undefined, isNear — false
+ * Создаёт мок запросов к местам. Методы, которые не переданы, отвечают, что мест нет: ofType и
+ * filter возвращают пустой список, findNearest — undefined, isNear — false
  */
 export function createMockedPlaces(places: Partial<IPlaces> = {}): Mocked<IPlaces> {
   return {
     ofType: vi.fn(() => []),
     findNearest: vi.fn(() => undefined),
+    filter: vi.fn(() => []),
     isNear: vi.fn(() => false),
     ...places,
   } as Mocked<IPlaces>;

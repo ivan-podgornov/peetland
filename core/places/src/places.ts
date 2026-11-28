@@ -1,6 +1,10 @@
 import type { IGeometry, Vector3 } from '@peetland/geometry';
+import type { IReadonlyMemory } from '@peetland/memory';
+import type { NpcState } from '@peetland/npc';
+import type { ITimeSpan, TimeState } from '@peetland/timings';
 
 import type { PlaceData, PlaceType } from './data';
+import type { PlaceFilterRule, PlaceQuery } from './filter';
 
 /** Запросы к местам мира. Места уже загружены, поэтому запросы синхронные */
 export interface IPlaces {
@@ -19,6 +23,9 @@ export interface IPlaces {
    */
   findNearestAmong(position: Vector3, places: readonly PlaceData[]): PlaceData | undefined;
 
+  /** Возвращает места типа из запроса, не исключённые свежими фактами из памяти NPC */
+  filter(query: PlaceQuery, state: NpcState): readonly PlaceData[];
+
   /** Проверяет, есть ли место типа не дальше радиуса от позиции */
   isNear(position: Vector3, type: PlaceType, radius: number): boolean;
 }
@@ -30,6 +37,7 @@ export type PlacesOptions = {
 
 export type PlacesDeps = {
   geometry: IGeometry;
+  timeSpan: ITimeSpan;
 };
 
 export class Places implements IPlaces {
@@ -63,6 +71,42 @@ export class Places implements IPlaces {
 
       return distance < nearestDistance ? place : nearest;
     }, first);
+  }
+
+  filter(query: PlaceQuery, state: NpcState): readonly PlaceData[] {
+    const memory = state.self.memory;
+    const time = state.world.time.getState();
+
+    return this.ofType(query.type).filter(
+      (place) =>
+        !this.isExcluded({
+          place,
+          rules: query.rules,
+          memory,
+          time,
+        })
+    );
+  }
+
+  /** Свежий факт из правил про место исключает его */
+  private isExcluded(options: {
+    place: PlaceData;
+    rules: readonly PlaceFilterRule[];
+    memory: IReadonlyMemory;
+    time: TimeState;
+  }): boolean {
+    const { place, rules, memory, time } = options;
+    const { timeSpan } = this.deps;
+
+    return rules.some((rule) =>
+      memory
+        .recall(rule.factType)
+        .some(
+          (fact) =>
+            fact.details.placeId === place.id &&
+            !timeSpan.hasPassed(fact.rememberedAt, time, rule.laterThan)
+        )
+    );
   }
 
   isNear(position: Vector3, type: PlaceType, radius: number): boolean {

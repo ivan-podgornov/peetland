@@ -18,6 +18,7 @@ import type { IPsycheFactory } from '@peetland/psyche';
 import { Random } from '@peetland/random';
 import type { IRandom } from '@peetland/random';
 import type { IRepository } from '@peetland/repository';
+import { TimeSpan } from '@peetland/timings';
 import { Timer } from '@peetland/timings';
 import type { ITimer } from '@peetland/timings';
 
@@ -80,7 +81,10 @@ export class World {
       psycheFactory = new PsycheFactory(),
       needsFactory = new NeedsFactory({ time: game.time }),
       addictionsFactory = new AddictionsFactory({ time: game.time }),
-      placesFactory = new PlacesFactory({ geometry: game.geometry }),
+      placesFactory = new PlacesFactory({
+        geometry: game.geometry,
+        timeSpan: new TimeSpan(),
+      }),
       actorNpcRegistry = new ActorNpcRegistry(),
       worldKnowledgeFactory = new NpcWorldKnowledgeFactory({
         time: game.time,

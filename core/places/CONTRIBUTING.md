@@ -11,6 +11,30 @@
   ближайшее место типа (`findNearest`), ближайшее из переданных мест (`findNearestAmong`) и есть ли
   место типа рядом (`isNear`). Запросы создаёт фабрика `PlacesFactory` из загруженных мест.
 
+## Фильтр мест по памяти
+
+`filter` возвращает места запрошенного типа, не исключённые свежими фактами из памяти NPC.
+Правило (`PlaceFilterRule`) — тип факта о месте (`PlaceFact` из `@peetland/memory`) и срок в минутах
+`laterThan`: факт, запомненный позже, чем `laterThan` минут назад, исключает место, а более старый —
+нет. Возраст факта считает `ITimeSpan` из `@peetland/timings`.
+
+Что делать с отфильтрованными местами, решает вызывающий: ближайшее возвращает `findNearestAmong`,
+случайное — `IRandom.pick`.
+
+```ts
+const freePlaces = places.filter(
+  {
+    type: PlaceType.TrashBin,
+    rules: [
+      { factType: 'binSearched', laterThan: 360 },
+      { factType: 'placeTaken', laterThan: 120 },
+    ],
+  },
+  state
+);
+const bin = places.findNearestAmong(state.self.actor.position, freePlaces);
+```
+
 ## Для тестов
 
 Точка входа `@peetland/places/dev` даёт данные места (`createPlace`), настоящие запросы к

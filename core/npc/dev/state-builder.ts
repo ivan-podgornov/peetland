@@ -4,6 +4,7 @@ import type { Vector3 } from '@peetland/geometry';
 import { Inventory } from '@peetland/inventory';
 import type { InventoryCounts } from '@peetland/inventory';
 import { Memory } from '@peetland/memory';
+import type { IReadonlyMemory } from '@peetland/memory';
 import type { INeeds } from '@peetland/needs';
 import { NeedsBuilder } from '@peetland/needs/dev';
 import type { IPsyche } from '@peetland/psyche';
@@ -54,6 +55,7 @@ export class NpcStateBuilder {
   private needs: NeedsBuild = (builder) => builder.build();
   private addictions: AddictionsBuild = (builder) => builder.build();
   private visibleNpcs: VisibleNpcsBuild = () => [];
+  private memory: IReadonlyMemory = new Memory();
   private time: TimeState = {
     day: 1,
     hours: 0,
@@ -143,6 +145,12 @@ export class NpcStateBuilder {
     return this;
   }
 
+  /** Задаёт память NPC: факты, которые NPC уже помнит */
+  withMemory(memory: IReadonlyMemory): this {
+    this.memory = memory;
+    return this;
+  }
+
   /** Возвращает собранное состояние */
   build(): NpcState {
     const time = new ManualTime(this.time);
@@ -158,7 +166,7 @@ export class NpcStateBuilder {
         psyche: this.psyche(new PsycheBuilder()),
         needs: this.needs(new NeedsBuilder().withTime(this.time)),
         addictions: this.addictions(new AddictionsBuilder().withTime(this.time)),
-        memory: new Memory(),
+        memory: this.memory,
       },
       world: {
         time,

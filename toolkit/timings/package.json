@@ -6,5 +6,9 @@
   "main": "./src/index.ts",
   "dependencies": {
     "@peetland/events": "0.0.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./dev": "./dev/index.ts"
   }
 }

@@ -89,7 +89,8 @@ NPC не зависит от задач. Корневую задачу HTN-аг�
 собирает `AddictionsBuilder` из `@peetland/addictions/dev` через `withAddictions`. `withKind` задаёт
 тип NPC. `withVisibleNpcs` задаёт видимых NPC функцией, которая получает радиус запроса и
 возвращает NPC, которых видно в нём: передав `vi.fn`, можно проверить, с каким радиусом задача
-спрашивает видимых NPC.
+спрашивает видимых NPC. `withMemory` задаёт память NPC: например, `Memory` с уже запомненными
+фактами — так проверяют выбор, который зависит от того, что NPC помнит.
 
 ```ts
 import { Addiction } from '@peetland/addictions';

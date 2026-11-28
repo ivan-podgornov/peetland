@@ -1,19 +1,35 @@
 import type { IGeometry, Vector3 } from '@peetland/geometry';
+import type { IReadonlyMemory } from '@peetland/memory';
+import type { NpcState } from '@peetland/npc';
+import type { ITimeSpan, TimeState } from '@peetland/timings';
 
 import type { PlaceData, PlaceType } from './data';
+import type { PlaceFilterRule, PlaceQuery } from './filter';
 
 /** Запросы к местам мира. Места уже загружены, поэтому запросы синхронные */
 export interface IPlaces {
-  /** Возвращает места типа */
+  /** Возвращает места указанного типа */
   ofType(type: PlaceType): readonly PlaceData[];
 
   /**
-   * Возвращает место типа, ближайшее к позиции. Если ближайших несколько, возвращает первое из них.
-   * Если мест такого типа нет, возвращает undefined
+   * Возвращает место указанного типа, ближайшее к позиции. Если ближайших несколько, возвращает первое из них.
+   * Если мест указанного типа нет, возвращает undefined
    */
   findNearest(position: Vector3, type: PlaceType): PlaceData | undefined;
 
-  /** Проверяет, есть ли место типа не дальше радиуса от позиции */
+  /**
+   * Возвращает место из переданных мест, ближайшее к позиции. Если ближайших несколько, возвращает
+   * первое из них. Если мест нет, возвращает undefined
+   */
+  findNearestAmong(position: Vector3, places: readonly PlaceData[]): PlaceData | undefined;
+
+  /**
+   * Возвращает места указанного типа из запроса, не исключённые свежими фактами из памяти NPC.
+   * Без состояния возвращает все места указанного типа
+   */
+  filter(query: PlaceQuery, state?: NpcState): readonly PlaceData[];
+
+  /** Проверяет, есть ли место указанного типа не дальше радиуса от позиции */
   isNear(position: Vector3, type: PlaceType, radius: number): boolean;
 }
 
@@ -24,6 +40,15 @@ export type PlacesOptions = {
 
 export type PlacesDeps = {
   geometry: IGeometry;
+  timeSpan: ITimeSpan;
+};
+
+/** Данные, по которым место проверяется на исключение */
+type PlaceExclusionOptions = {
+  place: PlaceData;
+  rules: readonly PlaceFilterRule[];
+  memory: IReadonlyMemory;
+  time: TimeState;
 };
 
 export class Places implements IPlaces {
@@ -36,12 +61,19 @@ export class Places implements IPlaces {
   }
 
   ofType(type: PlaceType): readonly PlaceData[] {
-    return this.places.filter((place) => place.type === type);
+    return this.filter({
+      type,
+      rules: [],
+    });
   }
 
   findNearest(position: Vector3, type: PlaceType): PlaceData | undefined {
+    return this.findNearestAmong(position, this.ofType(type));
+  }
+
+  findNearestAmong(position: Vector3, places: readonly PlaceData[]): PlaceData | undefined {
     const { geometry } = this.deps;
-    const [first, ...rest] = this.ofType(type);
+    const [first, ...rest] = places;
 
     if (!first) {
       return undefined;
@@ -53,6 +85,43 @@ export class Places implements IPlaces {
 
       return distance < nearestDistance ? place : nearest;
     }, first);
+  }
+
+  filter(query: PlaceQuery, state?: NpcState): readonly PlaceData[] {
+    const places = this.places.filter((place) => place.type === query.type);
+
+    if (!state) {
+      return places;
+    }
+
+    const memory = state.self.memory;
+    const time = state.world.time.getState();
+
+    return places.filter(
+      (place) =>
+        !this.isExcluded({
+          place,
+          rules: query.rules,
+          memory,
+          time,
+        })
+    );
+  }
+
+  /** Свежий факт из правил про место исключает его */
+  private isExcluded(options: PlaceExclusionOptions): boolean {
+    const { place, rules, memory, time } = options;
+    const { timeSpan } = this.deps;
+
+    return rules.some((rule) =>
+      memory
+        .recall(rule.factType)
+        .some(
+          (fact) =>
+            fact.details.placeId === place.id &&
+            !timeSpan.hasPassed(fact.rememberedAt, time, rule.laterThan)
+        )
+    );
   }
 
   isNear(position: Vector3, type: PlaceType, radius: number): boolean {

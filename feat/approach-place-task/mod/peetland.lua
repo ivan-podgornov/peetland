@@ -9498,24 +9498,24 @@ function ApproachPlaceTask.prototype.____constructor(self, options, deps)
     self.name = "approach-place"
     local ____options_0 = options
     local placeId = ____options_0.placeId
-    local position = ____options_0.position
-    local finalRadius = ____options_0.finalRadius
+    local coords = ____options_0.coords
+    local completeRadius = ____options_0.completeRadius
+    local approachRadius = ____options_0.approachRadius
+    local confirmRadius = ____options_0.confirmRadius
     local ____deps_1 = deps
     local npcTaskFactory = ____deps_1.npcTaskFactory
     self.methods = {{
         name = "approach-free-place",
         preconditions = function() return true end,
         tasks = {
-            npcTaskFactory:goToCoords({coords = position, completeRadius = ____exports.ApproachPlaceTask.APPROACH_RADIUS}),
-            npcTaskFactory:ensurePlaceFree({placeId = placeId, position = position}),
-            npcTaskFactory:goToCoords({coords = position, completeRadius = ____exports.ApproachPlaceTask.CONFIRM_RADIUS}),
-            npcTaskFactory:ensurePlaceFree({placeId = placeId, position = position}),
-            npcTaskFactory:goToCoords({coords = position, completeRadius = finalRadius})
+            npcTaskFactory:goToCoords({coords = coords, completeRadius = approachRadius}),
+            npcTaskFactory:ensurePlaceFree({placeId = placeId, position = coords}),
+            npcTaskFactory:goToCoords({coords = coords, completeRadius = confirmRadius}),
+            npcTaskFactory:ensurePlaceFree({placeId = placeId, position = coords}),
+            npcTaskFactory:goToCoords({coords = coords, completeRadius = completeRadius})
         }
     }}
 end
-ApproachPlaceTask.APPROACH_RADIUS = 30
-ApproachPlaceTask.CONFIRM_RADIUS = 5
 return ____exports
  end,
 ["core.npc-tasks.src.drink-task"] = function(...) 

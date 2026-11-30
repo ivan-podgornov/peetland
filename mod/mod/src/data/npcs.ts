@@ -43,4 +43,40 @@ export const npcs: NpcData[] = [
       },
     },
   },
+  {
+    id: 'alan',
+    kind: NpcKind.Homeless,
+    // Бомж с коробкой на голове (swmotr3, Boxhead)
+    modelId: 137,
+    // Рядом с Peet в бомжарне
+    spawnPosition: {
+      x: 1272.41,
+      y: 181.76,
+      z: 19.44,
+    },
+    spawnAngle: 242,
+    psyche: {
+      traits: {
+        [Trait.Conscientiousness]: 50,
+        [Trait.Luck]: 75,
+        [Trait.Optimism]: 25,
+      },
+      feelings: {
+        [Feeling.Shame]: 0,
+      },
+    },
+    // Уфолог: сыт, только что выпил, зависимость слабая — хряпнуть не тянет, а денег и бутылок нет,
+    // поэтому сразу идёт попрошайничать. Совестливость вполовину ниже Peet, так что попрошайничает
+    // дольше, а удача выше — подают чаще
+    inventory: {},
+    needs: {
+      [Need.Satiety]: 100,
+    },
+    addictions: {
+      [Addiction.Alcoholism]: {
+        satisfaction: 100,
+        strength: 10,
+      },
+    },
+  },
 ];

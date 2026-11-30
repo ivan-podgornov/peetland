@@ -11184,6 +11184,16 @@ ____exports.npcs = {{
     inventory = {[Item.Money] = 80},
     needs = {[Need.Satiety] = 20},
     addictions = {[Addiction.Alcoholism] = {satisfaction = 100, strength = 100}}
+}, {
+    id = "alan",
+    kind = NpcKind.Homeless,
+    modelId = 137,
+    spawnPosition = {x = 1272.41, y = 181.76, z = 19.44},
+    spawnAngle = 242,
+    psyche = {traits = {[Trait.Conscientiousness] = 50, [Trait.Luck] = 75, [Trait.Optimism] = 25}, feelings = {[Feeling.Shame] = 0}},
+    inventory = {},
+    needs = {[Need.Satiety] = 100},
+    addictions = {[Addiction.Alcoholism] = {satisfaction = 100, strength = 10}}
 }}
 return ____exports
  end,

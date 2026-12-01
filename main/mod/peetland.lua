@@ -6461,6 +6461,77 @@ ____exports.Item.RomashkaLoaf = "romashka-loaf"
 ____exports.Item.SmilePizza = "smile-pizza"
 return ____exports
  end,
+["core.inventory.src.item-tag"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+____exports.ItemTag = ____exports.ItemTag or ({})
+____exports.ItemTag.Recyclable = "recyclable"
+____exports.ItemTag.Alcohol = "alcohol"
+____exports.ItemTag.Satiety = "satiety"
+return ____exports
+ end,
+["core.inventory.src.catalog.types"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+local ____item_2Dtag = require("core.inventory.src.item-tag")
+local ItemTag = ____item_2Dtag.ItemTag
+return ____exports
+ end,
+["core.inventory.src.catalog.constants"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+local ____item = require("core.inventory.src.item")
+local Item = ____item.Item
+local ____item_2Dtag = require("core.inventory.src.item-tag")
+local ItemTag = ____item_2Dtag.ItemTag
+--- Описания всех предметов
+____exports.ITEM_DEFINITIONS = {
+    [Item.Money] = {name = "Деньги", properties = {}},
+    [Item.Bottles] = {name = "Бутылки", properties = {[ItemTag.Recyclable] = true}},
+    [Item.Booze] = {name = "Пойло", basePrice = 100, properties = {[ItemTag.Alcohol] = true}},
+    [Item.RomashkaLoaf] = {name = "Батон «Ромашка»", basePrice = 80, properties = {[ItemTag.Satiety] = 60}},
+    [Item.SmilePizza] = {name = "Пицца «Смайл»", basePrice = 120, properties = {[ItemTag.Satiety] = 100}}
+}
+return ____exports
+ end,
+["core.inventory.src.catalog.item-catalog"] = function(...) 
+local ____lualib = require("lualib_bundle")
+local __TS__Class = ____lualib.__TS__Class
+local __TS__ObjectValues = ____lualib.__TS__ObjectValues
+local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
+local ____exports = {}
+local ____item = require("core.inventory.src.item")
+local Item = ____item.Item
+local ____constants = require("core.inventory.src.catalog.constants")
+local ITEM_DEFINITIONS = ____constants.ITEM_DEFINITIONS
+____exports.ItemCatalog = __TS__Class()
+local ItemCatalog = ____exports.ItemCatalog
+ItemCatalog.name = "ItemCatalog"
+function ItemCatalog.prototype.____constructor(self)
+end
+function ItemCatalog.prototype.getDefinition(self, item)
+    return ITEM_DEFINITIONS[item]
+end
+function ItemCatalog.prototype.hasTag(self, item, tag)
+    return self:getDefinition(item).properties[tag] ~= nil
+end
+function ItemCatalog.prototype.getItemsByTag(self, tag)
+    return __TS__ArrayFilter(
+        __TS__ObjectValues(Item),
+        function(____, item) return self:hasTag(item, tag) end
+    )
+end
+return ____exports
+ end,
+["core.inventory.src.catalog.index"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+do
+    local ____item_2Dcatalog = require("core.inventory.src.catalog.item-catalog")
+    ____exports.ItemCatalog = ____item_2Dcatalog.ItemCatalog
+end
+return ____exports
+ end,
 ["core.inventory.src.classifier"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
@@ -6604,6 +6675,10 @@ return ____exports
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____exports = {}
 do
+    local ____catalog = require("core.inventory.src.catalog.index")
+    ____exports.ItemCatalog = ____catalog.ItemCatalog
+end
+do
     local ____classifier = require("core.inventory.src.classifier")
     ____exports.ItemClassifier = ____classifier.ItemClassifier
 end
@@ -6618,6 +6693,10 @@ end
 do
     local ____item = require("core.inventory.src.item")
     ____exports.Item = ____item.Item
+end
+do
+    local ____item_2Dtag = require("core.inventory.src.item-tag")
+    ____exports.ItemTag = ____item_2Dtag.ItemTag
 end
 return ____exports
  end,

@@ -12,16 +12,6 @@ describe('ItemCatalog', () => {
     });
   });
 
-  describe('#getPrice', () => {
-    it('Возвращает цену покупки предмета', () => {
-      expect(new ItemCatalog().getPrice(Item.RomashkaLoaf)).toBe(80);
-    });
-
-    it('У предмета, который нельзя купить, возвращает 0', () => {
-      expect(new ItemCatalog().getPrice(Item.Money)).toBe(0);
-    });
-  });
-
   describe('#hasTag', () => {
     it('Возвращает true, если тег у предмета есть', () => {
       expect(new ItemCatalog().hasTag(Item.Bottles, ItemTag.Recyclable)).toBe(true);

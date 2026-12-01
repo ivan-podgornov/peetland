@@ -11,7 +11,10 @@ export type ItemProperties = {
 /** Описание предмета в каталоге */
 export type ItemDefinition = {
   readonly name: string;
-  /** Цена покупки в магазине. У предмета, который нельзя купить, поля нет */
+  /**
+   * Базовая цена предмета: цена в магазине считается от неё и может быть выше. У предмета, который
+   * нельзя купить, поля нет
+   */
   readonly basePrice?: number;
   /** Теги предмета */
   readonly properties: Partial<ItemProperties>;
@@ -21,8 +24,6 @@ export type ItemDefinition = {
 export interface IItemCatalog {
   /** Возвращает описание предмета */
   getDefinition(item: Item): ItemDefinition;
-  /** Возвращает цену покупки предмета. У предмета, который нельзя купить, — 0 */
-  getPrice(item: Item): number;
   /** Возвращает, есть ли у предмета тег */
   hasTag(item: Item, tag: ItemTag): boolean;
   /** Возвращает все предметы каталога с тегом */

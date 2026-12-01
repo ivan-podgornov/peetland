@@ -9,10 +9,6 @@ export class ItemCatalog implements IItemCatalog {
     return ITEM_DEFINITIONS[item];
   }
 
-  getPrice(item: Item): number {
-    return this.getDefinition(item).basePrice ?? 0;
-  }
-
   hasTag(item: Item, tag: ItemTag): boolean {
     return tag in this.getDefinition(item).properties;
   }

@@ -1,1 +1,0 @@
-{"id":"2c256ba013ff52efc29a1a4c6e61e6fb.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/inventory/__tests__/catalog.spec.ts#ItemCatalog #getPrice У предмета, который нельзя купить, возвращает 0","name":"У предмета, который нельзя купить, возвращает 0","status":"passed","testResultsByEnv":{"default":"33b3cfdc6e1957baa16af89675a46c9f"}}

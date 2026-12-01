@@ -1,1 +1,0 @@
-{"id":"112b04cd10b3bd1feb86abdcebbd59d7.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/inventory/__tests__/catalog.spec.ts#ItemCatalog #hasTag Возвращает false, если тега у предмета нет","name":"Возвращает false, если тега у предмета нет","status":"passed","testResultsByEnv":{"default":"c5f140d5f243560398d47db8d21e5dd0"}}

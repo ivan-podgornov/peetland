@@ -6464,15 +6464,37 @@ return ____exports
 ["core.inventory.src.item-tag"] = function(...) 
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____exports = {}
---- Теги предметов. Тег-группа отмечает, что предмет входит в группу, например макулатуру, а
--- тег-свойство несёт значение — например, сколько сытости восполняет еда
 ____exports.ItemTag = ____exports.ItemTag or ({})
 ____exports.ItemTag.Recyclable = "recyclable"
-____exports.ItemTag.Booze = "booze"
+____exports.ItemTag.Alcohol = "alcohol"
 ____exports.ItemTag.Satiety = "satiety"
 return ____exports
  end,
-["core.inventory.src.catalog"] = function(...) 
+["core.inventory.src.catalog.types"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+local ____item_2Dtag = require("core.inventory.src.item-tag")
+local ItemTag = ____item_2Dtag.ItemTag
+return ____exports
+ end,
+["core.inventory.src.catalog.constants"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+local ____item = require("core.inventory.src.item")
+local Item = ____item.Item
+local ____item_2Dtag = require("core.inventory.src.item-tag")
+local ItemTag = ____item_2Dtag.ItemTag
+--- Описания всех предметов
+____exports.ITEM_DEFINITIONS = {
+    [Item.Money] = {name = "Деньги", properties = {}},
+    [Item.Bottles] = {name = "Бутылки", properties = {[ItemTag.Recyclable] = true}},
+    [Item.Booze] = {name = "Пойло", basePrice = 100, properties = {[ItemTag.Alcohol] = true}},
+    [Item.RomashkaLoaf] = {name = "Батон «Ромашка»", basePrice = 80, properties = {[ItemTag.Satiety] = 60}},
+    [Item.SmilePizza] = {name = "Пицца «Смайл»", basePrice = 120, properties = {[ItemTag.Satiety] = 100}}
+}
+return ____exports
+ end,
+["core.inventory.src.catalog.item-catalog"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local __TS__ObjectValues = ____lualib.__TS__ObjectValues
@@ -6480,22 +6502,8 @@ local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local ____exports = {}
 local ____item = require("core.inventory.src.item")
 local Item = ____item.Item
-local ____item_2Dtag = require("core.inventory.src.item-tag")
-local ItemTag = ____item_2Dtag.ItemTag
---- Описания всех предметов. Значения зеркалят текущие сущности: сытость еды — `FOOD_SATIETY` в
--- `@peetland/needs`, цена покупки еды — `FOOD_PRICES` в `@peetland/needs-tasks`, цена покупки
--- пойла — `BOOZE_PRICE` в `@peetland/addictions-tasks`, виды предметов — `ItemClassifier`.
--- При переводе функционала на каталог эти сущности удалятся, и данные останутся только здесь
-local ITEM_DEFINITIONS = {
-    [Item.Money] = {name = "Деньги", properties = {}},
-    [Item.Bottles] = {name = "Бутылки", properties = {[ItemTag.Recyclable] = true}},
-    [Item.Booze] = {name = "Пойло", basePrice = 100, properties = {[ItemTag.Booze] = true}},
-    [Item.RomashkaLoaf] = {name = "Батон «Ромашка»", basePrice = 80, properties = {[ItemTag.Satiety] = 60}},
-    [Item.SmilePizza] = {name = "Пицца «Смайл»", basePrice = 120, properties = {[ItemTag.Satiety] = 100}}
-}
---- Каталог предметов: единое место, где описаны теги и свойства всех предметов. Под капотом —
--- константа с данными. Пока ничего не заменяет: функционал ещё работает на старых сущностях,
--- переход на каталог — отдельная задача
+local ____constants = require("core.inventory.src.catalog.constants")
+local ITEM_DEFINITIONS = ____constants.ITEM_DEFINITIONS
 ____exports.ItemCatalog = __TS__Class()
 local ItemCatalog = ____exports.ItemCatalog
 ItemCatalog.name = "ItemCatalog"
@@ -6503,9 +6511,6 @@ function ItemCatalog.prototype.____constructor(self)
 end
 function ItemCatalog.prototype.getDefinition(self, item)
     return ITEM_DEFINITIONS[item]
-end
-function ItemCatalog.prototype.getPrice(self, item)
-    return self:getDefinition(item).basePrice or 0
 end
 function ItemCatalog.prototype.hasTag(self, item, tag)
     return self:getDefinition(item).properties[tag] ~= nil
@@ -6515,6 +6520,15 @@ function ItemCatalog.prototype.getItemsByTag(self, tag)
         __TS__ObjectValues(Item),
         function(____, item) return self:hasTag(item, tag) end
     )
+end
+return ____exports
+ end,
+["core.inventory.src.catalog.index"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
+do
+    local ____item_2Dcatalog = require("core.inventory.src.catalog.item-catalog")
+    ____exports.ItemCatalog = ____item_2Dcatalog.ItemCatalog
 end
 return ____exports
  end,
@@ -6661,7 +6675,7 @@ return ____exports
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____exports = {}
 do
-    local ____catalog = require("core.inventory.src.catalog")
+    local ____catalog = require("core.inventory.src.catalog.index")
     ____exports.ItemCatalog = ____catalog.ItemCatalog
 end
 do

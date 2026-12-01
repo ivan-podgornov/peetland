@@ -1,5 +1,4 @@
 import { Item, ItemClassifier } from '@peetland/inventory';
-import type { Food } from '@peetland/inventory';
 import { ActivityType, Need } from '@peetland/needs';
 import { createMockedNeeds } from '@peetland/needs/dev';
 import { NpcStateBuilder } from '@peetland/npc/dev';
@@ -54,11 +53,11 @@ describe('FoodChooser', () => {
     it('Если соотношение питательности и цены одинаковое, выбирает еду питательнее', () => {
       // Обе дают 0.75 сытости за доллар, но пицца восполнит 90, а «Ромашка» — 60
       const needs = createMockedNeeds();
-      const gains: Record<Food, number> = {
+      const gains: Partial<Record<Item, number>> = {
         [Item.RomashkaLoaf]: 0.75 * FOOD_PRICES[Item.RomashkaLoaf],
         [Item.SmilePizza]: 0.75 * FOOD_PRICES[Item.SmilePizza],
       };
-      needs.getGain.mockImplementation((_need, activity) => gains[activity.details.food]);
+      needs.getGain.mockImplementation((_need, activity) => gains[activity.details.food] ?? 0);
       const chooser = new FoodChooser({ itemClassifier: new ItemClassifier() });
       const state = new NpcStateBuilder()
         .withInventory({

@@ -1,3 +1,5 @@
+import { ItemCatalog } from '@peetland/inventory';
+import type { IItemCatalog } from '@peetland/inventory';
 import type { IReadonlyTime } from '@peetland/timings';
 
 import { Need } from './need';
@@ -23,6 +25,8 @@ export type NeedsFactoryDeps = {
 } & Partial<
   NeedsDeps & {
     validator: INeedsValidator;
+    /** Каталог предметов, из которого потребности узнают свойства предметов. По умолчанию — ItemCatalog */
+    itemCatalog: IItemCatalog;
   }
 >;
 
@@ -31,8 +35,13 @@ export class NeedsFactory implements INeedsFactory {
   private readonly time: IReadonlyTime;
 
   constructor(deps: NeedsFactoryDeps) {
-    const { time, validator = new NeedsValidator() } = deps;
-    const { needFactory = new NeedFactory({ validator }) } = deps;
+    const { time, validator = new NeedsValidator(), itemCatalog = new ItemCatalog() } = deps;
+    const needFactory =
+      deps.needFactory ??
+      new NeedFactory({
+        validator,
+        itemCatalog,
+      });
 
     this.time = time;
     this.deps = { needFactory };

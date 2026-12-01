@@ -1,4 +1,5 @@
 import { Gauge, GaugeLevel } from '@peetland/gauge';
+import type { IItemCatalog } from '@peetland/inventory';
 import type { IReadonlyTime } from '@peetland/timings';
 
 import type { Activity } from './activity';
@@ -34,6 +35,8 @@ export type NeedOptions = Readonly<{
 
 export type NeedDeps = {
   validator: INeedsValidator;
+  /** Каталог предметов: из него потребности узнают свойства предметов */
+  itemCatalog: IItemCatalog;
 };
 
 /**

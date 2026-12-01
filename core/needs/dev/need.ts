@@ -1,3 +1,4 @@
+import { ItemCatalog } from '@peetland/inventory';
 import { vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
@@ -17,8 +18,11 @@ export const DEFAULT_RECORD: NeedRecord = {
   },
 };
 
-/** Зависимости потребности с настоящим валидатором */
-export const DEFAULT_NEED_DEPS: NeedDeps = { validator: new NeedsValidator() };
+/** Зависимости потребности с настоящим валидатором и каталогом предметов */
+export const DEFAULT_NEED_DEPS: NeedDeps = {
+  validator: new NeedsValidator(),
+  itemCatalog: new ItemCatalog(),
+};
 
 /**
  * Потребность для тестов общей логики BaseNeed. Падает до нуля за сутки, а любое занятие прибавляет

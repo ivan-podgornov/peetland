@@ -1,3 +1,4 @@
+import { ItemCatalog } from '@peetland/inventory';
 import { vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
@@ -10,10 +11,16 @@ export function createMockedNeedsValidator(): Mocked<INeedsValidator> {
   return { validateValue: vi.fn() };
 }
 
-/** Создаёт зависимости потребностей с настоящей фабрикой, валидатор которой пропускает любые значения */
+/**
+ * Создаёт зависимости потребностей с настоящей фабрикой, валидатор которой пропускает любые
+ * значения, и настоящим каталогом предметов
+ */
 export function createNeedsDeps(deps: Partial<NeedsDeps> = {}): NeedsDeps {
   return {
-    needFactory: new NeedFactory({ validator: createMockedNeedsValidator() }),
+    needFactory: new NeedFactory({
+      validator: createMockedNeedsValidator(),
+      itemCatalog: new ItemCatalog(),
+    }),
     ...deps,
   };
 }

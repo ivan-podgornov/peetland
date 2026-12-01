@@ -19,7 +19,7 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     name: 'Пойло',
     basePrice: 100,
     properties: {
-      [ItemTag.Booze]: true,
+      [ItemTag.Alcohol]: true,
     },
   },
   [Item.RomashkaLoaf]: {

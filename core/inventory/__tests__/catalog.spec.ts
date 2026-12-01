@@ -41,7 +41,7 @@ describe('ItemCatalog', () => {
     });
 
     it('Возвращает один предмет, если тег только у него', () => {
-      expect(new ItemCatalog().getItemsByTag(ItemTag.Booze)).toEqual([Item.Booze]);
+      expect(new ItemCatalog().getItemsByTag(ItemTag.Alcohol)).toEqual([Item.Booze]);
     });
   });
 });

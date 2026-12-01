@@ -4,7 +4,7 @@ import { ItemTag } from '../item-tag';
 /** Теги предметов и типы их значений: у тега-группы значения нет, у тега-свойства оно есть */
 export type ItemProperties = {
   [ItemTag.Recyclable]: true;
-  [ItemTag.Booze]: true;
+  [ItemTag.Alcohol]: true;
   [ItemTag.Satiety]: number;
 };
 

@@ -4,34 +4,63 @@ import { Item, ItemCatalog, ItemTag } from '../src';
 
 describe('ItemCatalog', () => {
   describe('#getDefinition', () => {
-    it.each(Object.values(Item))('Возвращает описание предмета (%s)', (item) => {
-      const definition = new ItemCatalog().getDefinition(item);
+    it('Возвращает описание предмета: название, базовую цену и теги', () => {
+      const catalog = new ItemCatalog();
 
-      expect(definition.name.length).toBeGreaterThan(0);
-      expect(definition.properties).toBeDefined();
+      const definition = catalog.getDefinition(Item.RomashkaLoaf);
+
+      expect(definition).toStrictEqual({
+        name: 'Батон «Ромашка»',
+        basePrice: 80,
+        properties: { [ItemTag.Satiety]: 60 },
+      });
+    });
+
+    it('У предмета, который нельзя купить, в описании нет базовой цены', () => {
+      const catalog = new ItemCatalog();
+
+      const definition = catalog.getDefinition(Item.Money);
+
+      expect(definition).toStrictEqual({
+        name: 'Деньги',
+        properties: {},
+      });
     });
   });
 
   describe('#hasTag', () => {
-    it('Возвращает true, если тег у предмета есть', () => {
-      expect(new ItemCatalog().hasTag(Item.Bottles, ItemTag.Recyclable)).toBe(true);
+    it('Если предмет входит в группу тега, возвращает true', () => {
+      const catalog = new ItemCatalog();
+
+      const has = catalog.hasTag(Item.Bottles, ItemTag.Recyclable);
+
+      expect(has).toBe(true);
     });
 
-    it('Возвращает false, если тега у предмета нет', () => {
-      expect(new ItemCatalog().hasTag(Item.Booze, ItemTag.Recyclable)).toBe(false);
+    it('Если предмет не входит в группу тега, возвращает false', () => {
+      const catalog = new ItemCatalog();
+
+      const has = catalog.hasTag(Item.Booze, ItemTag.Recyclable);
+
+      expect(has).toBe(false);
     });
   });
 
   describe('#getItemsByTag', () => {
-    it('Возвращает все предметы с тегом', () => {
-      expect(new ItemCatalog().getItemsByTag(ItemTag.Satiety)).toEqual([
-        Item.RomashkaLoaf,
-        Item.SmilePizza,
-      ]);
+    it('Если тег у нескольких предметов, возвращает все', () => {
+      const catalog = new ItemCatalog();
+
+      const items = catalog.getItemsByTag(ItemTag.Satiety);
+
+      expect(items).toStrictEqual([Item.RomashkaLoaf, Item.SmilePizza]);
     });
 
-    it('Возвращает один предмет, если тег только у него', () => {
-      expect(new ItemCatalog().getItemsByTag(ItemTag.Alcohol)).toEqual([Item.Booze]);
+    it('Если тег у одного предмета, возвращает только его', () => {
+      const catalog = new ItemCatalog();
+
+      const items = catalog.getItemsByTag(ItemTag.Alcohol);
+
+      expect(items).toStrictEqual([Item.Booze]);
     });
   });
 });

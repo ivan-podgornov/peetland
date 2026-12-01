@@ -1,4 +1,7 @@
+import { ItemCatalog } from './catalog';
+import type { IItemCatalog } from './catalog';
 import { Item } from './item';
+import { ItemTag } from './item-tag';
 
 /** Количество каждого предмета. Предметов, которых нет в инвентаре, в объекте нет */
 export type InventoryCounts = Partial<Record<Item, number>>;
@@ -14,6 +17,10 @@ export interface IReadonlyInventory {
   getAll(): InventoryCounts;
   /** Возвращает, есть ли предмет в инвентаре */
   has(item: Item): boolean;
+  /** Возвращает, сколько всего предметов с тегом лежит в инвентаре */
+  getByTag(tag: ItemTag): number;
+  /** Возвращает предметы с тегом, которые есть в инвентаре */
+  getItemsByTag(tag: ItemTag): Item[];
   /** Возвращает копию инвентаря, в которую можно писать. Исходный инвентарь копия не меняет */
   clone(): Inventory;
 }
@@ -24,9 +31,14 @@ export interface IReadonlyInventory {
  */
 export class Inventory implements IReadonlyInventory {
   private readonly counts = new Map<Item, number>();
+  private readonly itemCatalog: IItemCatalog;
 
-  /** @param counts - начальное количество предметов, например восстановленное из сохранения */
-  constructor(counts: InventoryCounts = {}) {
+  /**
+   * @param counts - начальное количество предметов, например восстановленное из сохранения
+   * @param itemCatalog - каталог, по тегам которого инвентарь отбирает предметы
+   */
+  constructor(counts: InventoryCounts = {}, itemCatalog: IItemCatalog = new ItemCatalog()) {
+    this.itemCatalog = itemCatalog;
     Object.values(Item).forEach((item) => {
       const count = counts[item];
       if (count !== undefined) {
@@ -50,7 +62,7 @@ export class Inventory implements IReadonlyInventory {
   }
 
   clone(): Inventory {
-    return new Inventory(this.getAll());
+    return new Inventory(this.getAll(), this.itemCatalog);
   }
 
   /** Устанавливает количество предмета */
@@ -62,6 +74,16 @@ export class Inventory implements IReadonlyInventory {
   /** Возвращает, есть ли предмет в инвентаре */
   has(item: Item): boolean {
     return this.get(item) > 0;
+  }
+
+  /** Возвращает, сколько всего предметов с тегом лежит в инвентаре */
+  getByTag(tag: ItemTag): number {
+    return this.getItemsByTag(tag).reduce((total, item) => total + this.get(item), 0);
+  }
+
+  /** Возвращает предметы с тегом, которые есть в инвентаре */
+  getItemsByTag(tag: ItemTag): Item[] {
+    return this.itemCatalog.getItemsByTag(tag).filter((item) => this.has(item));
   }
 
   /** Добавляет указанное количество предмета */

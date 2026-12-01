@@ -1,1 +1,0 @@
-{"id":"acb6f2b05ac0bccc86229ee6aa654696.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/inventory/__tests__/catalog.spec.ts#ItemCatalog #hasTag Если предмет входит в группу тега, возвращает true","name":"Если предмет входит в группу тега, возвращает true","status":"passed","testResultsByEnv":{"default":"7e1110bac7b836f123a96d924abaad4b"}}

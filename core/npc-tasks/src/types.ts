@@ -66,7 +66,7 @@ export type ApproachPlaceTaskOptions = Omit<GoToCoordsOptions, 'coords'> & {
 
 export type PurchaseTaskOptions = {
   /** Какой предмет купить */
-  item: Exclude<Item, Item.Money>;
+  item: Item;
   /** Сколько предмета купить */
   count: number;
   /** Сколько заплатить, в долларах */

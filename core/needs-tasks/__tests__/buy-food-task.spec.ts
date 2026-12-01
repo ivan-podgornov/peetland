@@ -1,5 +1,7 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { Item, ItemCatalog } from '@peetland/inventory';
+import type { IItemCatalog } from '@peetland/inventory';
+import { basePriceOf } from '@peetland/inventory/dev';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
@@ -7,7 +9,6 @@ import { TEST_SHOP } from '@peetland/places/dev';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BuyFoodTask } from '../src/buy-food-task';
-import { FOOD_PRICES } from '../src/constants';
 
 describe('BuyFoodTask', () => {
   it('Планирует дойти до магазина, повернуться к прилавку и купить еду', () => {
@@ -16,7 +17,10 @@ describe('BuyFoodTask', () => {
         food: Item.SmilePizza,
         shop: TEST_SHOP,
       },
-      { npcTaskFactory: createNpcTaskFactory({ purchase: () => createStubTask('purchase') }) }
+      {
+        npcTaskFactory: createNpcTaskFactory({ purchase: () => createStubTask('purchase') }),
+        itemCatalog: new ItemCatalog(),
+      }
     );
 
     expect(planTree(planSteps(task, NpcStateBuilder.default()) ?? [])).toStrictEqual(
@@ -42,6 +46,7 @@ describe('BuyFoodTask', () => {
           goToCoords,
           achieveAngle,
         }),
+        itemCatalog: new ItemCatalog(),
       }
     );
 
@@ -55,7 +60,7 @@ describe('BuyFoodTask', () => {
     });
   });
 
-  it('Покупает одну штуку переданной еды по её цене', () => {
+  it('Покупает одну штуку переданной еды по её базовой цене', () => {
     const purchase = vi.fn(() => createStubTask<NpcState, NpcContext>('purchase'));
 
     new BuyFoodTask(
@@ -63,13 +68,41 @@ describe('BuyFoodTask', () => {
         food: Item.SmilePizza,
         shop: TEST_SHOP,
       },
-      { npcTaskFactory: createNpcTaskFactory({ purchase }) }
+      {
+        npcTaskFactory: createNpcTaskFactory({ purchase }),
+        itemCatalog: new ItemCatalog(),
+      }
     );
 
     expect(purchase).toHaveBeenCalledExactlyOnceWith({
       item: Item.SmilePizza,
       count: 1,
-      price: FOOD_PRICES[Item.SmilePizza],
+      price: basePriceOf(Item.SmilePizza),
     });
+  });
+
+  it('Если у еды нет базовой цены, бросает ошибку', () => {
+    const itemCatalog: IItemCatalog = {
+      getDefinition: () => ({
+        name: 'Пицца «Смайл»',
+        properties: {},
+      }),
+      hasTag: () => false,
+      getItemsByTag: () => [],
+    };
+    function create() {
+      return new BuyFoodTask(
+        {
+          food: Item.SmilePizza,
+          shop: TEST_SHOP,
+        },
+        {
+          npcTaskFactory: createNpcTaskFactory(),
+          itemCatalog,
+        }
+      );
+    }
+
+    expect(create).toThrowError('У предмета smile-pizza нет базовой цены');
   });
 });

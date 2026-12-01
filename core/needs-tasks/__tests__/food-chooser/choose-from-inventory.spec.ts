@@ -1,4 +1,4 @@
-import { Item, ItemClassifier } from '@peetland/inventory';
+import { Item, ItemCatalog, ItemTag } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +8,7 @@ describe('FoodChooser', () => {
   describe('#chooseFromInventory', () => {
     it('Выбирает только из еды в инвентаре', () => {
       // Выгоднее была бы пицца, но её в инвентаре нет
-      const chooser = new FoodChooser({ itemClassifier: new ItemClassifier() });
+      const chooser = new FoodChooser({ itemCatalog: new ItemCatalog() });
       const state = new NpcStateBuilder()
         .withInventory({
           [Item.RomashkaLoaf]: 1,
@@ -16,25 +16,28 @@ describe('FoodChooser', () => {
         })
         .build();
 
-      expect(chooser.chooseFromInventory(state, 0)).toBe(Item.RomashkaLoaf);
+      const food = chooser.chooseFromInventory(state, 0);
+
+      expect(food).toBe(Item.RomashkaLoaf);
     });
 
     it('Если еды в инвентаре нет, возвращает null', () => {
-      const chooser = new FoodChooser({ itemClassifier: new ItemClassifier() });
+      const chooser = new FoodChooser({ itemCatalog: new ItemCatalog() });
       const state = new NpcStateBuilder().withInventory({ [Item.Booze]: 1 }).build();
 
-      expect(chooser.chooseFromInventory(state, 0)).toBeNull();
+      const food = chooser.chooseFromInventory(state, 0);
+
+      expect(food).toBeNull();
     });
 
-    it('Что из инвентаря еда, решает классификатор предметов', () => {
-      const itemClassifier = new ItemClassifier();
-      vi.spyOn(itemClassifier, 'isFood');
-      const chooser = new FoodChooser({ itemClassifier });
-      const state = new NpcStateBuilder().withInventory({ [Item.Booze]: 1 }).build();
+    it('Какая еда есть в инвентаре, спрашивает у инвентаря по тегу сытости', () => {
+      const chooser = new FoodChooser({ itemCatalog: new ItemCatalog() });
+      const state = new NpcStateBuilder().withInventory({ [Item.RomashkaLoaf]: 1 }).build();
+      const getItemsByTag = vi.spyOn(state.self.inventory, 'getItemsByTag');
 
       chooser.chooseFromInventory(state, 0);
 
-      expect(itemClassifier.isFood).toHaveBeenCalledWith(Item.Booze);
+      expect(getItemsByTag).toHaveBeenCalledExactlyOnceWith(ItemTag.Satiety);
     });
   });
 });

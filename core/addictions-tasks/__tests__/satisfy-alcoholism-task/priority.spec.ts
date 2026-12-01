@@ -1,11 +1,11 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
 import { Item } from '@peetland/inventory';
+import { basePriceOf } from '@peetland/inventory/dev';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { describe, expect, it } from 'vitest';
 
 import { createSatisfyAlcoholismTask } from '../../dev';
-import { BOOZE_PRICE } from '../../src/constants';
 
 describe('SatisfyAlcoholismTask', () => {
   describe('Порядок методов', () => {
@@ -16,7 +16,7 @@ describe('SatisfyAlcoholismTask', () => {
       const state = new NpcStateBuilder()
         .withInventory({
           [Item.Booze]: 1,
-          [Item.Money]: BOOZE_PRICE,
+          [Item.Money]: basePriceOf(Item.Booze),
         })
         .build();
 

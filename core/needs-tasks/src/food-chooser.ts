@@ -1,12 +1,10 @@
-import { Item } from '@peetland/inventory';
-import type { Food, IItemClassifier } from '@peetland/inventory';
+import { Item, ItemTag } from '@peetland/inventory';
+import type { IItemCatalog } from '@peetland/inventory';
 import { ActivityType, Need, Needs } from '@peetland/needs';
 import type { NpcState } from '@peetland/npc';
 
-import { FOOD_PRICES } from './constants';
-
 /**
- * Выбирает оптимальную еду: ту, у которой лучше соотношение питательности и цены из FOOD_PRICES.
+ * Выбирает оптимальную еду: ту, у которой лучше соотношение питательности и базовой цены.
  * Питательность считается от сытости, при которой NPC съест еду: то, что не влезет сверх максимума
  * сытости, не считается. Если соотношение одинаковое, выбирает ту, что питательнее
  */
@@ -16,45 +14,46 @@ export interface IFoodChooser {
    * @param satiety - сытость, при которой NPC съест еду
    * @returns null, если еды в инвентаре нет
    */
-  chooseFromInventory(state: NpcState, satiety: number): Food | null;
+  chooseFromInventory(state: NpcState, satiety: number): Item | null;
   /**
    * Выбирает оптимальную еду из магазина, на которую NPC хватает денег
    * @param satiety - сытость, при которой NPC съест еду
    * @returns null, если денег не хватает ни на какую еду
    */
-  chooseToBuy(state: NpcState, satiety: number): Food | null;
+  chooseToBuy(state: NpcState, satiety: number): Item | null;
 }
 
 export type FoodChooserDeps = {
-  /** Определяет, какие предметы в инвентаре — еда */
-  itemClassifier: IItemClassifier;
+  /** Описывает предметы: какие из них еда и почём */
+  itemCatalog: IItemCatalog;
 };
 
 export class FoodChooser implements IFoodChooser {
-  /** Еда, которая продаётся в магазине */
-  private static readonly SHOP_FOOD = Object.keys(FOOD_PRICES) as Food[];
-
-  private readonly itemClassifier: IItemClassifier;
+  private readonly itemCatalog: IItemCatalog;
 
   constructor(deps: FoodChooserDeps) {
-    this.itemClassifier = deps.itemClassifier;
+    this.itemCatalog = deps.itemCatalog;
   }
 
-  chooseFromInventory(state: NpcState, satiety: number): Food | null {
-    const items = Object.keys(state.self.inventory.getAll()) as Item[];
-    const foods = items.filter((item): item is Food => this.itemClassifier.isFood(item));
+  chooseFromInventory(state: NpcState, satiety: number): Item | null {
+    const foods = state.self.inventory.getItemsByTag(ItemTag.Satiety);
 
     return this.chooseOptimal(state, satiety, foods);
   }
 
-  chooseToBuy(state: NpcState, satiety: number): Food | null {
+  chooseToBuy(state: NpcState, satiety: number): Item | null {
     const money = state.self.inventory.get(Item.Money);
-    const foods = FoodChooser.SHOP_FOOD.filter((food) => FOOD_PRICES[food] <= money);
+    const foods = this.itemCatalog.getItemsByTag(ItemTag.Satiety).filter((item) => {
+      const { basePrice } = this.itemCatalog.getDefinition(item);
+
+      // Еда без базовой цены не продаётся
+      return basePrice !== undefined && basePrice <= money;
+    });
 
     return this.chooseOptimal(state, satiety, foods);
   }
 
-  private chooseOptimal(state: NpcState, satiety: number, foods: readonly Food[]): Food | null {
+  private chooseOptimal(state: NpcState, satiety: number, foods: readonly Item[]): Item | null {
     const [first, ...rest] = foods;
 
     if (first === undefined) {
@@ -64,8 +63,8 @@ export class FoodChooser implements IFoodChooser {
     return rest.reduce((best, food) => {
       const nutrition = this.nutritionWithoutOvereating(state, satiety, food);
       const bestNutrition = this.nutritionWithoutOvereating(state, satiety, best);
-      const perDollar = nutrition / FOOD_PRICES[food];
-      const bestPerDollar = bestNutrition / FOOD_PRICES[best];
+      const perDollar = nutrition / this.basePrice(food);
+      const bestPerDollar = bestNutrition / this.basePrice(best);
       const better =
         perDollar > bestPerDollar || (perDollar === bestPerDollar && nutrition > bestNutrition);
 
@@ -73,8 +72,13 @@ export class FoodChooser implements IFoodChooser {
     }, first);
   }
 
+  /** Базовая цена еды, по которой она сравнивается. Еда, которую нельзя купить, бесплатна */
+  private basePrice(item: Item): number {
+    return this.itemCatalog.getDefinition(item).basePrice ?? 0;
+  }
+
   /** Сколько сытости восполнит еда, если съесть её при сытости satiety, без того, что не влезет */
-  private nutritionWithoutOvereating(state: NpcState, satiety: number, food: Food): number {
+  private nutritionWithoutOvereating(state: NpcState, satiety: number, food: Item): number {
     const gain = state.self.needs.getGain(Need.Satiety, {
       type: ActivityType.Eat,
       details: { food },

@@ -1,4 +1,4 @@
-import { ItemClassifier } from '@peetland/inventory';
+import { ItemCatalog } from '@peetland/inventory';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { createPlacesWithShopAndMealSpot } from '@peetland/places/dev';
 
@@ -19,7 +19,7 @@ export function createSatisfyAlcoholismTask(
     npcTaskFactory: createNpcTaskFactory(),
     addictionsTaskFactory: createMockedAddictionsTaskFactory(),
     places: createPlacesWithShopAndMealSpot(),
-    itemClassifier: new ItemClassifier(),
+    itemCatalog: new ItemCatalog(),
     ...deps,
   });
 }

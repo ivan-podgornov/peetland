@@ -1,7 +1,7 @@
 import type { IGeometry } from '@peetland/geometry';
 import type { Task } from '@peetland/htn';
-import { ItemClassifier } from '@peetland/inventory';
-import type { IItemClassifier } from '@peetland/inventory';
+import { ItemCatalog } from '@peetland/inventory';
+import type { IItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcTaskFactory } from '@peetland/npc-tasks';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
@@ -22,15 +22,15 @@ export type AddictionsTaskFactoryDeps = {
   timer: ITimer;
   /** Фабрика задач NPC, которую получают задачи. По умолчанию — NpcTaskFactory */
   npcTaskFactory?: INpcTaskFactory;
-  /** Классификатор предметов, которым задачи ищут пойло. По умолчанию — ItemClassifier */
-  itemClassifier?: IItemClassifier;
+  /** Каталог предметов, из которого задачи узнают цену пойла. По умолчанию — ItemCatalog */
+  itemCatalog?: IItemCatalog;
 };
 
 /** Создаёт задачи удовлетворения зависимостей. На каждый вызов задача новая */
 export class AddictionsTaskFactory implements IAddictionsTaskFactory {
   private readonly places: IPlaces;
   private readonly npcTaskFactory: INpcTaskFactory;
-  private readonly itemClassifier: IItemClassifier;
+  private readonly itemCatalog: IItemCatalog;
 
   constructor(deps: AddictionsTaskFactoryDeps) {
     const {
@@ -43,12 +43,12 @@ export class AddictionsTaskFactory implements IAddictionsTaskFactory {
         random,
         timer,
       }),
-      itemClassifier = new ItemClassifier(),
+      itemCatalog = new ItemCatalog(),
     } = deps;
 
     this.places = places;
     this.npcTaskFactory = npcTaskFactory;
-    this.itemClassifier = itemClassifier;
+    this.itemCatalog = itemCatalog;
   }
 
   satisfyAddictions(): Task<NpcState, NpcContext> {
@@ -56,19 +56,22 @@ export class AddictionsTaskFactory implements IAddictionsTaskFactory {
   }
 
   satisfyAlcoholism(): Task<NpcState, NpcContext> {
-    const { places, npcTaskFactory, itemClassifier } = this;
+    const { places, npcTaskFactory, itemCatalog } = this;
 
     return new SatisfyAlcoholismTask({
       npcTaskFactory,
       addictionsTaskFactory: this,
       places,
-      itemClassifier,
+      itemCatalog,
     });
   }
 
   buyBooze(options: BuyBoozeTaskOptions): Task<NpcState, NpcContext> {
-    const { npcTaskFactory } = this;
+    const { npcTaskFactory, itemCatalog } = this;
 
-    return new BuyBoozeTask(options, { npcTaskFactory });
+    return new BuyBoozeTask(options, {
+      npcTaskFactory,
+      itemCatalog,
+    });
   }
 }

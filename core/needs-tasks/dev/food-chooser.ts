@@ -1,4 +1,4 @@
-import type { Food } from '@peetland/inventory';
+import type { Item } from '@peetland/inventory';
 import { vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
@@ -6,9 +6,9 @@ import type { IFoodChooser } from '../src';
 
 export type MockedFoodChooserOptions = {
   /** Что выбирает из инвентаря. По умолчанию — null: еды нет */
-  fromInventory?: Food | null;
+  fromInventory?: Item | null;
   /** Что выбирает купить. По умолчанию — null: денег нет */
-  toBuy?: Food | null;
+  toBuy?: Item | null;
 };
 
 /** Создаёт мок выбора еды, который всегда выбирает переданную еду */

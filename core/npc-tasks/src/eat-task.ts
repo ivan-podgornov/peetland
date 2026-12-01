@@ -1,7 +1,6 @@
 import type { AnimationId } from '@peetland/game';
 import type { CompoundTask, Method } from '@peetland/htn';
 import { Item } from '@peetland/inventory';
-import type { Food } from '@peetland/inventory';
 import { ActivityType } from '@peetland/needs';
 import type { NpcContext, NpcState } from '@peetland/npc';
 
@@ -16,8 +15,11 @@ export type EatTaskDeps = {
  * еда пропадёт из инвентаря, а потребности узнают, что он поел
  */
 export class EatTask implements CompoundTask<NpcState, NpcContext> {
+  /** Какой анимацией NPC ест еду, у которой нет своей анимации */
+  private static readonly DEFAULT_ANIMATION: AnimationId = 'eat-pizza';
+
   /** Какой анимацией NPC ест каждую еду */
-  private static readonly ANIMATIONS: Readonly<Record<Food, AnimationId>> = {
+  private static readonly ANIMATIONS: Readonly<Partial<Record<Item, AnimationId>>> = {
     // «Ромашка» круглая, её едят как пиццу
     [Item.RomashkaLoaf]: 'eat-pizza',
     [Item.SmilePizza]: 'eat-pizza',
@@ -38,7 +40,9 @@ export class EatTask implements CompoundTask<NpcState, NpcContext> {
         name: 'eat-food',
         preconditions: (state) => state.self.inventory.has(food),
         tasks: [
-          npcTaskFactory.playAnimation({ animation: EatTask.ANIMATIONS[food] }),
+          npcTaskFactory.playAnimation({
+            animation: EatTask.ANIMATIONS[food] ?? EatTask.DEFAULT_ANIMATION,
+          }),
           npcTaskFactory.removeItem({
             item: food,
             count: 1,

@@ -6512,6 +6512,9 @@ end
 function ItemCatalog.prototype.getDefinition(self, item)
     return ITEM_DEFINITIONS[item]
 end
+function ItemCatalog.prototype.getBasePrice(self, item)
+    return self:getDefinition(item).basePrice or 0
+end
 function ItemCatalog.prototype.hasTag(self, item, tag)
     return self:getDefinition(item).properties[tag] ~= nil
 end
@@ -6532,35 +6535,15 @@ do
 end
 return ____exports
  end,
-["core.inventory.src.classifier"] = function(...) 
-local ____lualib = require("lualib_bundle")
-local __TS__Class = ____lualib.__TS__Class
-local __TS__ArrayIncludes = ____lualib.__TS__ArrayIncludes
-local ____exports = {}
-local ____item = require("core.inventory.src.item")
-local Item = ____item.Item
-____exports.ItemClassifier = __TS__Class()
-local ItemClassifier = ____exports.ItemClassifier
-ItemClassifier.name = "ItemClassifier"
-function ItemClassifier.prototype.____constructor(self)
-end
-function ItemClassifier.prototype.isFood(self, item)
-    return __TS__ArrayIncludes(____exports.ItemClassifier.FOOD, item)
-end
-function ItemClassifier.prototype.isBooze(self, item)
-    return __TS__ArrayIncludes(____exports.ItemClassifier.BOOZE, item)
-end
-ItemClassifier.FOOD = {Item.RomashkaLoaf, Item.SmilePizza}
-ItemClassifier.BOOZE = {Item.Booze}
-return ____exports
- end,
 ["core.inventory.src.inventory"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
+local __TS__New = ____lualib.__TS__New
 local __TS__ObjectValues = ____lualib.__TS__ObjectValues
 local __TS__ArrayForEach = ____lualib.__TS__ArrayForEach
 local Map = ____lualib.Map
-local __TS__New = ____lualib.__TS__New
+local __TS__ArrayReduce = ____lualib.__TS__ArrayReduce
+local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__NumberIsFinite = ____lualib.__TS__NumberIsFinite
 local Error = ____lualib.Error
 local RangeError = ____lualib.RangeError
@@ -6570,6 +6553,8 @@ local TypeError = ____lualib.TypeError
 local URIError = ____lualib.URIError
 local ____exports = {}
 local assertCount
+local ____catalog = require("core.inventory.src.catalog.index")
+local ItemCatalog = ____catalog.ItemCatalog
 local ____item = require("core.inventory.src.item")
 local Item = ____item.Item
 function assertCount(count)
@@ -6588,11 +6573,20 @@ end
 ____exports.Inventory = __TS__Class()
 local Inventory = ____exports.Inventory
 Inventory.name = "Inventory"
-function Inventory.prototype.____constructor(self, counts)
+function Inventory.prototype.____constructor(self, counts, deps)
     if counts == nil then
         counts = {}
     end
+    if deps == nil then
+        deps = {}
+    end
     self.counts = __TS__New(Map)
+    local ____deps_0 = deps
+    local itemCatalog = ____deps_0.itemCatalog
+    if itemCatalog == nil then
+        itemCatalog = __TS__New(ItemCatalog)
+    end
+    self.itemCatalog = itemCatalog
     __TS__ArrayForEach(
         __TS__ObjectValues(Item),
         function(____, item)
@@ -6616,7 +6610,8 @@ end
 function Inventory.prototype.clone(self)
     return __TS__New(
         ____exports.Inventory,
-        self:getAll()
+        self:getAll(),
+        {itemCatalog = self.itemCatalog}
     )
 end
 function Inventory.prototype.set(self, item, count)
@@ -6625,6 +6620,19 @@ function Inventory.prototype.set(self, item, count)
 end
 function Inventory.prototype.has(self, item)
     return self:get(item) > 0
+end
+function Inventory.prototype.countByTag(self, tag)
+    return __TS__ArrayReduce(
+        self:getItemsByTag(tag),
+        function(____, total, item) return total + self:get(item) end,
+        0
+    )
+end
+function Inventory.prototype.getItemsByTag(self, tag)
+    return __TS__ArrayFilter(
+        self.itemCatalog:getItemsByTag(tag),
+        function(____, item) return self:has(item) end
+    )
 end
 function Inventory.prototype.add(self, item, count)
     assertCount(count)
@@ -6677,10 +6685,6 @@ local ____exports = {}
 do
     local ____catalog = require("core.inventory.src.catalog.index")
     ____exports.ItemCatalog = ____catalog.ItemCatalog
-end
-do
-    local ____classifier = require("core.inventory.src.classifier")
-    ____exports.ItemClassifier = ____classifier.ItemClassifier
 end
 do
     local ____factory = require("core.inventory.src.factory")
@@ -7326,7 +7330,7 @@ local __TS__Class = ____lualib.__TS__Class
 local __TS__ClassExtends = ____lualib.__TS__ClassExtends
 local ____exports = {}
 local ____inventory = require("core.inventory.src.index")
-local Item = ____inventory.Item
+local ItemTag = ____inventory.ItemTag
 local ____activity = require("core.needs.src.activity")
 local ActivityType = ____activity.ActivityType
 local ____base_2Dneed = require("core.needs.src.base-need")
@@ -7338,19 +7342,23 @@ Satiety.name = "Satiety"
 __TS__ClassExtends(Satiety, BaseNeed)
 function Satiety.prototype.____constructor(self, record, deps)
     BaseNeed.prototype.____constructor(self, record, ____exports.Satiety.OPTIONS, deps)
+    self.deps = deps
 end
 function Satiety.prototype.getGain(self, activity)
     repeat
         local ____switch4 = activity.type
         local ____cond4 = ____switch4 == ActivityType.Eat
         if ____cond4 then
-            return ____exports.Satiety.FOOD_SATIETY[activity.details.food]
+            do
+                local ____self_deps_0 = self.deps
+                local itemCatalog = ____self_deps_0.itemCatalog
+                return itemCatalog:getDefinition(activity.details.food).properties[ItemTag.Satiety] or 0
+            end
         end
     until true
     return 0
 end
 Satiety.OPTIONS = {depletionMinutes = 24 * 60}
-Satiety.FOOD_SATIETY = {[Item.RomashkaLoaf] = 60, [Item.SmilePizza] = 100}
 return ____exports
  end,
 ["core.needs.src.need-factory"] = function(...) 
@@ -7462,6 +7470,8 @@ local __TS__ObjectValues = ____lualib.__TS__ObjectValues
 local __TS__ArrayMap = ____lualib.__TS__ArrayMap
 local __TS__ObjectFromEntries = ____lualib.__TS__ObjectFromEntries
 local ____exports = {}
+local ____inventory = require("core.inventory.src.index")
+local ItemCatalog = ____inventory.ItemCatalog
 local ____need = require("core.needs.src.need")
 local Need = ____need.Need
 local ____need_2Dfactory = require("core.needs.src.need-factory")
@@ -7480,11 +7490,11 @@ function NeedsFactory.prototype.____constructor(self, deps)
     if validator == nil then
         validator = __TS__New(NeedsValidator)
     end
-    local ____deps_1 = deps
-    local needFactory = ____deps_1.needFactory
-    if needFactory == nil then
-        needFactory = __TS__New(NeedFactory, {validator = validator})
+    local itemCatalog = ____deps_0.itemCatalog
+    if itemCatalog == nil then
+        itemCatalog = __TS__New(ItemCatalog)
     end
+    local needFactory = deps.needFactory or __TS__New(NeedFactory, {validator = validator, itemCatalog = itemCatalog})
     self.time = time
     self.deps = {needFactory = needFactory}
 end
@@ -9639,6 +9649,13 @@ return ____exports
 ["core.npc-tasks.src.eat-task"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
+local Error = ____lualib.Error
+local RangeError = ____lualib.RangeError
+local ReferenceError = ____lualib.ReferenceError
+local SyntaxError = ____lualib.SyntaxError
+local TypeError = ____lualib.TypeError
+local URIError = ____lualib.URIError
+local __TS__New = ____lualib.__TS__New
 local ____exports = {}
 local ____inventory = require("core.inventory.src.index")
 local Item = ____inventory.Item
@@ -9660,13 +9677,25 @@ function EatTask.prototype.____constructor(self, options, deps)
         name = "eat-food",
         preconditions = function(____, state) return state.self.inventory:has(food) end,
         tasks = {
-            npcTaskFactory:playAnimation({animation = ____exports.EatTask.ANIMATIONS[food]}),
+            npcTaskFactory:playAnimation({animation = self:animationFor(food)}),
             npcTaskFactory:removeItem({item = food, count = 1}),
             npcTaskFactory:needsPerform({type = ActivityType.Eat, details = {food = food}})
         }
     }}
 end
-EatTask.ANIMATIONS = {[Item.RomashkaLoaf] = "eat-pizza", [Item.SmilePizza] = "eat-pizza"}
+function EatTask.prototype.animationFor(self, food)
+    repeat
+        local ____switch5 = food
+        local ____cond5 = ____switch5 == Item.RomashkaLoaf or ____switch5 == Item.SmilePizza
+        if ____cond5 then
+            return "eat-pizza"
+        end
+    until true
+    error(
+        __TS__New(Error, ("Анимация еды для предмета " .. food) .. " не учтена"),
+        0
+    )
+end
 return ____exports
  end,
 ["core.npc-tasks.src.go-to-coords-task"] = function(...) 
@@ -9845,22 +9874,13 @@ do
 end
 return ____exports
  end,
-["core.addictions-tasks.src.constants"] = function(...) 
---[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
-local ____exports = {}
---- Цена бутылки пойла в магазине, в долларах
-____exports.BOOZE_PRICE = 100
-return ____exports
- end,
 ["core.addictions-tasks.src.buy-booze-task"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local ____exports = {}
 local ____inventory = require("core.inventory.src.index")
 local Item = ____inventory.Item
-local ____constants = require("core.addictions-tasks.src.constants")
-local BOOZE_PRICE = ____constants.BOOZE_PRICE
---- Купить пойло: дойти до магазина, повернуться к прилавку и купить бутылку за BOOZE_PRICE
+--- Купить пойло: дойти до магазина, повернуться к прилавку и купить бутылку по базовой цене
 ____exports.BuyBoozeTask = __TS__Class()
 local BuyBoozeTask = ____exports.BuyBoozeTask
 BuyBoozeTask.name = "BuyBoozeTask"
@@ -9870,13 +9890,18 @@ function BuyBoozeTask.prototype.____constructor(self, options, deps)
     local shop = ____options_0.shop
     local ____deps_1 = deps
     local npcTaskFactory = ____deps_1.npcTaskFactory
+    local itemCatalog = ____deps_1.itemCatalog
     self.methods = {{
         name = "go-to-shop",
         preconditions = function() return true end,
         tasks = {
             npcTaskFactory:goToCoords({coords = shop.position, completeRadius = ____exports.BuyBoozeTask.SHOP_COMPLETE_RADIUS}),
             npcTaskFactory:achieveAngle({angle = shop.angle, tolerance = ____exports.BuyBoozeTask.SHOP_FACING_TOLERANCE}),
-            npcTaskFactory:purchase({item = Item.Booze, count = 1, price = BOOZE_PRICE})
+            npcTaskFactory:purchase({
+                item = Item.Booze,
+                count = 1,
+                price = itemCatalog:getBasePrice(Item.Booze)
+            })
         }
     }}
 end
@@ -9887,8 +9912,6 @@ return ____exports
 ["core.addictions-tasks.src.satisfy-alcoholism-task"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
-local __TS__ObjectKeys = ____lualib.__TS__ObjectKeys
-local __TS__ArrayFind = ____lualib.__TS__ArrayFind
 local Error = ____lualib.Error
 local RangeError = ____lualib.RangeError
 local ReferenceError = ____lualib.ReferenceError
@@ -9899,10 +9922,9 @@ local __TS__New = ____lualib.__TS__New
 local ____exports = {}
 local ____inventory = require("core.inventory.src.index")
 local Item = ____inventory.Item
+local ItemTag = ____inventory.ItemTag
 local ____places = require("core.places.src.index")
 local PlaceType = ____places.PlaceType
-local ____constants = require("core.addictions-tasks.src.constants")
-local BOOZE_PRICE = ____constants.BOOZE_PRICE
 --- Удовлетворить алкоголизм: выпить пойло в месте для трапезы. Методы в порядке приоритета: если
 -- пойло есть и NPC в месте для трапезы, выпить там же; если пойло есть, дойти до ближайшего места
 -- для трапезы и выпить; если пойла нет, а денег хватает, купить его в ближайшем магазине, дойти до
@@ -9935,13 +9957,7 @@ function SatisfyAlcoholismTask.prototype.____constructor(self, deps)
     }
 end
 function SatisfyAlcoholismTask.prototype.boozeFromInventory(self, state)
-    local ____self_deps_0 = self.deps
-    local itemClassifier = ____self_deps_0.itemClassifier
-    local items = __TS__ObjectKeys(state.self.inventory:getAll())
-    return __TS__ArrayFind(
-        items,
-        function(____, item) return itemClassifier:isBooze(item) end
-    ) or nil
+    return state.self.inventory:getItemsByTag(ItemTag.Alcohol)[1] or nil
 end
 function SatisfyAlcoholismTask.prototype.requireBooze(self, state)
     local booze = self:boozeFromInventory(state)
@@ -9954,23 +9970,24 @@ function SatisfyAlcoholismTask.prototype.requireBooze(self, state)
     return booze
 end
 function SatisfyAlcoholismTask.prototype.isInSpot(self, state)
-    local ____self_deps_1 = self.deps
-    local places = ____self_deps_1.places
+    local ____self_deps_0 = self.deps
+    local places = ____self_deps_0.places
     return places:isNear(state.self.actor.position, PlaceType.MealSpot, ____exports.SatisfyAlcoholismTask.SPOT_RADIUS)
 end
 function SatisfyAlcoholismTask.prototype.hasSpots(self)
-    local ____self_deps_2 = self.deps
-    local places = ____self_deps_2.places
+    local ____self_deps_1 = self.deps
+    local places = ____self_deps_1.places
     return #places:ofType(PlaceType.MealSpot) > 0
 end
 function SatisfyAlcoholismTask.prototype.canBuy(self, state)
-    local ____self_deps_3 = self.deps
-    local places = ____self_deps_3.places
-    return state.self.inventory:get(Item.Money) >= BOOZE_PRICE and #places:ofType(PlaceType.Shop) > 0 and self:hasSpots()
+    local ____self_deps_2 = self.deps
+    local places = ____self_deps_2.places
+    local itemCatalog = ____self_deps_2.itemCatalog
+    return state.self.inventory:get(Item.Money) >= itemCatalog:getBasePrice(Item.Booze) and #places:ofType(PlaceType.Shop) > 0 and self:hasSpots()
 end
 function SatisfyAlcoholismTask.prototype.buyAndDrink(self, state)
-    local ____self_deps_4 = self.deps
-    local addictionsTaskFactory = ____self_deps_4.addictionsTaskFactory
+    local ____self_deps_3 = self.deps
+    local addictionsTaskFactory = ____self_deps_3.addictionsTaskFactory
     local shop = self:findNearest(state.self.actor.position, PlaceType.Shop)
     return {
         addictionsTaskFactory:buyBooze({shop = shop}),
@@ -9979,19 +9996,19 @@ function SatisfyAlcoholismTask.prototype.buyAndDrink(self, state)
     }
 end
 function SatisfyAlcoholismTask.prototype.drink(self, booze)
-    local ____self_deps_5 = self.deps
-    local npcTaskFactory = ____self_deps_5.npcTaskFactory
+    local ____self_deps_4 = self.deps
+    local npcTaskFactory = ____self_deps_4.npcTaskFactory
     return npcTaskFactory:drink({booze = booze})
 end
 function SatisfyAlcoholismTask.prototype.goToNearestSpot(self, position)
-    local ____self_deps_6 = self.deps
-    local npcTaskFactory = ____self_deps_6.npcTaskFactory
+    local ____self_deps_5 = self.deps
+    local npcTaskFactory = ____self_deps_5.npcTaskFactory
     local spot = self:findNearest(position, PlaceType.MealSpot)
     return npcTaskFactory:goToCoords({coords = spot.position, completeRadius = ____exports.SatisfyAlcoholismTask.SPOT_COMPLETE_RADIUS})
 end
 function SatisfyAlcoholismTask.prototype.findNearest(self, position, ____type)
-    local ____self_deps_7 = self.deps
-    local places = ____self_deps_7.places
+    local ____self_deps_6 = self.deps
+    local places = ____self_deps_6.places
     local place = places:findNearest(position, ____type)
     if not place then
         error(
@@ -10011,7 +10028,7 @@ local __TS__Class = ____lualib.__TS__Class
 local __TS__New = ____lualib.__TS__New
 local ____exports = {}
 local ____inventory = require("core.inventory.src.index")
-local ItemClassifier = ____inventory.ItemClassifier
+local ItemCatalog = ____inventory.ItemCatalog
 local ____npc_2Dtasks = require("core.npc-tasks.src.index")
 local NpcTaskFactory = ____npc_2Dtasks.NpcTaskFactory
 local ____addictions_2Dtask = require("core.addictions-tasks.src.addictions-task")
@@ -10034,13 +10051,13 @@ function AddictionsTaskFactory.prototype.____constructor(self, deps)
     if npcTaskFactory == nil then
         npcTaskFactory = __TS__New(NpcTaskFactory, {geometry = geometry, random = random, timer = timer})
     end
-    local itemClassifier = ____deps_0.itemClassifier
-    if itemClassifier == nil then
-        itemClassifier = __TS__New(ItemClassifier)
+    local itemCatalog = ____deps_0.itemCatalog
+    if itemCatalog == nil then
+        itemCatalog = __TS__New(ItemCatalog)
     end
     self.places = places
     self.npcTaskFactory = npcTaskFactory
-    self.itemClassifier = itemClassifier
+    self.itemCatalog = itemCatalog
 end
 function AddictionsTaskFactory.prototype.satisfyAddictions(self)
     return __TS__New(AddictionsTask, {addictionsTaskFactory = self})
@@ -10048,12 +10065,13 @@ end
 function AddictionsTaskFactory.prototype.satisfyAlcoholism(self)
     local places = self.places
     local npcTaskFactory = self.npcTaskFactory
-    local itemClassifier = self.itemClassifier
-    return __TS__New(SatisfyAlcoholismTask, {npcTaskFactory = npcTaskFactory, addictionsTaskFactory = self, places = places, itemClassifier = itemClassifier})
+    local itemCatalog = self.itemCatalog
+    return __TS__New(SatisfyAlcoholismTask, {npcTaskFactory = npcTaskFactory, addictionsTaskFactory = self, places = places, itemCatalog = itemCatalog})
 end
 function AddictionsTaskFactory.prototype.buyBooze(self, options)
     local npcTaskFactory = self.npcTaskFactory
-    return __TS__New(BuyBoozeTask, options, {npcTaskFactory = npcTaskFactory})
+    local itemCatalog = self.itemCatalog
+    return __TS__New(BuyBoozeTask, options, {npcTaskFactory = npcTaskFactory, itemCatalog = itemCatalog})
 end
 return ____exports
  end,
@@ -10070,15 +10088,6 @@ do
 end
 return ____exports
  end,
-["core.needs-tasks.src.constants"] = function(...) 
---[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
-local ____exports = {}
-local ____inventory = require("core.inventory.src.index")
-local Item = ____inventory.Item
---- Цена еды в магазине, в долларах
-____exports.FOOD_PRICES = {[Item.RomashkaLoaf] = 80, [Item.SmilePizza] = 120}
-return ____exports
- end,
 ["core.needs-tasks.src.types"] = function(...) 
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____exports = {}
@@ -10088,9 +10097,7 @@ return ____exports
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local ____exports = {}
-local ____constants = require("core.needs-tasks.src.constants")
-local FOOD_PRICES = ____constants.FOOD_PRICES
---- Купить еду: дойти до магазина, повернуться к прилавку и купить одну штуку по цене из FOOD_PRICES
+--- Купить еду: дойти до магазина, повернуться к прилавку и купить одну штуку по базовой цене
 ____exports.BuyFoodTask = __TS__Class()
 local BuyFoodTask = ____exports.BuyFoodTask
 BuyFoodTask.name = "BuyFoodTask"
@@ -10101,13 +10108,18 @@ function BuyFoodTask.prototype.____constructor(self, options, deps)
     local shop = ____options_0.shop
     local ____deps_1 = deps
     local npcTaskFactory = ____deps_1.npcTaskFactory
+    local itemCatalog = ____deps_1.itemCatalog
     self.methods = {{
         name = "go-to-shop",
         preconditions = function() return true end,
         tasks = {
             npcTaskFactory:goToCoords({coords = shop.position, completeRadius = ____exports.BuyFoodTask.SHOP_COMPLETE_RADIUS}),
             npcTaskFactory:achieveAngle({angle = shop.angle, tolerance = ____exports.BuyFoodTask.SHOP_FACING_TOLERANCE}),
-            npcTaskFactory:purchase({item = food, count = 1, price = FOOD_PRICES[food]})
+            npcTaskFactory:purchase({
+                item = food,
+                count = 1,
+                price = itemCatalog:getBasePrice(food)
+            })
         }
     }}
 end
@@ -10118,38 +10130,32 @@ return ____exports
 ["core.needs-tasks.src.food-chooser"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
-local __TS__ObjectKeys = ____lualib.__TS__ObjectKeys
 local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__ArraySlice = ____lualib.__TS__ArraySlice
 local __TS__ArrayReduce = ____lualib.__TS__ArrayReduce
 local ____exports = {}
 local ____inventory = require("core.inventory.src.index")
 local Item = ____inventory.Item
+local ItemTag = ____inventory.ItemTag
 local ____needs = require("core.needs.src.index")
 local ActivityType = ____needs.ActivityType
 local Need = ____needs.Need
 local Needs = ____needs.Needs
-local ____constants = require("core.needs-tasks.src.constants")
-local FOOD_PRICES = ____constants.FOOD_PRICES
 ____exports.FoodChooser = __TS__Class()
 local FoodChooser = ____exports.FoodChooser
 FoodChooser.name = "FoodChooser"
 function FoodChooser.prototype.____constructor(self, deps)
-    self.itemClassifier = deps.itemClassifier
+    self.itemCatalog = deps.itemCatalog
 end
 function FoodChooser.prototype.chooseFromInventory(self, state, satiety)
-    local items = __TS__ObjectKeys(state.self.inventory:getAll())
-    local foods = __TS__ArrayFilter(
-        items,
-        function(____, item) return self.itemClassifier:isFood(item) end
-    )
+    local foods = state.self.inventory:getItemsByTag(ItemTag.Satiety)
     return self:chooseOptimal(state, satiety, foods)
 end
 function FoodChooser.prototype.chooseToBuy(self, state, satiety)
     local money = state.self.inventory:get(Item.Money)
     local foods = __TS__ArrayFilter(
-        ____exports.FoodChooser.SHOP_FOOD,
-        function(____, food) return FOOD_PRICES[food] <= money end
+        self.itemCatalog:getItemsByTag(ItemTag.Satiety),
+        function(____, item) return self.itemCatalog:getBasePrice(item) <= money end
     )
     return self:chooseOptimal(state, satiety, foods)
 end
@@ -10165,8 +10171,8 @@ function FoodChooser.prototype.chooseOptimal(self, state, satiety, foods)
         function(____, best, food)
             local nutrition = self:nutritionWithoutOvereating(state, satiety, food)
             local bestNutrition = self:nutritionWithoutOvereating(state, satiety, best)
-            local perDollar = nutrition / FOOD_PRICES[food]
-            local bestPerDollar = bestNutrition / FOOD_PRICES[best]
+            local perDollar = nutrition / self.itemCatalog:getBasePrice(food)
+            local bestPerDollar = bestNutrition / self.itemCatalog:getBasePrice(best)
             local better = perDollar > bestPerDollar or perDollar == bestPerDollar and nutrition > bestNutrition
             return better and food or best
         end,
@@ -10180,7 +10186,6 @@ function FoodChooser.prototype.nutritionWithoutOvereating(self, state, satiety, 
         math.min(gain, Needs.MAX_NEED - satiety)
     )
 end
-FoodChooser.SHOP_FOOD = __TS__ObjectKeys(FOOD_PRICES)
 return ____exports
  end,
 ["core.needs-tasks.src.needs-task"] = function(...) 
@@ -10380,7 +10385,7 @@ local __TS__Class = ____lualib.__TS__Class
 local __TS__New = ____lualib.__TS__New
 local ____exports = {}
 local ____inventory = require("core.inventory.src.index")
-local ItemClassifier = ____inventory.ItemClassifier
+local ItemCatalog = ____inventory.ItemCatalog
 local ____npc_2Dtasks = require("core.npc-tasks.src.index")
 local NpcTaskFactory = ____npc_2Dtasks.NpcTaskFactory
 local ____buy_2Dfood_2Dtask = require("core.needs-tasks.src.buy-food-task")
@@ -10407,16 +10412,17 @@ function NeedsTaskFactory.prototype.____constructor(self, deps)
     if npcTaskFactory == nil then
         npcTaskFactory = __TS__New(NpcTaskFactory, {geometry = geometry, random = random, timer = timer})
     end
-    local itemClassifier = ____deps_0.itemClassifier
-    if itemClassifier == nil then
-        itemClassifier = __TS__New(ItemClassifier)
+    local itemCatalog = ____deps_0.itemCatalog
+    if itemCatalog == nil then
+        itemCatalog = __TS__New(ItemCatalog)
     end
     local foodChooser = ____deps_0.foodChooser
     if foodChooser == nil then
-        foodChooser = __TS__New(FoodChooser, {itemClassifier = itemClassifier})
+        foodChooser = __TS__New(FoodChooser, {itemCatalog = itemCatalog})
     end
     self.places = places
     self.npcTaskFactory = npcTaskFactory
+    self.itemCatalog = itemCatalog
     self.foodChooser = foodChooser
 end
 function NeedsTaskFactory.prototype.satisfyNeeds(self)
@@ -10435,7 +10441,8 @@ function NeedsTaskFactory.prototype.stockFood(self)
 end
 function NeedsTaskFactory.prototype.buyFood(self, options)
     local npcTaskFactory = self.npcTaskFactory
-    return __TS__New(BuyFoodTask, options, {npcTaskFactory = npcTaskFactory})
+    local itemCatalog = self.itemCatalog
+    return __TS__New(BuyFoodTask, options, {npcTaskFactory = npcTaskFactory, itemCatalog = itemCatalog})
 end
 return ____exports
  end,

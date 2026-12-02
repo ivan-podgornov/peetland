@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">@peetland/addictions-tasks | Peetland</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://ivan-podgornov.github.io/peetland/main/docs/core/addictions-tasks/CONTRIBUTING/"><meta data-rh="true" property="og:locale" content="ru"><meta data-rh="true" name="docusaurus_locale" content="ru"><meta data-rh="true" name="docsearch:language" content="ru"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-core-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-core-current"><meta data-rh="true" property="og:title" content="@peetland/addictions-tasks | Peetland"><meta data-rh="true" name="description" content="Задачи удовлетворения зависимостей NPC (Addiction из @peetland/addictions). Задача"><meta data-rh="true" property="og:description" content="Задачи удовлетворения зависимостей NPC (Addiction из @peetland/addictions). Задача"><link data-rh="true" rel="canonical" href="https://ivan-podgornov.github.io/peetland/main/docs/core/addictions-tasks/CONTRIBUTING/"><link data-rh="true" rel="alternate" href="https://ivan-podgornov.github.io/peetland/main/docs/core/addictions-tasks/CONTRIBUTING/" hreflang="ru"><link data-rh="true" rel="alternate" href="https://ivan-podgornov.github.io/peetland/main/docs/core/addictions-tasks/CONTRIBUTING/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"@peetland/addictions-tasks","item":"https://ivan-podgornov.github.io/peetland/main/docs/core/addictions-tasks/CONTRIBUTING"}]}</script><link rel="stylesheet" href="/peetland/main/docs/assets/css/styles.3f58d634.css">
-<script src="/peetland/main/docs/assets/js/runtime~main.7765a796.js" defer="defer"></script>
-<script src="/peetland/main/docs/assets/js/main.a7a5916d.js" defer="defer"></script>
+<script src="/peetland/main/docs/assets/js/runtime~main.1379f1e9.js" defer="defer"></script>
+<script src="/peetland/main/docs/assets/js/main.75a16399.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -32,17 +32,17 @@
 <li class=""><code>drink-here</code> — если пойло есть и NPC в радиусе <code>SatisfyAlcoholismTask.SPOT_RADIUS</code> от места
 для трапезы, выпить там же;</li>
 <li class=""><code>go-and-drink</code> — если пойло есть и места для трапезы есть, дойти до ближайшего и выпить;</li>
-<li class=""><code>buy-and-drink</code> — если пойла нет, а денег хватает на <code>BOOZE_PRICE</code> и есть магазин и место для
-трапезы, купить пойло в ближайшем магазине (<code>BuyBoozeTask</code>), дойти до места для трапезы,
+<li class=""><code>buy-and-drink</code> — если пойла нет, а денег хватает на базовую цену пойла и есть магазин и место
+для трапезы, купить пойло в ближайшем магазине (<code>BuyBoozeTask</code>), дойти до места для трапезы,
 ближайшего к магазину, и выпить.</li>
 </ul>
 <p>Пьёт NPC задачей «выпить» (<code>DrinkTask</code> из <code>@peetland/npc-tasks</code>): она и сообщает зависимостям,
-что он выпил. Какой предмет в инвентаре — пойло, задача спрашивает у классификатора предметов
-(<code>IItemClassifier</code>).</p>
+что он выпил. Какой предмет в инвентаре — пойло, задача спрашивает у инвентаря по тегу пойла
+(<code>getItemsByTag</code>), а цену пойла — у каталога предметов (<code>IItemCatalog</code> из <code>@peetland/inventory</code>).</p>
 </li>
 <li class="">
 <p><strong>Купить пойло</strong> (<code>BuyBoozeTask</code>) — дойти до переданного магазина, повернуться к прилавку и купить
-бутылку пойла за <code>BOOZE_PRICE</code>.</p>
+бутылку пойла по его базовой цене из каталога предметов.</p>
 </li>
 </ul>
 <p>Задачи одинаковые для всех типов NPC. Если способ доступен не всем, это решают предусловия метода
@@ -50,7 +50,7 @@
 <h2 class="anchor anchorTargetStickyNavbar_tleR" id="фабрика">Фабрика<a href="#фабрика" class="hash-link" aria-label="Прямая ссылка на Фабрика" title="Прямая ссылка на Фабрика" translate="no">​</a></h2>
 <p><code>AddictionsTaskFactory</code> реализует <code>IAddictionsTaskFactory</code> и создаёт задачи пакета. Снаружи она
 получает геометрию, места, случайные числа и таймер, а фабрику задач NPC (<code>NpcTaskFactory</code>) и
-классификатор предметов (<code>ItemClassifier</code>) по умолчанию собирает сама. На каждый вызов задача новая:
+каталог предметов (<code>ItemCatalog</code>) по умолчанию собирает сама. На каждый вызов задача новая:
 дерево задач не делится между NPC. Наружу пакет показывает фабрику и <code>AddictionsTask</code>, а задачи
 отдельных зависимостей создаются только фабрикой.</p>
 <h2 class="anchor anchorTargetStickyNavbar_tleR" id="для-тестов">Для тестов<a href="#для-тестов" class="hash-link" aria-label="Прямая ссылка на Для тестов" title="Прямая ссылка на Для тестов" translate="no">​</a></h2>

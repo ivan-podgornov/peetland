@@ -1,1 +1,0 @@
-{"id":"f5cb2a02d1a9ebf8a5c7b680baae925a.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:toolkit/random/__tests__/pick-weighted.spec.ts#Random #pickWeighted Если все веса нулевые, выбрасывает RangeError","name":"Если все веса нулевые, выбрасывает RangeError","status":"passed","testResultsByEnv":{"default":"ef8e09322ddef5ae8554611d2acfbf5a"}}

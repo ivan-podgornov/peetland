@@ -8945,6 +8945,9 @@ local SyntaxError = ____lualib.SyntaxError
 local TypeError = ____lualib.TypeError
 local URIError = ____lualib.URIError
 local __TS__New = ____lualib.__TS__New
+local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
+local __TS__ArrayReduce = ____lualib.__TS__ArrayReduce
+local __TS__NumberIsFinite = ____lualib.__TS__NumberIsFinite
 local ____exports = {}
 --- Источник случайных чисел на Math.random
 ____exports.Random = __TS__Class()
@@ -8970,6 +8973,63 @@ function Random.prototype.pick(self, items)
         )
     end
     return item
+end
+function Random.prototype.pickWeighted(self, entries)
+    self:assertEntries(entries)
+    local weighted = __TS__ArrayFilter(
+        entries,
+        function(____, ____bindingPattern0)
+            local weight
+            weight = ____bindingPattern0.weight
+            return weight > 0
+        end
+    )
+    local first = weighted[1]
+    if not first then
+        error(
+            __TS__New(RangeError, "Хотя бы один вес должен быть больше нуля"),
+            0
+        )
+    end
+    local total = __TS__ArrayReduce(
+        weighted,
+        function(____, sum, ____bindingPattern0)
+            local weight
+            weight = ____bindingPattern0.weight
+            return sum + weight
+        end,
+        0
+    )
+    local roll = math.random() * total
+    local last = first
+    for ____, entry in ipairs(weighted) do
+        last = entry
+        roll = roll - entry.weight
+        if roll < 0 then
+            return entry.value
+        end
+    end
+    return last.value
+end
+function Random.prototype.assertEntries(self, entries)
+    if #entries == 0 then
+        error(
+            __TS__New(RangeError, "Нельзя выбрать из пустого списка"),
+            0
+        )
+    end
+    for ____, ____value in ipairs(entries) do
+        local weight = ____value.weight
+        if not __TS__NumberIsFinite(weight) or weight < 0 then
+            error(
+                __TS__New(
+                    RangeError,
+                    "Вес должен быть конечным неотрицательным числом, получено " .. tostring(weight)
+                ),
+                0
+            )
+        end
+    end
 end
 return ____exports
  end,

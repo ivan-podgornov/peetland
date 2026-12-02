@@ -13,15 +13,15 @@ describe('PsycheReactTask', () => {
         ...createNpcContext(),
         psyche,
       };
-      const task = new PsycheReactTask({ deed: Deed.BottleFound });
+      const task = new PsycheReactTask({ deed: Deed.LootFound });
 
       task.start(NpcStateBuilder.default(), context);
 
-      expect(psyche.react).toHaveBeenCalledExactlyOnceWith(Deed.BottleFound);
+      expect(psyche.react).toHaveBeenCalledExactlyOnceWith(Deed.LootFound);
     });
 
     it("Возвращает 'success'", () => {
-      const task = new PsycheReactTask({ deed: Deed.BottleFound });
+      const task = new PsycheReactTask({ deed: Deed.LootFound });
 
       const result = task.start(NpcStateBuilder.default(), createNpcContext());
 
@@ -35,18 +35,18 @@ describe('PsycheReactTask', () => {
       const psyche = createMockedPsyche();
       psyche.clone.mockReturnValue(copy);
       const state = new NpcStateBuilder().withPsyche(() => psyche).build();
-      const task = new PsycheReactTask({ deed: Deed.BottleFound });
+      const task = new PsycheReactTask({ deed: Deed.LootFound });
 
       task.applyEffects(state);
 
-      expect(copy.react).toHaveBeenCalledExactlyOnceWith(Deed.BottleFound);
+      expect(copy.react).toHaveBeenCalledExactlyOnceWith(Deed.LootFound);
     });
 
     it('Кладёт в состояние копию психики', () => {
       const copy = createMockedPsyche();
       const psyche = createMockedPsyche();
       psyche.clone.mockReturnValue(copy);
-      const task = new PsycheReactTask({ deed: Deed.BottleFound });
+      const task = new PsycheReactTask({ deed: Deed.LootFound });
 
       const state = task.applyEffects(new NpcStateBuilder().withPsyche(() => psyche).build());
 
@@ -54,7 +54,7 @@ describe('PsycheReactTask', () => {
     });
 
     it('Не меняет то, что NPC знает о мире', () => {
-      const task = new PsycheReactTask({ deed: Deed.BottleFound });
+      const task = new PsycheReactTask({ deed: Deed.LootFound });
 
       const state = NpcStateBuilder.default();
 

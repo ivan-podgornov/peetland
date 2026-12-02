@@ -32,16 +32,18 @@ describe('HomelessActivityTask', () => {
     });
   });
 
-  describe('Метод collect-bottles', () => {
+  describe('Метод dig-through-trash', () => {
     describe('Задачи', () => {
-      it('Берёт задачу у homelessTaskFactory.collectBottles', () => {
-        const collectBottles = vi.fn(() => createStubTask<NpcState, NpcContext>('collect-bottles'));
+      it('Берёт задачу у homelessTaskFactory.digThroughTrash', () => {
+        const digThroughTrash = vi.fn(() =>
+          createStubTask<NpcState, NpcContext>('dig-through-trash')
+        );
 
         new HomelessActivityTask({
-          homelessTaskFactory: createHomelessTaskFactory({ collectBottles }),
+          homelessTaskFactory: createHomelessTaskFactory({ digThroughTrash }),
         });
 
-        expect(collectBottles).toHaveBeenCalledExactlyOnceWith();
+        expect(digThroughTrash).toHaveBeenCalledExactlyOnceWith();
       });
     });
   });

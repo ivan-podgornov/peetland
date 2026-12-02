@@ -123,7 +123,7 @@ describe('NpcTaskFactory', () => {
     it('Возвращает PsycheReactTask', () => {
       const factory = new NpcTaskFactory(createNpcTaskFactoryDeps());
 
-      const task = factory.psycheReact({ deed: Deed.BottleFound });
+      const task = factory.psycheReact({ deed: Deed.LootFound });
 
       expect(task).toBeInstanceOf(PsycheReactTask);
     });

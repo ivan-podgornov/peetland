@@ -10,8 +10,8 @@ type NpcTask = Task<NpcState, NpcContext>;
 export interface IHomelessTaskFactory {
   /** Сдать бутылки в ближайшей приёмке (см. SellBottlesTask) */
   sellBottles(): NpcTask;
-  /** Собрать бутылки в случайной мусорке (см. CollectBottlesTask) */
-  collectBottles(): NpcTask;
+  /** Копаться в случайной мусорке (см. DigThroughTrashTask) */
+  digThroughTrash(): NpcTask;
   /** Попрошайничать у ближайшего места для попрошайничества (см. BegTask) */
   beg(): NpcTask;
 }

@@ -15,11 +15,11 @@ export const BOTTLES_TO_SELL = 10;
  */
 export const ENOUGH_MONEY = 200;
 
-/** Шанс найти бутылку за одну попытку, раз в секунду (см. TryLuckTask) */
-export const BOTTLE_FIND_CHANCE = 1 / 60;
+/** Шанс что-то найти за одну попытку, раз в секунду (см. TryLuckTask) */
+export const FIND_CHANCE = 1 / 60;
 
-/** Сколько бутылок NPC ищет в мусорке за один заход */
-export const MAX_BOTTLES_PER_VISIT = 5;
+/** Сколько находок NPC ищет в мусорке за один заход */
+export const MAX_FINDS_PER_VISIT = 5;
 
 /** Сколько бутылок NPC может унести */
 export const MAX_BOTTLES = 15;

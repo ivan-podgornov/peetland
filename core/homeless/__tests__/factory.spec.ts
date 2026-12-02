@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createHomelessTaskFactoryDeps } from '../dev';
 import { BegTask } from '../src/beg-task';
-import { CollectBottlesTask } from '../src/collect-bottles-task';
+import { DigThroughTrashTask } from '../src/dig-through-trash-task';
 import { HomelessTaskFactory } from '../src/factory';
 import { SellBottlesTask } from '../src/sell-bottles-task';
 
@@ -17,13 +17,13 @@ describe('HomelessTaskFactory', () => {
     });
   });
 
-  describe('#collectBottles', () => {
-    it('Возвращает CollectBottlesTask', () => {
+  describe('#digThroughTrash', () => {
+    it('Возвращает DigThroughTrashTask', () => {
       const factory = new HomelessTaskFactory(createHomelessTaskFactoryDeps());
 
-      const task = factory.collectBottles();
+      const task = factory.digThroughTrash();
 
-      expect(task).toBeInstanceOf(CollectBottlesTask);
+      expect(task).toBeInstanceOf(DigThroughTrashTask);
     });
   });
 

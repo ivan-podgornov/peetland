@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { createHomelessTaskFactory } from '../../dev';
 import { HomelessActivityTask } from '../../src';
 
-type HomelessTaskName = 'sell-bottles' | 'beg' | 'collect-bottles';
+type HomelessTaskName = 'sell-bottles' | 'beg' | 'dig-through-trash';
 
 /** Создаёт деятельность бомжа, в которой можно выполнить любую задачу бомжа, кроме переданных */
 function createActivityTask(unavailable: HomelessTaskName[] = []): HomelessActivityTask {
@@ -18,7 +18,7 @@ function createActivityTask(unavailable: HomelessTaskName[] = []): HomelessActiv
     homelessTaskFactory: createHomelessTaskFactory({
       sellBottles: stub('sell-bottles'),
       beg: stub('beg'),
-      collectBottles: stub('collect-bottles'),
+      digThroughTrash: stub('dig-through-trash'),
     }),
   });
 }
@@ -45,13 +45,15 @@ describe('HomelessActivityTask', () => {
       expect(planActivity(['sell-bottles'])).toStrictEqual(activityPlan('beg'));
     });
 
-    it('Если и попрошайничать нельзя, планирует собирать бутылки', () => {
-      expect(planActivity(['sell-bottles', 'beg'])).toStrictEqual(activityPlan('collect-bottles'));
+    it('Если и попрошайничать нельзя, планирует копаться в мусорке', () => {
+      expect(planActivity(['sell-bottles', 'beg'])).toStrictEqual(
+        activityPlan('dig-through-trash')
+      );
     });
 
-    it('Если и собирать бутылки нельзя, план не составляется', () => {
+    it('Если и копаться в мусорке нельзя, план не составляется', () => {
       const steps = planSteps(
-        createActivityTask(['sell-bottles', 'beg', 'collect-bottles']),
+        createActivityTask(['sell-bottles', 'beg', 'dig-through-trash']),
         NpcStateBuilder.default()
       );
 

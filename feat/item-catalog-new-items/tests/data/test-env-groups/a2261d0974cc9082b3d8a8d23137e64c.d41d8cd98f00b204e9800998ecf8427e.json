@@ -1,1 +1,0 @@
-{"id":"a2261d0974cc9082b3d8a8d23137e64c.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/places/__tests__/is-near.spec.ts#Places #isNear Если место указанного типа дальше радиуса, возвращает false","name":"Если место указанного типа дальше радиуса, возвращает false","status":"passed","testResultsByEnv":{"default":"3779fa29c2395ea067fef19b4b65289a"}}

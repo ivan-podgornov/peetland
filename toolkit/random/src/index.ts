@@ -1,2 +1,2 @@
 export { Random } from './random';
-export type { IRandom } from './types';
+export type { IRandom, WeightedEntry } from './types';

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { ItemCatalog, ItemTag } from '@peetland/inventory';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createHomelessTaskFactoryDeps } from '../dev';
 import { BegTask } from '../src/beg-task';
@@ -24,6 +25,16 @@ describe('HomelessTaskFactory', () => {
       const task = factory.digThroughTrash();
 
       expect(task).toBeInstanceOf(DigThroughTrashTask);
+    });
+  });
+
+  describe('Зависимости таблицы улова', () => {
+    it('Таблица улова по умолчанию собирается по каталогу предметов из зависимостей', () => {
+      const catalog = new ItemCatalog();
+      vi.spyOn(catalog, 'getItemsByTag');
+      new HomelessTaskFactory(createHomelessTaskFactoryDeps({ catalog }));
+
+      expect(catalog.getItemsByTag).toHaveBeenCalledWith(ItemTag.Book);
     });
   });
 

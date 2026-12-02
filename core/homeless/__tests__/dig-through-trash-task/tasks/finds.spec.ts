@@ -8,67 +8,55 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   createDigThroughTrashTask,
-  createInventoryFullOfLoot,
+  createMockedLootTable,
   createPlacesWithTrashBins,
 } from '../../../dev';
-import {
-  FIND_CHANCE,
-  MAX_BOTTLES,
-  MAX_COPIES_PER_BOOK,
-  MAX_FINDS_PER_VISIT,
-  MAX_WASTE_PAPER,
-} from '../../../src/constants';
+import { FIND_CHANCE, MAX_FINDS_PER_VISIT } from '../../../src/constants';
 
-/** Инвентарь, в котором помещается ровно одна находка — бутылка */
-const ONE_BOTTLE_SLOT = {
-  ...createInventoryFullOfLoot(),
-  [Item.Bottles]: MAX_BOTTLES - 1,
-};
+/** Планирует заход с таблицей улова, которая выдаёт переданные находки. Возвращает мок addItem */
+function planWithFinds(finds: Item[], overrides: Parameters<typeof createNpcTaskFactory>[0]) {
+  const addItem = vi.fn(() => createStubNpcTask('add-item'));
+  const task = createDigThroughTrashTask(
+    createPlacesWithTrashBins(),
+    createNpcTaskFactory({
+      ...overrides,
+      addItem,
+    }),
+    createMockedLootTable({ finds })
+  );
+
+  plan(task, NpcStateBuilder.default());
+
+  return addItem;
+}
 
 /** Планирует заход за одной находкой фабрикой примитивов, в которой подменены переданные методы */
 function planOneFind(overrides: Parameters<typeof createNpcTaskFactory>[0]) {
-  plan(
-    createDigThroughTrashTask(createPlacesWithTrashBins(), createNpcTaskFactory(overrides)),
-    new NpcStateBuilder().withInventory(ONE_BOTTLE_SLOT).build()
-  );
+  return planWithFinds([Item.Bottles], overrides);
 }
 
 describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
     describe('Находки', () => {
-      it('Если NPC унесёт не меньше MAX_FINDS_PER_VISIT находок, за заход ищет MAX_FINDS_PER_VISIT', () => {
+      it('Если таблица улова выдаёт не меньше MAX_FINDS_PER_VISIT находок, за заход ищет MAX_FINDS_PER_VISIT', () => {
         const tryLuck = vi.fn((options: TryLuckTaskOptions) =>
           createNpcTaskFactory().tryLuck(options)
         );
-        const task = createDigThroughTrashTask(
-          createPlacesWithTrashBins(),
-          createNpcTaskFactory({ tryLuck })
-        );
 
-        plan(task, new NpcStateBuilder().withEmptyInventory().build());
+        planWithFinds(
+          Array.from({ length: MAX_FINDS_PER_VISIT + 5 }, () => Item.Bottles),
+          { tryLuck }
+        );
 
         expect(tryLuck).toHaveBeenCalledTimes(MAX_FINDS_PER_VISIT);
       });
 
-      it('Если NPC унесёт меньше MAX_FINDS_PER_VISIT находок, ищет столько, сколько унесёт', () => {
+      it('Если таблица улова выдаёт меньше MAX_FINDS_PER_VISIT находок, ищет столько, сколько выдала', () => {
         const tryLuck = vi.fn((options: TryLuckTaskOptions) =>
           createNpcTaskFactory().tryLuck(options)
         );
-        const task = createDigThroughTrashTask(
-          createPlacesWithTrashBins(),
-          createNpcTaskFactory({ tryLuck })
-        );
-        // Свободно по одному месту под бутылку, макулатуру и книгу
-        const state = new NpcStateBuilder()
-          .withInventory({
-            ...createInventoryFullOfLoot(),
-            [Item.Bottles]: MAX_BOTTLES - 1,
-            [Item.WastePaper]: MAX_WASTE_PAPER - 1,
-            [Item.UfoBook]: MAX_COPIES_PER_BOOK - 1,
-          })
-          .build();
 
-        plan(task, state);
+        planWithFinds([Item.Bottles, Item.WastePaper, Item.UfoBook], { tryLuck });
 
         expect(tryLuck).toHaveBeenCalledTimes(3);
       });
@@ -111,9 +99,7 @@ describe('DigThroughTrashTask', () => {
       });
 
       it('Добавляет по одному предмету за находку', () => {
-        const addItem = vi.fn(() => createStubNpcTask('add-item'));
-
-        planOneFind({ addItem });
+        const addItem = planOneFind({});
 
         expect(addItem).toHaveBeenCalledExactlyOnceWith({
           item: Item.Bottles,

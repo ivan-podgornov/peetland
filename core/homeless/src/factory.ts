@@ -8,8 +8,8 @@ import type { IRandom } from '@peetland/random';
 
 import { BegTask } from './beg-task';
 import { DigThroughTrashTask } from './dig-through-trash-task';
-import { createLootTable } from './loot-table';
-import type { LootEntry } from './loot-table';
+import { LootTable } from './loot-table';
+import type { ILootTable } from './loot-table';
 import { SellBottlesTask } from './sell-bottles-task';
 import type { IHomelessTaskFactory } from './types';
 
@@ -20,21 +20,30 @@ export type HomelessTaskFactoryDeps = {
   npcTaskFactory: INpcTaskFactory;
   /** Места мира, которые получают создаваемые задачи */
   places: IPlaces;
-  /** Источник случайных чисел, которым создаваемые задачи разыгрывают случайный выбор */
+  /** Источник случайных чисел, которым таблица улова разыгрывает находки */
   random: IRandom;
-  /** Каталог предметов, по которому собирается таблица улова. По умолчанию — ItemCatalog */
+  /** Каталог предметов, по которому таблица улова собирает книги. По умолчанию — ItemCatalog */
   catalog?: IItemCatalog;
+  /** Разыгрывает улов мусорки (см. ILootTable). По умолчанию — LootTable */
+  lootTable?: ILootTable;
 };
 
 export class HomelessTaskFactory implements IHomelessTaskFactory {
   private readonly deps: HomelessTaskFactoryDeps;
-  private readonly loot: readonly LootEntry[];
+  private readonly lootTable: ILootTable;
 
   constructor(deps: HomelessTaskFactoryDeps) {
-    const { catalog = new ItemCatalog() } = deps;
+    const {
+      random,
+      catalog = new ItemCatalog(),
+      lootTable = new LootTable({
+        random,
+        catalog,
+      }),
+    } = deps;
 
     this.deps = deps;
-    this.loot = createLootTable(catalog);
+    this.lootTable = lootTable;
   }
 
   sellBottles(): NpcTask {
@@ -47,13 +56,12 @@ export class HomelessTaskFactory implements IHomelessTaskFactory {
   }
 
   digThroughTrash(): NpcTask {
-    const { npcTaskFactory, places, random } = this.deps;
+    const { npcTaskFactory, places } = this.deps;
 
     return new DigThroughTrashTask({
       npcTaskFactory,
       places,
-      random,
-      loot: this.loot,
+      lootTable: this.lootTable,
     });
   }
 

@@ -10,24 +10,21 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildPocketLoot,
   createDigThroughTrashTask,
-  createInventoryFullOfLoot,
+  createMockedLootTable,
   createPlacesWithTrashBins,
 } from '../../../dev';
-import { MAX_BOTTLES } from '../../../src/constants';
 
 describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
     describe('Маршрут', () => {
       it('Планирует подойти к мусорке с проверками, начать рыться, найти бутылку, забрать её одной транзакцией, перестать рыться и запомнить мусорку', () => {
-        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
-        const state = new NpcStateBuilder()
-          .withInventory({
-            ...createInventoryFullOfLoot(),
-            [Item.Bottles]: MAX_BOTTLES - 1,
-          })
-          .build();
+        const task = createDigThroughTrashTask(
+          createPlacesWithTrashBins(),
+          createNpcTaskFactory(),
+          createMockedLootTable({ finds: [Item.Bottles] })
+        );
 
-        expect(planTree(planSteps(task, state) ?? [])).toStrictEqual(
+        expect(planTree(planSteps(task, NpcStateBuilder.default()) ?? [])).toStrictEqual(
           new PlanStructureBuilder()
             .compound('dig-through-trash', 'search-nearest-trash-bin', (collect) =>
               buildPocketLoot(
@@ -103,15 +100,7 @@ describe('DigThroughTrashTask', () => {
           createNpcTaskFactory({ playAnimation })
         );
 
-        plan(
-          task,
-          new NpcStateBuilder()
-            .withInventory({
-              ...createInventoryFullOfLoot(),
-              [Item.Bottles]: MAX_BOTTLES - 1,
-            })
-            .build()
-        );
+        plan(task, NpcStateBuilder.default());
 
         expect([playAnimation.mock.calls.at(0), playAnimation.mock.calls.at(-1)]).toStrictEqual([
           [{ animation: 'trash-search-start' }],

@@ -4,47 +4,49 @@ import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { PlaceType } from '@peetland/places';
 import { createMockedPlaces } from '@peetland/places/dev';
-import { createMockedRandom } from '@peetland/random/dev';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
   createDigThroughTrashTask,
-  createInventoryFullOfLoot,
+  createMockedLootTable,
   createPlacesWithTrashBins,
 } from '../../dev';
-import { MAX_BOTTLES, MAX_WASTE_PAPER } from '../../src/constants';
 
 describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
     describe('Предусловия', () => {
-      it('Если NPC унесёт ещё хоть что-то и мусорки есть, план составляется', () => {
-        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
-        const state = new NpcStateBuilder()
-          .withInventory({
-            [Item.Bottles]: MAX_BOTTLES - 1,
-          })
-          .build();
+      it('Если таблица улова ещё что-то даёт унести и мусорки есть, план составляется', () => {
+        const task = createDigThroughTrashTask(
+          createPlacesWithTrashBins(),
+          createNpcTaskFactory(),
+          createMockedLootTable({ finds: [Item.Bottles] })
+        );
 
-        expect(planSteps(task, state)).not.toBeNull();
+        expect(planSteps(task, NpcStateBuilder.default())).not.toBeNull();
       });
 
-      it('Если бутылки уносить некуда, а макулатура помещается, план составляется', () => {
-        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
-        const state = new NpcStateBuilder()
-          .withInventory({
-            ...createInventoryFullOfLoot(),
-            [Item.WastePaper]: MAX_WASTE_PAPER - 1,
-          })
-          .build();
+      it('Спрашивает у таблицы улова, унесёт ли NPC ещё хоть что-то, с инвентарём NPC', () => {
+        const lootTable = createMockedLootTable({ finds: [Item.Bottles] });
+        const task = createDigThroughTrashTask(
+          createPlacesWithTrashBins(),
+          createNpcTaskFactory(),
+          lootTable
+        );
+        const state = NpcStateBuilder.default();
 
-        expect(planSteps(task, state)).not.toBeNull();
+        planSteps(task, state);
+
+        expect(lootTable.canCarryMore).toHaveBeenCalledWith(state.self.inventory);
       });
 
-      it('Если всё, что можно унести, уже у NPC, план не составляется', () => {
-        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
-        const state = new NpcStateBuilder().withInventory(createInventoryFullOfLoot()).build();
+      it('Если таблица улова больше ничего не даёт унести, план не составляется', () => {
+        const task = createDigThroughTrashTask(
+          createPlacesWithTrashBins(),
+          createNpcTaskFactory(),
+          createMockedLootTable({ canCarryMore: false })
+        );
 
-        expect(planSteps(task, state)).toBeNull();
+        expect(planSteps(task, NpcStateBuilder.default())).toBeNull();
       });
 
       it('Если подходящих мусорок нет, план не составляется', () => {
@@ -68,17 +70,16 @@ describe('DigThroughTrashTask', () => {
         );
       });
 
-      it('Предусловия не разыгрывают улов: если план не составляется, случайные числа не тратятся', () => {
-        const random = createMockedRandom(false);
+      it('Предусловия не разыгрывают улов: если план не составляется, таблицу о находках не спрашивают', () => {
+        const lootTable = createMockedLootTable({ canCarryMore: false });
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
           createNpcTaskFactory(),
-          random
+          lootTable
         );
-        const state = new NpcStateBuilder().withInventory(createInventoryFullOfLoot()).build();
 
-        expect(planSteps(task, state)).toBeNull();
-        expect(random.pickWeighted).not.toHaveBeenCalled();
+        expect(planSteps(task, NpcStateBuilder.default())).toBeNull();
+        expect(lootTable.rollNextFind).not.toHaveBeenCalled();
       });
     });
   });

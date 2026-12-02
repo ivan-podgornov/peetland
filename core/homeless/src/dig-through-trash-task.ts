@@ -6,27 +6,23 @@ import type { INpcTaskFactory } from '@peetland/npc-tasks';
 import { PlaceType } from '@peetland/places';
 import type { IPlaces, PlaceData } from '@peetland/places';
 import { Deed } from '@peetland/psyche';
-import type { IRandom } from '@peetland/random';
 
 import { FIND_CHANCE, MAX_FINDS_PER_VISIT } from './constants';
-import type { LootEntry } from './loot-table';
+import type { ILootTable } from './loot-table';
 
 export type DigThroughTrashTaskDeps = {
   /** Места мира. Копаются в мусорках типа PlaceType.TrashBin */
   places: IPlaces;
   npcTaskFactory: INpcTaskFactory;
-  /** Источник случайных чисел, которым разыгрывается улов */
-  random: IRandom;
-  /** Что можно найти в мусорке (см. createLootTable) */
-  loot: readonly LootEntry[];
+  /** Таблица улова, которой задача разыгрывает находки (см. ILootTable) */
+  lootTable: ILootTable;
 };
 
 /**
  * Копаться в мусорке: один заход к ближайшей подходящей мусорке. NPC роется в ней с анимацией, пока не
- * сделает MAX_FINDS_PER_VISIT находок или пока не наберёт столько, сколько унесёт. Улов разыгрывается
- * по таблице шансов, каждая находка — поступок Deed.LootFound: бомж сам зарабатывает и не
- * попрошайничает, и стыд от этого падает. Мусорка и улов определяются при планировании, один раз на
- * весь план. Следующий заход — следующий план
+ * сделает MAX_FINDS_PER_VISIT находок или пока не наберёт столько, сколько унесёт. Находки разыгрывает
+ * таблица улова из зависимостей, каждая находка — поступок Deed.LootFound. Мусорка и улов определяются
+ * при планировании, один раз на весь план. Следующий заход — следующий план
  */
 export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
   /** На каком расстоянии от мусорки начинается проверка свободности, в метрах */
@@ -68,7 +64,11 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
 
   /** Копаться в мусорке можно, если NPC унесёт ещё хоть что-то и есть подходящая мусорка */
   private canCollect(state: NpcState): boolean {
-    return this.findNearestFreeBin(state) !== undefined && this.canCarryMore(state);
+    if (!this.findNearestFreeBin(state)) {
+      return false;
+    }
+
+    return this.canCarryMore(state);
   }
 
   /** Собирает задачи захода к ближайшей подходящей мусорке */
@@ -122,41 +122,34 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
   }
 
   /**
-   * Планирует улов захода: не больше MAX_FINDS_PER_VISIT находок, каждая разыгрывается по весам среди
-   * того, что NPC ещё унесёт с учётом уже запланированного
+   * Планирует улов захода: не больше MAX_FINDS_PER_VISIT находок, пока таблица улова их выдаёт.
+   * Находки разыгрываются с учётом друг друга: таблица видит и то, что NPC уже несёт, и то, что
+   * уже запланировано найти
    */
   private planLoot(state: NpcState): Item[] {
-    const { loot, random } = this.deps;
+    const { lootTable } = this.deps;
     const carried = state.self.inventory.clone();
     const finds: Item[] = [];
 
     for (let find = 0; find < MAX_FINDS_PER_VISIT; find++) {
-      const available = loot.filter(({ item, maxCarried }) => carried.get(item) < maxCarried);
+      const next = lootTable.rollNextFind(carried);
 
-      if (available.length === 0) {
+      if (next === null) {
         break;
       }
 
-      const found = random.pickWeighted(
-        available.map(({ item, weight }) => ({
-          value: item,
-          weight,
-        }))
-      );
-
-      carried.add(found, 1);
-      finds.push(found);
+      carried.add(next, 1);
+      finds.push(next);
     }
 
     return finds;
   }
 
-  /** Унесёт ли NPC из мусорки ещё хоть что-то */
+  /** Унесёт ли NPC из мусорки ещё хоть что-то — спрашивается у таблицы улова */
   private canCarryMore(state: NpcState): boolean {
-    const { loot } = this.deps;
-    const { inventory } = state.self;
+    const { lootTable } = this.deps;
 
-    return loot.some(({ item, maxCarried }) => inventory.get(item) < maxCarried);
+    return lootTable.canCarryMore(state.self.inventory);
   }
 
   /** Возвращает ближайшую к актору мусорку, не исследованную и не занятую по памяти */

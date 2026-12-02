@@ -7608,7 +7608,7 @@ return ____exports
 local ____exports = {}
 --- Поступки, на которые реагирует психика
 ____exports.Deed = ____exports.Deed or ({})
-____exports.Deed.BottleFound = "bottle-found"
+____exports.Deed.LootFound = "loot-found"
 ____exports.Deed.Begging = "begging"
 return ____exports
  end,
@@ -7757,8 +7757,8 @@ return ____exports
 local ____exports = {}
 --- На сколько растёт стыд за одну попытку попрошайничать при средней совестливости
 ____exports.BEGGING_SHAME = 0.1
---- На сколько падает стыд за одну найденную бутылку при средней совестливости
-____exports.BOTTLE_FOUND_SHAME_RELIEF = 2
+--- На сколько падает стыд за одну находку при средней совестливости
+____exports.LOOT_FOUND_SHAME_RELIEF = 2
 return ____exports
  end,
 ["core.psyche.src.traits.conscientiousness"] = function(...) 
@@ -7775,14 +7775,14 @@ local __TS__New = ____lualib.__TS__New
 local ____exports = {}
 local ____constants = require("core.psyche.src.constants")
 local BEGGING_SHAME = ____constants.BEGGING_SHAME
-local BOTTLE_FOUND_SHAME_RELIEF = ____constants.BOTTLE_FOUND_SHAME_RELIEF
+local LOOT_FOUND_SHAME_RELIEF = ____constants.LOOT_FOUND_SHAME_RELIEF
 local ____deed = require("core.psyche.src.deed")
 local Deed = ____deed.Deed
 local ____feeling = require("core.psyche.src.feeling")
 local Feeling = ____feeling.Feeling
 --- Совестливость. Чем она выше, тем быстрее растёт стыд, когда NPC попрошайничает, и тем медленнее падает,
--- когда NPC сам находит бутылки. При средней совестливости стыд меняется на BEGGING_SHAME и
--- BOTTLE_FOUND_SHAME_RELIEF, а на краях — вдвое медленнее или в полтора раза быстрее
+-- когда NPC сам что-то находит. При средней совестливости стыд меняется на BEGGING_SHAME и
+-- LOOT_FOUND_SHAME_RELIEF, а на краях — вдвое медленнее или в полтора раза быстрее
 ____exports.Conscientiousness = __TS__Class()
 local Conscientiousness = ____exports.Conscientiousness
 Conscientiousness.name = "Conscientiousness"
@@ -7797,9 +7797,9 @@ function Conscientiousness.prototype.react(self, deed)
         if ____cond4 then
             return {[Feeling.Shame] = BEGGING_SHAME * (0.5 + self:getShare())}
         end
-        ____cond4 = ____cond4 or ____switch4 == Deed.BottleFound
+        ____cond4 = ____cond4 or ____switch4 == Deed.LootFound
         if ____cond4 then
-            return {[Feeling.Shame] = -BOTTLE_FOUND_SHAME_RELIEF * (1.5 - self:getShare())}
+            return {[Feeling.Shame] = -LOOT_FOUND_SHAME_RELIEF * (1.5 - self:getShare())}
         end
     until true
 end
@@ -10483,10 +10483,10 @@ ____exports.BOTTLES_TO_SELL = 10
 --- Сколько долларов бомжу хватает: с таким богатством — деньгами вместе с выручкой за бутылки — он не
 -- попрошайничает и не роется в мусорках
 ____exports.ENOUGH_MONEY = 200
---- Шанс найти бутылку за одну попытку, раз в секунду (см. TryLuckTask)
-____exports.BOTTLE_FIND_CHANCE = 1 / 60
---- Сколько бутылок NPC ищет в мусорке за один заход
-____exports.MAX_BOTTLES_PER_VISIT = 5
+--- Шанс что-то найти за одну попытку, раз в секунду (см. TryLuckTask)
+____exports.FIND_CHANCE = 1 / 60
+--- Сколько находок NPC ищет в мусорке за один заход
+____exports.MAX_FINDS_PER_VISIT = 5
 --- Сколько бутылок NPC может унести
 ____exports.MAX_BOTTLES = 15
 --- Шанс получить подачку за одну попытку, раз в секунду (см. TryLuckTask)
@@ -10513,7 +10513,7 @@ local ____constants = require("core.homeless.src.constants")
 local BOTTLE_PRICE = ____constants.BOTTLE_PRICE
 local ENOUGH_MONEY = ____constants.ENOUGH_MONEY
 --- Деятельность бомжа: перебиваться. Методы перечислены по приоритету: сдать бутылки, а если не
--- получается — попрошайничать, а иначе — собирать бутылки. Если денег хватает, бомж только сдаёт
+-- получается — попрошайничать, а иначе — копаться в мусорке. Если денег хватает, бомж только сдаёт
 -- бутылки
 ____exports.HomelessActivityTask = __TS__Class()
 local HomelessActivityTask = ____exports.HomelessActivityTask
@@ -10534,9 +10534,9 @@ function HomelessActivityTask.prototype.____constructor(self, deps)
             tasks = {homelessTaskFactory:beg()}
         },
         {
-            name = "collect-bottles",
+            name = "dig-through-trash",
             preconditions = function(____, state) return not self:hasEnoughMoney(state) end,
-            tasks = {homelessTaskFactory:collectBottles()}
+            tasks = {homelessTaskFactory:digThroughTrash()}
         }
     }
 end
@@ -10675,7 +10675,7 @@ BegTask.SPOT_FACING_TOLERANCE = 15
 BegTask.PLACE_TAKEN_LATER_THAN = 120
 return ____exports
  end,
-["core.homeless.src.collect-bottles-task"] = function(...) 
+["core.homeless.src.dig-through-trash-task"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
 local Error = ____lualib.Error
@@ -10696,19 +10696,19 @@ local PlaceType = ____places.PlaceType
 local ____psyche = require("core.psyche.src.index")
 local Deed = ____psyche.Deed
 local ____constants = require("core.homeless.src.constants")
-local BOTTLE_FIND_CHANCE = ____constants.BOTTLE_FIND_CHANCE
+local FIND_CHANCE = ____constants.FIND_CHANCE
 local MAX_BOTTLES = ____constants.MAX_BOTTLES
-local MAX_BOTTLES_PER_VISIT = ____constants.MAX_BOTTLES_PER_VISIT
---- Собрать бутылки: один заход к ближайшей подходящей мусорке. NPC роется в ней с анимацией, пока не
--- найдёт MAX_BOTTLES_PER_VISIT бутылок или пока не наберёт MAX_BOTTLES. Каждая найденная бутылка —
--- поступок Deed.BottleFound: бомж сам зарабатывает и не попрошайничает, и стыд от этого падает.
--- Мусорка и сколько бутылок искать определяются при планировании, один раз на весь план. Следующий
+local MAX_FINDS_PER_VISIT = ____constants.MAX_FINDS_PER_VISIT
+--- Копаться в мусорке: один заход к ближайшей подходящей мусорке. NPC роется в ней с анимацией, пока не
+-- сделает MAX_FINDS_PER_VISIT находок или пока не наберёт MAX_BOTTLES бутылок. Каждая находка —
+-- поступок Deed.LootFound: бомж сам зарабатывает и не попрошайничает, и стыд от этого падает.
+-- Мусорка и сколько находок искать определяются при планировании, один раз на весь план. Следующий
 -- заход — следующий план
-____exports.CollectBottlesTask = __TS__Class()
-local CollectBottlesTask = ____exports.CollectBottlesTask
-CollectBottlesTask.name = "CollectBottlesTask"
-function CollectBottlesTask.prototype.____constructor(self, deps)
-    self.name = "collect-bottles"
+____exports.DigThroughTrashTask = __TS__Class()
+local DigThroughTrashTask = ____exports.DigThroughTrashTask
+DigThroughTrashTask.name = "DigThroughTrashTask"
+function DigThroughTrashTask.prototype.____constructor(self, deps)
+    self.name = "dig-through-trash"
     self.places = deps.places
     self.deps = deps
     self.methods = {{
@@ -10717,13 +10717,13 @@ function CollectBottlesTask.prototype.____constructor(self, deps)
         tasks = function(state) return self:searchNearestTrashBin(state) end
     }}
 end
-function CollectBottlesTask.prototype.canCollect(self, state)
+function DigThroughTrashTask.prototype.canCollect(self, state)
     if not self:findNearestFreeBin(state) then
         return false
     end
     return self:countBottles(state) < MAX_BOTTLES
 end
-function CollectBottlesTask.prototype.searchNearestTrashBin(self, state)
+function DigThroughTrashTask.prototype.searchNearestTrashBin(self, state)
     local ____self_deps_0 = self.deps
     local npcTaskFactory = ____self_deps_0.npcTaskFactory
     local bin = self:findNearestFreeBin(state)
@@ -10733,36 +10733,36 @@ function CollectBottlesTask.prototype.searchNearestTrashBin(self, state)
             0
         )
     end
-    local bottles = math.min(
-        MAX_BOTTLES_PER_VISIT,
+    local finds = math.min(
+        MAX_FINDS_PER_VISIT,
         MAX_BOTTLES - self:countBottles(state)
     )
     local tasks = {
         npcTaskFactory:approachPlace({
             place = bin,
-            completeRadius = ____exports.CollectBottlesTask.TRASH_BIN_COMPLETE_RADIUS,
-            approachRadius = ____exports.CollectBottlesTask.TRASH_BIN_APPROACH_RADIUS,
-            confirmRadius = ____exports.CollectBottlesTask.TRASH_BIN_CONFIRM_RADIUS,
-            facingTolerance = ____exports.CollectBottlesTask.TRASH_BIN_FACING_TOLERANCE
+            completeRadius = ____exports.DigThroughTrashTask.TRASH_BIN_COMPLETE_RADIUS,
+            approachRadius = ____exports.DigThroughTrashTask.TRASH_BIN_APPROACH_RADIUS,
+            confirmRadius = ____exports.DigThroughTrashTask.TRASH_BIN_CONFIRM_RADIUS,
+            facingTolerance = ____exports.DigThroughTrashTask.TRASH_BIN_FACING_TOLERANCE
         }),
         npcTaskFactory:playAnimation({animation = "trash-search-start"})
     }
     do
         local index = 0
-        while index < bottles do
+        while index < finds do
             __TS__ArrayPush(
                 tasks,
                 npcTaskFactory:parallel({
-                    main = npcTaskFactory:tryLuck({chance = BOTTLE_FIND_CHANCE}),
+                    main = npcTaskFactory:tryLuck({chance = FIND_CHANCE}),
                     background = npcTaskFactory:playAnimation({animation = "trash-search"})
                 }),
                 __TS__New(
                     TransactionTask,
-                    "pocket-bottle",
+                    "pocket-loot",
                     {
                         npcTaskFactory:playAnimation({animation = "trash-search-pocket"}),
                         npcTaskFactory:addItem({item = Item.Bottles, count = 1}),
-                        npcTaskFactory:psycheReact({deed = Deed.BottleFound})
+                        npcTaskFactory:psycheReact({deed = Deed.LootFound})
                     }
                 )
             )
@@ -10776,19 +10776,19 @@ function CollectBottlesTask.prototype.searchNearestTrashBin(self, state)
     )
     return tasks
 end
-function CollectBottlesTask.prototype.findNearestFreeBin(self, state)
-    local freeBins = self.places:filter({type = PlaceType.TrashBin, rules = {{factType = "binSearched", laterThan = ____exports.CollectBottlesTask.BIN_SEARCHED_LATER_THAN}, {factType = "placeTaken", laterThan = ____exports.CollectBottlesTask.PLACE_TAKEN_LATER_THAN}}}, state)
+function DigThroughTrashTask.prototype.findNearestFreeBin(self, state)
+    local freeBins = self.places:filter({type = PlaceType.TrashBin, rules = {{factType = "binSearched", laterThan = ____exports.DigThroughTrashTask.BIN_SEARCHED_LATER_THAN}, {factType = "placeTaken", laterThan = ____exports.DigThroughTrashTask.PLACE_TAKEN_LATER_THAN}}}, state)
     return self.places:findNearestAmong(state.self.actor.position, freeBins)
 end
-function CollectBottlesTask.prototype.countBottles(self, state)
+function DigThroughTrashTask.prototype.countBottles(self, state)
     return state.self.inventory:get(Item.Bottles)
 end
-CollectBottlesTask.TRASH_BIN_APPROACH_RADIUS = 30
-CollectBottlesTask.TRASH_BIN_CONFIRM_RADIUS = 5
-CollectBottlesTask.TRASH_BIN_COMPLETE_RADIUS = 0.5
-CollectBottlesTask.TRASH_BIN_FACING_TOLERANCE = 15
-CollectBottlesTask.BIN_SEARCHED_LATER_THAN = 360
-CollectBottlesTask.PLACE_TAKEN_LATER_THAN = 120
+DigThroughTrashTask.TRASH_BIN_APPROACH_RADIUS = 30
+DigThroughTrashTask.TRASH_BIN_CONFIRM_RADIUS = 5
+DigThroughTrashTask.TRASH_BIN_COMPLETE_RADIUS = 0.5
+DigThroughTrashTask.TRASH_BIN_FACING_TOLERANCE = 15
+DigThroughTrashTask.BIN_SEARCHED_LATER_THAN = 360
+DigThroughTrashTask.PLACE_TAKEN_LATER_THAN = 120
 return ____exports
  end,
 ["core.homeless.src.sell-bottles-task"] = function(...) 
@@ -10869,8 +10869,8 @@ local __TS__New = ____lualib.__TS__New
 local ____exports = {}
 local ____beg_2Dtask = require("core.homeless.src.beg-task")
 local BegTask = ____beg_2Dtask.BegTask
-local ____collect_2Dbottles_2Dtask = require("core.homeless.src.collect-bottles-task")
-local CollectBottlesTask = ____collect_2Dbottles_2Dtask.CollectBottlesTask
+local ____dig_2Dthrough_2Dtrash_2Dtask = require("core.homeless.src.dig-through-trash-task")
+local DigThroughTrashTask = ____dig_2Dthrough_2Dtrash_2Dtask.DigThroughTrashTask
 local ____sell_2Dbottles_2Dtask = require("core.homeless.src.sell-bottles-task")
 local SellBottlesTask = ____sell_2Dbottles_2Dtask.SellBottlesTask
 ____exports.HomelessTaskFactory = __TS__Class()
@@ -10885,11 +10885,11 @@ function HomelessTaskFactory.prototype.sellBottles(self)
     local places = ____self_deps_0.places
     return __TS__New(SellBottlesTask, {npcTaskFactory = npcTaskFactory, places = places})
 end
-function HomelessTaskFactory.prototype.collectBottles(self)
+function HomelessTaskFactory.prototype.digThroughTrash(self)
     local ____self_deps_1 = self.deps
     local npcTaskFactory = ____self_deps_1.npcTaskFactory
     local places = ____self_deps_1.places
-    return __TS__New(CollectBottlesTask, {npcTaskFactory = npcTaskFactory, places = places})
+    return __TS__New(DigThroughTrashTask, {npcTaskFactory = npcTaskFactory, places = places})
 end
 function HomelessTaskFactory.prototype.beg(self)
     local ____self_deps_2 = self.deps

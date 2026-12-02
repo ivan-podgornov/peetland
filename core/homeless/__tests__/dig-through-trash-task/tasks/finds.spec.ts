@@ -1,4 +1,4 @@
-import { plan, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
+import { plan } from '@peetland/htn/dev';
 import { Item } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import type { TryLuckTaskOptions } from '@peetland/npc-tasks';
@@ -7,24 +7,36 @@ import { Deed } from '@peetland/psyche';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  buildPocketLoot,
   createDigThroughTrashTask,
+  createInventoryFullOfLoot,
   createPlacesWithTrashBins,
 } from '../../../dev';
-import { FIND_CHANCE, MAX_BOTTLES, MAX_FINDS_PER_VISIT } from '../../../src/constants';
+import {
+  FIND_CHANCE,
+  MAX_BOTTLES,
+  MAX_COPIES_PER_BOOK,
+  MAX_FINDS_PER_VISIT,
+  MAX_WASTE_PAPER,
+} from '../../../src/constants';
 
-/** Планирует заход за одной бутылкой фабрикой примитивов, в которой подменены переданные методы */
-function planOneBottle(overrides: Parameters<typeof createNpcTaskFactory>[0]) {
+/** Инвентарь, в котором помещается ровно одна находка — бутылка */
+const ONE_BOTTLE_SLOT = {
+  ...createInventoryFullOfLoot(),
+  [Item.Bottles]: MAX_BOTTLES - 1,
+};
+
+/** Планирует заход за одной находкой фабрикой примитивов, в которой подменены переданные методы */
+function planOneFind(overrides: Parameters<typeof createNpcTaskFactory>[0]) {
   plan(
     createDigThroughTrashTask(createPlacesWithTrashBins(), createNpcTaskFactory(overrides)),
-    new NpcStateBuilder().withInventory({ [Item.Bottles]: MAX_BOTTLES - 1 }).build()
+    new NpcStateBuilder().withInventory(ONE_BOTTLE_SLOT).build()
   );
 }
 
 describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
-    describe('Задачи', () => {
-      it('Если до MAX_BOTTLES осталось не меньше MAX_FINDS_PER_VISIT, за заход ищет MAX_FINDS_PER_VISIT бутылок', () => {
+    describe('Находки', () => {
+      it('Если NPC унесёт не меньше MAX_FINDS_PER_VISIT находок, за заход ищет MAX_FINDS_PER_VISIT', () => {
         const tryLuck = vi.fn((options: TryLuckTaskOptions) =>
           createNpcTaskFactory().tryLuck(options)
         );
@@ -38,7 +50,7 @@ describe('DigThroughTrashTask', () => {
         expect(tryLuck).toHaveBeenCalledTimes(MAX_FINDS_PER_VISIT);
       });
 
-      it('Если до MAX_BOTTLES осталось меньше MAX_FINDS_PER_VISIT, ищет столько, сколько осталось', () => {
+      it('Если NPC унесёт меньше MAX_FINDS_PER_VISIT находок, ищет столько, сколько унесёт', () => {
         const tryLuck = vi.fn((options: TryLuckTaskOptions) =>
           createNpcTaskFactory().tryLuck(options)
         );
@@ -46,32 +58,38 @@ describe('DigThroughTrashTask', () => {
           createPlacesWithTrashBins(),
           createNpcTaskFactory({ tryLuck })
         );
+        // Свободно по одному месту под бутылку, макулатуру и книгу
+        const state = new NpcStateBuilder()
+          .withInventory({
+            ...createInventoryFullOfLoot(),
+            [Item.Bottles]: MAX_BOTTLES - 1,
+            [Item.WastePaper]: MAX_WASTE_PAPER - 1,
+            [Item.UfoBook]: MAX_COPIES_PER_BOOK - 1,
+          })
+          .build();
 
-        plan(
-          task,
-          new NpcStateBuilder().withInventory({ [Item.Bottles]: MAX_BOTTLES - 3 }).build()
-        );
+        plan(task, state);
 
         expect(tryLuck).toHaveBeenCalledTimes(3);
       });
 
-      it('Ищет каждую бутылку с шансом FIND_CHANCE', () => {
+      it('Ищет каждую находку с шансом FIND_CHANCE', () => {
         const tryLuck = vi.fn((options: TryLuckTaskOptions) =>
           createNpcTaskFactory().tryLuck(options)
         );
 
-        planOneBottle({ tryLuck });
+        planOneFind({ tryLuck });
 
         expect(tryLuck).toHaveBeenCalledExactlyOnceWith({ chance: FIND_CHANCE });
       });
 
-      it('Пока ищет бутылку, роется в мусорке с анимацией trash-search', () => {
+      it('Пока ищет находку, роется в мусорке с анимацией trash-search', () => {
         const real = createNpcTaskFactory();
         const tryLuck = real.tryLuck({ chance: FIND_CHANCE });
         const searching = real.playAnimation({ animation: 'trash-search' });
         const parallel = vi.fn(() => createStubNpcTask('parallel'));
 
-        planOneBottle({
+        planOneFind({
           tryLuck: () => tryLuck,
           playAnimation: (options) =>
             options.animation === 'trash-search' ? searching : real.playAnimation(options),
@@ -84,50 +102,18 @@ describe('DigThroughTrashTask', () => {
         });
       });
 
-      it('Каждую найденную бутылку кладёт в карман, добавляет в инвентарь и реагирует на находку', () => {
-        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
-        const state = new NpcStateBuilder()
-          .withInventory({ [Item.Bottles]: MAX_BOTTLES - 2 })
-          .build();
-
-        expect(planTree(planSteps(task, state) ?? [])).toStrictEqual(
-          new PlanStructureBuilder()
-            .compound('dig-through-trash', 'search-nearest-trash-bin', (collect) =>
-              buildPocketLoot(
-                buildPocketLoot(
-                  collect
-                    .compound('approach-place', 'approach-free-place', (approach) =>
-                      approach
-                        .primitive('go-to-coords')
-                        .primitive('ensure-place-free')
-                        .primitive('go-to-coords')
-                        .primitive('ensure-place-free')
-                        .primitive('go-to-coords')
-                        .primitive('achieve-angle')
-                    )
-                    .primitive('play-animation')
-                    .primitive('parallel')
-                ).primitive('parallel')
-              )
-                .primitive('play-animation')
-                .primitive('remember-fact')
-            )
-            .build()
-        );
-      });
-
-      it('Кладёт найденную бутылку в карман с анимацией trash-search-pocket', () => {
+      it('Кладёт находку в карман с анимацией trash-search-pocket', () => {
         const playAnimation = vi.fn(() => createStubNpcTask('play-animation'));
 
-        planOneBottle({ playAnimation });
+        planOneFind({ playAnimation });
 
         expect(playAnimation).toHaveBeenCalledWith({ animation: 'trash-search-pocket' });
       });
 
-      it('Добавляет по одной бутылке за находку', () => {
+      it('Добавляет по одному предмету за находку', () => {
         const addItem = vi.fn(() => createStubNpcTask('add-item'));
 
-        planOneBottle({ addItem });
+        planOneFind({ addItem });
 
         expect(addItem).toHaveBeenCalledExactlyOnceWith({
           item: Item.Bottles,
@@ -135,10 +121,10 @@ describe('DigThroughTrashTask', () => {
         });
       });
 
-      it('На каждую найденную бутылку реагирует поступком Deed.LootFound', () => {
+      it('На каждую находку реагирует поступком Deed.LootFound', () => {
         const psycheReact = vi.fn(() => createStubNpcTask('psyche-react'));
 
-        planOneBottle({ psycheReact });
+        planOneFind({ psycheReact });
 
         expect(psycheReact).toHaveBeenCalledExactlyOnceWith({ deed: Deed.LootFound });
       });

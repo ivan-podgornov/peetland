@@ -6,21 +6,27 @@ import type { INpcTaskFactory } from '@peetland/npc-tasks';
 import { PlaceType } from '@peetland/places';
 import type { IPlaces, PlaceData } from '@peetland/places';
 import { Deed } from '@peetland/psyche';
+import type { IRandom } from '@peetland/random';
 
-import { FIND_CHANCE, MAX_BOTTLES, MAX_FINDS_PER_VISIT } from './constants';
+import { FIND_CHANCE, MAX_FINDS_PER_VISIT } from './constants';
+import type { LootEntry } from './loot-table';
 
 export type DigThroughTrashTaskDeps = {
   /** Места мира. Копаются в мусорках типа PlaceType.TrashBin */
   places: IPlaces;
   npcTaskFactory: INpcTaskFactory;
+  /** Источник случайных чисел, которым разыгрывается улов */
+  random: IRandom;
+  /** Что можно найти в мусорке (см. createLootTable) */
+  loot: readonly LootEntry[];
 };
 
 /**
  * Копаться в мусорке: один заход к ближайшей подходящей мусорке. NPC роется в ней с анимацией, пока не
- * сделает MAX_FINDS_PER_VISIT находок или пока не наберёт MAX_BOTTLES бутылок. Каждая находка —
- * поступок Deed.LootFound: бомж сам зарабатывает и не попрошайничает, и стыд от этого падает.
- * Мусорка и сколько находок искать определяются при планировании, один раз на весь план. Следующий
- * заход — следующий план
+ * сделает MAX_FINDS_PER_VISIT находок или пока не наберёт столько, сколько унесёт. Улов разыгрывается
+ * по таблице шансов, каждая находка — поступок Deed.LootFound: бомж сам зарабатывает и не
+ * попрошайничает, и стыд от этого падает. Мусорка и улов определяются при планировании, один раз на
+ * весь план. Следующий заход — следующий план
  */
 export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
   /** На каком расстоянии от мусорки начинается проверка свободности, в метрах */
@@ -62,11 +68,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
 
   /** Копаться в мусорке можно, если NPC унесёт ещё хоть что-то и есть подходящая мусорка */
   private canCollect(state: NpcState): boolean {
-    if (!this.findNearestFreeBin(state)) {
-      return false;
-    }
-
-    return this.countBottles(state) < MAX_BOTTLES;
+    return this.findNearestFreeBin(state) !== undefined && this.canCarryMore(state);
   }
 
   /** Собирает задачи захода к ближайшей подходящей мусорке */
@@ -78,7 +80,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
       throw new Error('Предусловие пройдено, а подходящей мусорки нет');
     }
 
-    const finds = Math.min(MAX_FINDS_PER_VISIT, MAX_BOTTLES - this.countBottles(state));
+    const loot = this.planLoot(state);
     const tasks: Task<NpcState, NpcContext>[] = [
       npcTaskFactory.approachPlace({
         place: bin,
@@ -90,7 +92,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
       npcTaskFactory.playAnimation({ animation: 'trash-search-start' }),
     ];
 
-    for (let index = 0; index < finds; index++) {
+    for (const item of loot) {
       tasks.push(
         npcTaskFactory.parallel({
           main: npcTaskFactory.tryLuck({ chance: FIND_CHANCE }),
@@ -100,7 +102,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
         new TransactionTask('pocket-loot', [
           npcTaskFactory.playAnimation({ animation: 'trash-search-pocket' }),
           npcTaskFactory.addItem({
-            item: Item.Bottles,
+            item,
             count: 1,
           }),
           npcTaskFactory.psycheReact({ deed: Deed.LootFound }),
@@ -117,6 +119,44 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
     );
 
     return tasks;
+  }
+
+  /**
+   * Планирует улов захода: не больше MAX_FINDS_PER_VISIT находок, каждая разыгрывается по весам среди
+   * того, что NPC ещё унесёт с учётом уже запланированного
+   */
+  private planLoot(state: NpcState): Item[] {
+    const { loot, random } = this.deps;
+    const carried = state.self.inventory.clone();
+    const finds: Item[] = [];
+
+    for (let find = 0; find < MAX_FINDS_PER_VISIT; find++) {
+      const available = loot.filter(({ item, maxCarried }) => carried.get(item) < maxCarried);
+
+      if (available.length === 0) {
+        break;
+      }
+
+      const found = random.pickWeighted(
+        available.map(({ item, weight }) => ({
+          value: item,
+          weight,
+        }))
+      );
+
+      carried.add(found, 1);
+      finds.push(found);
+    }
+
+    return finds;
+  }
+
+  /** Унесёт ли NPC из мусорки ещё хоть что-то */
+  private canCarryMore(state: NpcState): boolean {
+    const { loot } = this.deps;
+    const { inventory } = state.self;
+
+    return loot.some(({ item, maxCarried }) => inventory.get(item) < maxCarried);
   }
 
   /** Возвращает ближайшую к актору мусорку, не исследованную и не занятую по памяти */
@@ -139,10 +179,5 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
     );
 
     return this.places.findNearestAmong(state.self.actor.position, freeBins);
-  }
-
-  /** Сколько у NPC бутылок */
-  private countBottles(state: NpcState): number {
-    return state.self.inventory.get(Item.Bottles);
   }
 }

@@ -59,10 +59,25 @@ describe('HomelessActivityTaskFactory', () => {
         })
       );
 
-      // Бутылок и денег нет, попрошайничать негде: бомж идёт собирать бутылки
+      // Бутылок и денег нет, попрошайничать негде: бомж идёт копаться в мусорке
       planSteps(factory.create(), NpcStateBuilder.default());
 
       expect(approachPlace).toHaveBeenCalled();
+    });
+
+    it('Если homelessTaskFactory не передана, задачи бомжа получают источник случайных чисел из зависимостей', () => {
+      const random = createMockedRandom(false);
+      const factory = new HomelessActivityTaskFactory(
+        createDeps({
+          places: createPlaces([createPlace({ type: PlaceType.TrashBin })]),
+          random,
+        })
+      );
+
+      // Бутылок и денег нет, попрошайничать негде: бомж идёт копаться в мусорке и разыгрывает улов
+      planSteps(factory.create(), NpcStateBuilder.default());
+
+      expect(random.pickWeighted).toHaveBeenCalled();
     });
   });
 });

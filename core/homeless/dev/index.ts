@@ -9,6 +9,7 @@ export {
 export {
   buildPocketLoot,
   createDigThroughTrashTask,
+  createInventoryFullOfLoot,
   createPlacesWithTrashBins,
 } from './dig-through-trash-task';
 export { createSellBottlesTask, createPlacesWithCollection } from './sell-bottles-task';

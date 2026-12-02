@@ -87,6 +87,7 @@ describe('BuyFoodTask', () => {
         name: 'Пицца «Смайл»',
         properties: {},
       }),
+      getBasePrice: () => 0,
       hasTag: () => false,
       getItemsByTag: () => [],
     };

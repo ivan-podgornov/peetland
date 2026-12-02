@@ -78,6 +78,7 @@ describe('BuyBoozeTask', () => {
         name: 'Пойло',
         properties: {},
       }),
+      getBasePrice: () => 0,
       hasTag: () => false,
       getItemsByTag: () => [],
     };

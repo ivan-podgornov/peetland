@@ -24,6 +24,8 @@ export type ItemDefinition = {
 export interface IItemCatalog {
   /** Возвращает описание предмета */
   getDefinition(item: Item): ItemDefinition;
+  /** Возвращает базовую цену предмета. У предмета, который нельзя купить, — 0 */
+  getBasePrice(item: Item): number;
   /** Возвращает, есть ли у предмета тег */
   hasTag(item: Item, tag: ItemTag): boolean;
   /** Возвращает все предметы каталога с тегом */

@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { Inventory, Item, ItemTag } from '../src';
 
 describe('Inventory', () => {
-  describe('#getByTag', () => {
+  describe('#countByTag', () => {
     it('Если предметов с тегом в инвентаре нет, возвращает 0', () => {
       const inventory = new Inventory({ [Item.Booze]: 2 });
 
-      const count = inventory.getByTag(ItemTag.Satiety);
+      const count = inventory.countByTag(ItemTag.Satiety);
 
       expect(count).toBe(0);
     });
@@ -19,7 +19,7 @@ describe('Inventory', () => {
         [Item.Booze]: 3,
       });
 
-      const count = inventory.getByTag(ItemTag.Satiety);
+      const count = inventory.countByTag(ItemTag.Satiety);
 
       expect(count).toBe(3);
     });
@@ -30,7 +30,7 @@ describe('Inventory', () => {
         [Item.Booze]: 2,
       });
 
-      const count = inventory.getByTag(ItemTag.Alcohol);
+      const count = inventory.countByTag(ItemTag.Alcohol);
 
       expect(count).toBe(2);
     });

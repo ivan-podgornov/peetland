@@ -55,6 +55,7 @@ describe('FoodChooser', () => {
                 },
               }
             : realCatalog.getDefinition(item),
+        getBasePrice: (item) => realCatalog.getBasePrice(item),
         hasTag: (item, tag) => realCatalog.hasTag(item, tag),
         getItemsByTag: (tag) => realCatalog.getItemsByTag(tag),
       };

@@ -42,10 +42,11 @@ describe('Inventory', () => {
           name: 'Деньги',
           properties: {},
         }),
+        getBasePrice: () => 0,
         hasTag: () => false,
         getItemsByTag: (tag) => (tag === ItemTag.Recyclable ? [Item.Money] : []),
       };
-      const inventory = new Inventory({ [Item.Money]: 1 }, catalog);
+      const inventory = new Inventory({ [Item.Money]: 1 }, { itemCatalog: catalog });
 
       const items = inventory.clone().getItemsByTag(ItemTag.Recyclable);
 

@@ -6,6 +6,12 @@ import { ItemTag } from './item-tag';
 /** Количество каждого предмета. Предметов, которых нет в инвентаре, в объекте нет */
 export type InventoryCounts = Partial<Record<Item, number>>;
 
+/** Зависимости инвентаря */
+export type InventoryDeps = {
+  /** Каталог, по тегам которого инвентарь отбирает предметы */
+  itemCatalog?: IItemCatalog;
+};
+
 /**
  * Инвентарь только на чтение. Так инвентарь лежит в состоянии NPC: планирование читает его, а
  * эффекты задач пишут в копию из clone()
@@ -18,7 +24,7 @@ export interface IReadonlyInventory {
   /** Возвращает, есть ли предмет в инвентаре */
   has(item: Item): boolean;
   /** Возвращает, сколько всего предметов с тегом лежит в инвентаре */
-  getByTag(tag: ItemTag): number;
+  countByTag(tag: ItemTag): number;
   /** Возвращает предметы с тегом, которые есть в инвентаре */
   getItemsByTag(tag: ItemTag): Item[];
   /** Возвращает копию инвентаря, в которую можно писать. Исходный инвентарь копия не меняет */
@@ -35,9 +41,11 @@ export class Inventory implements IReadonlyInventory {
 
   /**
    * @param counts - начальное количество предметов, например восстановленное из сохранения
-   * @param itemCatalog - каталог, по тегам которого инвентарь отбирает предметы
+   * @param deps - зависимости инвентаря
    */
-  constructor(counts: InventoryCounts = {}, itemCatalog: IItemCatalog = new ItemCatalog()) {
+  constructor(counts: InventoryCounts = {}, deps: InventoryDeps = {}) {
+    const { itemCatalog = new ItemCatalog() } = deps;
+
     this.itemCatalog = itemCatalog;
     Object.values(Item).forEach((item) => {
       const count = counts[item];
@@ -62,7 +70,7 @@ export class Inventory implements IReadonlyInventory {
   }
 
   clone(): Inventory {
-    return new Inventory(this.getAll(), this.itemCatalog);
+    return new Inventory(this.getAll(), { itemCatalog: this.itemCatalog });
   }
 
   /** Устанавливает количество предмета */
@@ -77,7 +85,7 @@ export class Inventory implements IReadonlyInventory {
   }
 
   /** Возвращает, сколько всего предметов с тегом лежит в инвентаре */
-  getByTag(tag: ItemTag): number {
+  countByTag(tag: ItemTag): number {
     return this.getItemsByTag(tag).reduce((total, item) => total + this.get(item), 0);
   }
 

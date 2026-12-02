@@ -1,6 +1,5 @@
 import { applyPlanEffects, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
 import { Item } from '@peetland/inventory';
-import type { Food } from '@peetland/inventory';
 import { ActivityType, Need } from '@peetland/needs';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { describe, expect, it, vi } from 'vitest';
@@ -23,12 +22,20 @@ describe('EatTask', () => {
         );
       });
 
-      it.each<Food>([Item.RomashkaLoaf, Item.SmilePizza])('Ест %s анимацией eat-pizza', (food) => {
+      it.each<Item>([Item.RomashkaLoaf, Item.SmilePizza])('Ест %s анимацией eat-pizza', (food) => {
         const playAnimation = vi.fn();
 
         createEatTask({ food }, createNpcTaskFactory({ playAnimation }));
 
         expect(playAnimation).toHaveBeenCalledExactlyOnceWith({ animation: 'eat-pizza' });
+      });
+
+      it('Если анимация еды не учтена, выбрасывает ошибку', () => {
+        function create() {
+          return createEatTask({ food: Item.Booze });
+        }
+
+        expect(create).toThrowError('Анимация еды для предмета booze не учтена');
       });
 
       it('Отнимает одну штуку той еды, которую съел NPC', () => {

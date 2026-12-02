@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createMockedNeedsValidator, DEFAULT_RECORD, TestNeed } from '../../dev';
+import { createMockedNeedsValidator, DEFAULT_NEED_DEPS, DEFAULT_RECORD, TestNeed } from '../../dev';
 import { BaseNeed } from '../../src/base-need';
 
 describe('BaseNeed', () => {
@@ -13,7 +13,10 @@ describe('BaseNeed', () => {
           ...DEFAULT_RECORD,
           value: 40,
         },
-        { validator }
+        {
+          ...DEFAULT_NEED_DEPS,
+          validator,
+        }
       );
 
       expect(validator.validateValue).toHaveBeenCalledExactlyOnceWith(
@@ -28,7 +31,10 @@ describe('BaseNeed', () => {
       const validator = createMockedNeedsValidator();
       validator.validateValue.mockThrow(error);
       function create() {
-        return new TestNeed(DEFAULT_RECORD, { validator });
+        return new TestNeed(DEFAULT_RECORD, {
+          ...DEFAULT_NEED_DEPS,
+          validator,
+        });
       }
 
       expect(create).toThrow(error);

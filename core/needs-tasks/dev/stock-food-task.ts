@@ -1,4 +1,4 @@
-import { ItemClassifier } from '@peetland/inventory';
+import { ItemCatalog } from '@peetland/inventory';
 import { createPlacesWithShopAndMealSpot } from '@peetland/places/dev';
 
 import { FoodChooser } from '../src/food-chooser';
@@ -16,7 +16,7 @@ export function createStockFoodTask(deps: Partial<StockFoodTaskDeps> = {}): Stoc
   return new StockFoodTask({
     needsTaskFactory: createMockedNeedsTaskFactory(),
     places: createPlacesWithShopAndMealSpot(),
-    foodChooser: new FoodChooser({ itemClassifier: new ItemClassifier() }),
+    foodChooser: new FoodChooser({ itemCatalog: new ItemCatalog() }),
     ...deps,
   });
 }

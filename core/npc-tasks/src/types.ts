@@ -1,6 +1,6 @@
 import type { AchieveAngleOptions, GoToCoordsOptions } from '@peetland/game';
 import type { ParallelTaskOptions, PrimitiveTask, Task } from '@peetland/htn';
-import type { Booze, Food, Item } from '@peetland/inventory';
+import type { Item } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { PlaceData } from '@peetland/places';
 
@@ -66,7 +66,7 @@ export type ApproachPlaceTaskOptions = Omit<GoToCoordsOptions, 'coords'> & {
 
 export type PurchaseTaskOptions = {
   /** Какой предмет купить */
-  item: Exclude<Item, Item.Money>;
+  item: Item;
   /** Сколько предмета купить */
   count: number;
   /** Сколько заплатить, в долларах */
@@ -75,10 +75,10 @@ export type PurchaseTaskOptions = {
 
 export type EatTaskOptions = {
   /** Что съесть */
-  food: Food;
+  food: Item;
 };
 
 export type DrinkTaskOptions = {
   /** Что выпить */
-  booze: Booze;
+  booze: Item;
 };

@@ -28,6 +28,24 @@ describe('ItemCatalog', () => {
     });
   });
 
+  describe('#getBasePrice', () => {
+    it('Возвращает базовую цену предмета', () => {
+      const catalog = new ItemCatalog();
+
+      const price = catalog.getBasePrice(Item.RomashkaLoaf);
+
+      expect(price).toBe(80);
+    });
+
+    it('У предмета, который нельзя купить, возвращает 0', () => {
+      const catalog = new ItemCatalog();
+
+      const price = catalog.getBasePrice(Item.Money);
+
+      expect(price).toBe(0);
+    });
+  });
+
   describe('#hasTag', () => {
     it('Если предмет входит в группу тега, возвращает true', () => {
       const catalog = new ItemCatalog();

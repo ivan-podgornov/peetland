@@ -1,13 +1,12 @@
 import type { Vector3 } from '@peetland/geometry';
 import type { CompoundTask, Method, Task } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
-import type { Booze, IItemClassifier } from '@peetland/inventory';
+import { Item, ItemTag } from '@peetland/inventory';
+import type { IItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
 import { PlaceType } from '@peetland/places';
 import type { IPlaces, PlaceData } from '@peetland/places';
 
-import { BOOZE_PRICE } from './constants';
 import type { IAddictionsTaskFactory } from './types';
 
 export type SatisfyAlcoholismTaskDeps = {
@@ -16,8 +15,7 @@ export type SatisfyAlcoholismTaskDeps = {
   addictionsTaskFactory: IAddictionsTaskFactory;
   /** Места мира. Пойло покупается в магазинах, а пьётся в местах для трапезы */
   places: IPlaces;
-  /** Определяет, какие предметы в инвентаре — пойло */
-  itemClassifier: IItemClassifier;
+  itemCatalog: IItemCatalog;
 };
 
 /**
@@ -64,14 +62,11 @@ export class SatisfyAlcoholismTask implements CompoundTask<NpcState, NpcContext>
   }
 
   /** Возвращает пойло из инвентаря NPC или null, если пойла нет */
-  private boozeFromInventory(state: NpcState): Booze | null {
-    const { itemClassifier } = this.deps;
-    const items = Object.keys(state.self.inventory.getAll()) as Item[];
-
-    return items.find((item): item is Booze => itemClassifier.isBooze(item)) ?? null;
+  private boozeFromInventory(state: NpcState): Item | null {
+    return state.self.inventory.getItemsByTag(ItemTag.Alcohol)[0] ?? null;
   }
 
-  private requireBooze(state: NpcState): Booze {
+  private requireBooze(state: NpcState): Item {
     const booze = this.boozeFromInventory(state);
 
     if (booze === null) {
@@ -100,10 +95,10 @@ export class SatisfyAlcoholismTask implements CompoundTask<NpcState, NpcContext>
 
   /** Купить пойло можно, если на него хватает денег, есть магазин и есть место, где его выпить */
   private canBuy(state: NpcState): boolean {
-    const { places } = this.deps;
+    const { places, itemCatalog } = this.deps;
 
     return (
-      state.self.inventory.get(Item.Money) >= BOOZE_PRICE &&
+      state.self.inventory.get(Item.Money) >= itemCatalog.getBasePrice(Item.Booze) &&
       places.ofType(PlaceType.Shop).length > 0 &&
       this.hasSpots()
     );
@@ -120,7 +115,7 @@ export class SatisfyAlcoholismTask implements CompoundTask<NpcState, NpcContext>
     ];
   }
 
-  private drink(booze: Booze): Task<NpcState, NpcContext> {
+  private drink(booze: Item): Task<NpcState, NpcContext> {
     const { npcTaskFactory } = this.deps;
 
     return npcTaskFactory.drink({ booze });

@@ -1,5 +1,4 @@
 import { Item } from '@peetland/inventory';
-import type { Food } from '@peetland/inventory';
 import { ManualTime } from '@peetland/timings';
 import { describe, expect, it } from 'vitest';
 
@@ -26,7 +25,7 @@ describe('Satiety', () => {
   });
 
   describe('#getGain', () => {
-    it.each<{ food: Food; gain: number }>([
+    it.each<{ food: Item; gain: number }>([
       {
         food: Item.RomashkaLoaf,
         gain: 60,
@@ -38,12 +37,23 @@ describe('Satiety', () => {
     ])('Если съели $food, возвращает $gain', ({ food, gain }) => {
       const satiety = new Satiety(DEFAULT_RECORD, DEFAULT_NEED_DEPS);
 
-      expect(
-        satiety.getGain({
-          type: ActivityType.Eat,
-          details: { food },
-        })
-      ).toBe(gain);
+      const result = satiety.getGain({
+        type: ActivityType.Eat,
+        details: { food },
+      });
+
+      expect(result).toBe(gain);
+    });
+
+    it('Если у съеденного нет тега сытости, возвращает 0', () => {
+      const satiety = new Satiety(DEFAULT_RECORD, DEFAULT_NEED_DEPS);
+
+      const gain = satiety.getGain({
+        type: ActivityType.Eat,
+        details: { food: Item.Booze },
+      });
+
+      expect(gain).toBe(0);
     });
 
     it('Не учитывает пределы: сытая сытость всё равно возвращает весь вклад еды', () => {
@@ -65,7 +75,7 @@ describe('Satiety', () => {
   });
 
   describe('#perform', () => {
-    it.each<{ food: Food; satiety: number }>([
+    it.each<{ food: Item; satiety: number }>([
       {
         food: Item.RomashkaLoaf,
         satiety: 60,

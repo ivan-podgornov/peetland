@@ -1,7 +1,7 @@
 import type { IGeometry } from '@peetland/geometry';
 import type { Task } from '@peetland/htn';
-import { ItemClassifier } from '@peetland/inventory';
-import type { IItemClassifier } from '@peetland/inventory';
+import { ItemCatalog } from '@peetland/inventory';
+import type { IItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcTaskFactory } from '@peetland/npc-tasks';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
@@ -25,8 +25,7 @@ export type NeedsTaskFactoryDeps = {
   timer: ITimer;
   /** Фабрика задач NPC, которую получают задачи. По умолчанию — NpcTaskFactory */
   npcTaskFactory?: INpcTaskFactory;
-  /** Классификатор предметов, которым выбор еды по умолчанию ищет еду. По умолчанию — ItemClassifier */
-  itemClassifier?: IItemClassifier;
+  itemCatalog?: IItemCatalog;
   /**
    * Выбирает оптимальную еду с учётом цены, сытости, при которой NPC её съест, и питательности. По
    * умолчанию — FoodChooser
@@ -38,6 +37,7 @@ export type NeedsTaskFactoryDeps = {
 export class NeedsTaskFactory implements INeedsTaskFactory {
   private readonly places: IPlaces;
   private readonly npcTaskFactory: INpcTaskFactory;
+  private readonly itemCatalog: IItemCatalog;
   private readonly foodChooser: IFoodChooser;
 
   constructor(deps: NeedsTaskFactoryDeps) {
@@ -51,12 +51,13 @@ export class NeedsTaskFactory implements INeedsTaskFactory {
         random,
         timer,
       }),
-      itemClassifier = new ItemClassifier(),
-      foodChooser = new FoodChooser({ itemClassifier }),
+      itemCatalog = new ItemCatalog(),
+      foodChooser = new FoodChooser({ itemCatalog }),
     } = deps;
 
     this.places = places;
     this.npcTaskFactory = npcTaskFactory;
+    this.itemCatalog = itemCatalog;
     this.foodChooser = foodChooser;
   }
 
@@ -86,8 +87,11 @@ export class NeedsTaskFactory implements INeedsTaskFactory {
   }
 
   buyFood(options: BuyFoodTaskOptions): Task<NpcState, NpcContext> {
-    const { npcTaskFactory } = this;
+    const { npcTaskFactory, itemCatalog } = this;
 
-    return new BuyFoodTask(options, { npcTaskFactory });
+    return new BuyFoodTask(options, {
+      npcTaskFactory,
+      itemCatalog,
+    });
   }
 }

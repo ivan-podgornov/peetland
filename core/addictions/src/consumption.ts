@@ -1,4 +1,4 @@
-import type { Booze } from '@peetland/inventory';
+import type { Item } from '@peetland/inventory';
 
 /** Виды употребления, которые снимают тягу */
 export enum ConsumptionType {
@@ -8,7 +8,7 @@ export enum ConsumptionType {
 
 /** Детали питья: что выпили */
 export type DrinkDetails = Readonly<{
-  booze: Booze;
+  booze: Item;
 }>;
 
 /** Детали каждого вида употребления */

@@ -1,15 +1,16 @@
 import type { CompoundTask, Method } from '@peetland/htn';
+import type { IItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
 
-import { FOOD_PRICES } from './constants';
 import type { BuyFoodTaskOptions } from './types';
 
 export type BuyFoodTaskDeps = {
   npcTaskFactory: INpcTaskFactory;
+  itemCatalog: IItemCatalog;
 };
 
-/** Купить еду: дойти до магазина, повернуться к прилавку и купить одну штуку по цене из FOOD_PRICES */
+/** Купить еду: дойти до магазина, повернуться к прилавку и купить одну штуку по базовой цене */
 export class BuyFoodTask implements CompoundTask<NpcState, NpcContext> {
   /** На каком расстоянии от магазина можно считать, что NPC до него дошёл, в метрах */
   private static readonly SHOP_COMPLETE_RADIUS = 0.5;
@@ -23,7 +24,7 @@ export class BuyFoodTask implements CompoundTask<NpcState, NpcContext> {
 
   constructor(options: BuyFoodTaskOptions, deps: BuyFoodTaskDeps) {
     const { food, shop } = options;
-    const { npcTaskFactory } = deps;
+    const { npcTaskFactory, itemCatalog } = deps;
 
     this.methods = [
       {
@@ -41,7 +42,7 @@ export class BuyFoodTask implements CompoundTask<NpcState, NpcContext> {
           npcTaskFactory.purchase({
             item: food,
             count: 1,
-            price: FOOD_PRICES[food],
+            price: itemCatalog.getBasePrice(food),
           }),
         ],
       },

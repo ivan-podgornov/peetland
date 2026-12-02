@@ -1,16 +1,17 @@
 import type { CompoundTask, Method } from '@peetland/htn';
 import { Item } from '@peetland/inventory';
+import type { IItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
 
-import { BOOZE_PRICE } from './constants';
 import type { BuyBoozeTaskOptions } from './types';
 
 export type BuyBoozeTaskDeps = {
   npcTaskFactory: INpcTaskFactory;
+  itemCatalog: IItemCatalog;
 };
 
-/** Купить пойло: дойти до магазина, повернуться к прилавку и купить бутылку за BOOZE_PRICE */
+/** Купить пойло: дойти до магазина, повернуться к прилавку и купить бутылку по базовой цене */
 export class BuyBoozeTask implements CompoundTask<NpcState, NpcContext> {
   /** На каком расстоянии от магазина можно считать, что NPC до него дошёл, в метрах */
   private static readonly SHOP_COMPLETE_RADIUS = 0.5;
@@ -24,7 +25,7 @@ export class BuyBoozeTask implements CompoundTask<NpcState, NpcContext> {
 
   constructor(options: BuyBoozeTaskOptions, deps: BuyBoozeTaskDeps) {
     const { shop } = options;
-    const { npcTaskFactory } = deps;
+    const { npcTaskFactory, itemCatalog } = deps;
 
     this.methods = [
       {
@@ -42,7 +43,7 @@ export class BuyBoozeTask implements CompoundTask<NpcState, NpcContext> {
           npcTaskFactory.purchase({
             item: Item.Booze,
             count: 1,
-            price: BOOZE_PRICE,
+            price: itemCatalog.getBasePrice(Item.Booze),
           }),
         ],
       },

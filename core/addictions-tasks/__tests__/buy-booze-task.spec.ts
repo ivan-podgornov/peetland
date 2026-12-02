@@ -1,5 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { Item, ItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
@@ -7,13 +7,15 @@ import { TEST_SHOP } from '@peetland/places/dev';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BuyBoozeTask } from '../src/buy-booze-task';
-import { BOOZE_PRICE } from '../src/constants';
 
 describe('BuyBoozeTask', () => {
   it('Планирует дойти до магазина, повернуться к прилавку и купить пойло', () => {
     const task = new BuyBoozeTask(
       { shop: TEST_SHOP },
-      { npcTaskFactory: createNpcTaskFactory({ purchase: () => createStubTask('purchase') }) }
+      {
+        npcTaskFactory: createNpcTaskFactory({ purchase: () => createStubTask('purchase') }),
+        itemCatalog: new ItemCatalog(),
+      }
     );
 
     expect(planTree(planSteps(task, NpcStateBuilder.default()) ?? [])).toStrictEqual(
@@ -36,6 +38,7 @@ describe('BuyBoozeTask', () => {
           goToCoords,
           achieveAngle,
         }),
+        itemCatalog: new ItemCatalog(),
       }
     );
 
@@ -49,15 +52,22 @@ describe('BuyBoozeTask', () => {
     });
   });
 
-  it('Покупает одну бутылку пойла за BOOZE_PRICE', () => {
+  it('Покупает одну бутылку пойла по его базовой цене', () => {
     const purchase = vi.fn(() => createStubTask<NpcState, NpcContext>('purchase'));
+    const catalog = new ItemCatalog();
 
-    new BuyBoozeTask({ shop: TEST_SHOP }, { npcTaskFactory: createNpcTaskFactory({ purchase }) });
+    new BuyBoozeTask(
+      { shop: TEST_SHOP },
+      {
+        npcTaskFactory: createNpcTaskFactory({ purchase }),
+        itemCatalog: catalog,
+      }
+    );
 
     expect(purchase).toHaveBeenCalledExactlyOnceWith({
       item: Item.Booze,
       count: 1,
-      price: BOOZE_PRICE,
+      price: catalog.getBasePrice(Item.Booze),
     });
   });
 });

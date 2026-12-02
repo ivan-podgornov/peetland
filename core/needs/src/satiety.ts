@@ -1,5 +1,4 @@
-import { Item } from '@peetland/inventory';
-import type { Food } from '@peetland/inventory';
+import { ItemTag } from '@peetland/inventory';
 
 import { ActivityType } from './activity';
 import type { Activity } from './activity';
@@ -13,20 +12,20 @@ export class Satiety extends BaseNeed {
     depletionMinutes: 24 * 60,
   };
 
-  /** Сколько сытости восполняет еда */
-  static readonly FOOD_SATIETY: Readonly<Record<Food, number>> = {
-    [Item.RomashkaLoaf]: 60,
-    [Item.SmilePizza]: 100,
-  };
+  private readonly deps: NeedDeps;
 
   constructor(record: NeedRecord, deps: NeedDeps) {
     super(record, Satiety.OPTIONS, deps);
+    this.deps = deps;
   }
 
   getGain(activity: Activity): number {
     switch (activity.type) {
-      case ActivityType.Eat:
-        return Satiety.FOOD_SATIETY[activity.details.food];
+      case ActivityType.Eat: {
+        const { itemCatalog } = this.deps;
+
+        return itemCatalog.getDefinition(activity.details.food).properties[ItemTag.Satiety] ?? 0;
+      }
     }
 
     // Пока все занятия — еда, сюда не дойти. Остальные занятия сытость не меняют

@@ -22,7 +22,10 @@ describe('NeedFactory', () => {
     it('Передаёт потребности валидатор', () => {
       const validator = createMockedNeedsValidator();
 
-      new NeedFactory({ validator }).create(Need.Satiety, DEFAULT_RECORD);
+      new NeedFactory({
+        ...DEFAULT_NEED_DEPS,
+        validator,
+      }).create(Need.Satiety, DEFAULT_RECORD);
 
       expect(validator.validateValue).toHaveBeenCalled();
     });

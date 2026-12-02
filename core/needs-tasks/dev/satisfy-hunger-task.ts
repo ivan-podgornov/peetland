@@ -1,4 +1,4 @@
-import { ItemClassifier } from '@peetland/inventory';
+import { ItemCatalog } from '@peetland/inventory';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { createPlacesWithShopAndMealSpot } from '@peetland/places/dev';
 
@@ -20,7 +20,7 @@ export function createSatisfyHungerTask(
     npcTaskFactory: createNpcTaskFactory(),
     needsTaskFactory: createMockedNeedsTaskFactory(),
     places: createPlacesWithShopAndMealSpot(),
-    foodChooser: new FoodChooser({ itemClassifier: new ItemClassifier() }),
+    foodChooser: new FoodChooser({ itemCatalog: new ItemCatalog() }),
     ...deps,
   });
 }

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">0003. Свойства предметов живут в каталоге, а не у потребителей | Peetland</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/decisions/item-properties-in-catalog/"><meta data-rh="true" property="og:locale" content="ru"><meta data-rh="true" name="docusaurus_locale" content="ru"><meta data-rh="true" name="docsearch:language" content="ru"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="0003. Свойства предметов живут в каталоге, а не у потребителей | Peetland"><meta data-rh="true" name="description" content="Контекст"><meta data-rh="true" property="og:description" content="Контекст"><link data-rh="true" rel="canonical" href="https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/decisions/item-properties-in-catalog/"><link data-rh="true" rel="alternate" href="https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/decisions/item-properties-in-catalog/" hreflang="ru"><link data-rh="true" rel="alternate" href="https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/decisions/item-properties-in-catalog/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Решения","item":"https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/decisions"},{"@type":"ListItem","position":2,"name":"0003. Свойства предметов живут в каталоге, а не у потребителей","item":"https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/decisions/item-properties-in-catalog"}]}</script><link rel="stylesheet" href="/peetland/refactor/item-catalog-migration/docs/assets/css/styles.3f58d634.css">
-<script src="/peetland/refactor/item-catalog-migration/docs/assets/js/runtime~main.24ee73c4.js" defer="defer"></script>
+<script src="/peetland/refactor/item-catalog-migration/docs/assets/js/runtime~main.6bf0a5ce.js" defer="defer"></script>
 <script src="/peetland/refactor/item-catalog-migration/docs/assets/js/main.8a69ad32.js" defer="defer"></script>
 </head>
 <body>
@@ -33,8 +33,7 @@
 <li class="">Тип значения тега — деталь таблицы <code>ItemProperties</code>, сегодня это числа. Потребители читают
 значение по ключу тега и не полагаются на то, чем оно является.</li>
 <li class=""><code>basePrice</code> — базовая цена, а не цена магазина: наценку считает тот, кто продаёт. У предмета,
-который нельзя купить, поля нет; задачи покупки бросают ошибку, если пытаются купить такой
-предмет, а выбор еды для покупки такой предмет не предлагает.</li>
+который нельзя купить, поля нет; <code>getBasePrice</code> для такого предмета возвращает 0.</li>
 <li class="">Цена приёмки бутылок (<code>BOTTLE_PRICE</code>) осталась у бомжа: её назначает место, а не предмет.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_tleR" id="последствия">Последствия<a href="#последствия" class="hash-link" aria-label="Прямая ссылка на Последствия" title="Прямая ссылка на Последствия" translate="no">​</a></h2>
@@ -44,7 +43,7 @@
 <li class="">Еда — любой предмет с тегом сытости, пойло — с тегом пойла. Компилятор больше не проверяет вид
 предмета типом: съесть можно любой <code>Item</code>, и если у него нет тега сытости, вклад в сытость — 0.
 Что есть и что пить, решают каталог и задачи, которые выбирают предметы по тегам.</li>
-<li class="">Инвентарь знает каталог: <code>getByTag</code> и <code>getItemsByTag</code> отбирают предметы по нему, а копия из
+<li class="">Инвентарь знает каталог: <code>countByTag</code> и <code>getItemsByTag</code> отбирают предметы по нему, а копия из
 <code>clone()</code> сохраняет каталог оригинала.</li>
 <li class=""><code>PurchaseTaskOptions.item</code> больше не исключает <code>Item.Money</code>: покупаемость предмета решает не тип,
 а наличие базовой цены.</li>

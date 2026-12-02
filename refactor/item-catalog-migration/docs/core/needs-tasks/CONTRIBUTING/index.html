@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">@peetland/needs-tasks | Peetland</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/core/needs-tasks/CONTRIBUTING/"><meta data-rh="true" property="og:locale" content="ru"><meta data-rh="true" name="docusaurus_locale" content="ru"><meta data-rh="true" name="docsearch:language" content="ru"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-core-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-core-current"><meta data-rh="true" property="og:title" content="@peetland/needs-tasks | Peetland"><meta data-rh="true" name="description" content="Задачи удовлетворения потребностей NPC (Need из @peetland/needs). Задача «удовлетворить"><meta data-rh="true" property="og:description" content="Задачи удовлетворения потребностей NPC (Need из @peetland/needs). Задача «удовлетворить"><link data-rh="true" rel="canonical" href="https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/core/needs-tasks/CONTRIBUTING/"><link data-rh="true" rel="alternate" href="https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/core/needs-tasks/CONTRIBUTING/" hreflang="ru"><link data-rh="true" rel="alternate" href="https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/core/needs-tasks/CONTRIBUTING/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"@peetland/needs-tasks","item":"https://ivan-podgornov.github.io/peetland/refactor/item-catalog-migration/docs/core/needs-tasks/CONTRIBUTING"}]}</script><link rel="stylesheet" href="/peetland/refactor/item-catalog-migration/docs/assets/css/styles.3f58d634.css">
-<script src="/peetland/refactor/item-catalog-migration/docs/assets/js/runtime~main.24ee73c4.js" defer="defer"></script>
+<script src="/peetland/refactor/item-catalog-migration/docs/assets/js/runtime~main.6bf0a5ce.js" defer="defer"></script>
 <script src="/peetland/refactor/item-catalog-migration/docs/assets/js/main.8a69ad32.js" defer="defer"></script>
 </head>
 <body>
@@ -55,7 +55,7 @@
 NPC съест еду, и то, что не влезет сверх максимума сытости, не считает. При одинаковом соотношении
 берёт ту, что питательнее. Сколько сытости даёт еда, он спрашивает у потребностей (<code>getGain</code>), какая
 еда есть в инвентаре — у инвентаря по тегу сытости (<code>getItemsByTag</code>), а купить предлагает только ту,
-у которой есть базовая цена и на которую хватает денег. Сытость ему передают
+на которую хватает денег. Сытость ему передают
 задачи: <code>SatisfyHungerTask</code> — текущую, а <code>StockFoodTask</code> — порог срочности <code>Needs.URGENT_BELOW</code> из
 <code>@peetland/needs</code>, ниже которого голод загорается.</p>
 <p>Задачи одинаковые для всех типов NPC. Способы удовлетворить потребность — методы её задачи. Если
@@ -65,8 +65,7 @@ NPC съест еду, и то, что не влезет сверх максим
 <p><code>NeedsTaskFactory</code> реализует <code>INeedsTaskFactory</code> и создаёт задачи пакета. Снаружи она получает
 геометрию, места, случайные числа и таймер, а фабрику задач NPC (<code>NpcTaskFactory</code>), каталог
 предметов (<code>ItemCatalog</code>) и выбор еды (<code>FoodChooser</code>) с этим каталогом по умолчанию собирает сама.
-Тот же каталог получает <code>BuyFoodTask</code>: из него она узнаёт базовую цену еды и, если у еды её нет,
-бросает ошибку. На каждый
+На каждый
 вызов задача новая: дерево задач не делится между NPC. Наружу пакет показывает фабрику и
 <code>NeedsTask</code>, а задачи отдельных потребностей создаются только фабрикой.</p>
 <h2 class="anchor anchorTargetStickyNavbar_tleR" id="для-тестов">Для тестов<a href="#для-тестов" class="hash-link" aria-label="Прямая ссылка на Для тестов" title="Прямая ссылка на Для тестов" translate="no">​</a></h2>

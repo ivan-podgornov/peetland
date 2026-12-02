@@ -36,4 +36,31 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
       [ItemTag.Satiety]: 100,
     },
   },
+  [Item.WastePaper]: {
+    name: 'Макулатура',
+    properties: {
+      [ItemTag.Recyclable]: true,
+    },
+  },
+  [Item.UfoBook]: {
+    name: 'Книга про НЛО',
+    properties: {
+      [ItemTag.Recyclable]: true,
+      [ItemTag.Book]: true,
+    },
+  },
+  [Item.SpaceBook]: {
+    name: 'Книга про космос',
+    properties: {
+      [ItemTag.Recyclable]: true,
+      [ItemTag.Book]: true,
+    },
+  },
+  [Item.PhysicsBook]: {
+    name: 'Книга про физику',
+    properties: {
+      [ItemTag.Recyclable]: true,
+      [ItemTag.Book]: true,
+    },
+  },
 };

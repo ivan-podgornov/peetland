@@ -26,6 +26,20 @@ describe('ItemCatalog', () => {
         properties: {},
       });
     });
+
+    it('У книги теги макулатуры и книги, а базовой цены нет', () => {
+      const catalog = new ItemCatalog();
+
+      const definition = catalog.getDefinition(Item.UfoBook);
+
+      expect(definition).toStrictEqual({
+        name: 'Книга про НЛО',
+        properties: {
+          [ItemTag.Recyclable]: true,
+          [ItemTag.Book]: true,
+        },
+      });
+    });
   });
 
   describe('#getBasePrice', () => {
@@ -79,6 +93,28 @@ describe('ItemCatalog', () => {
       const items = catalog.getItemsByTag(ItemTag.Alcohol);
 
       expect(items).toStrictEqual([Item.Booze]);
+    });
+
+    it('Возвращает всю макулатуру, включая книги', () => {
+      const catalog = new ItemCatalog();
+
+      const items = catalog.getItemsByTag(ItemTag.Recyclable);
+
+      expect(items).toStrictEqual([
+        Item.Bottles,
+        Item.WastePaper,
+        Item.UfoBook,
+        Item.SpaceBook,
+        Item.PhysicsBook,
+      ]);
+    });
+
+    it('Возвращает все книги', () => {
+      const catalog = new ItemCatalog();
+
+      const items = catalog.getItemsByTag(ItemTag.Book);
+
+      expect(items).toStrictEqual([Item.UfoBook, Item.SpaceBook, Item.PhysicsBook]);
     });
   });
 });

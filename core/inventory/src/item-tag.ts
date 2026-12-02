@@ -5,4 +5,6 @@ export enum ItemTag {
   Alcohol = 'alcohol',
   /** Свойство: сколько сытости восполняет предмет */
   Satiety = 'satiety',
+  /** Группа: предмет можно читать */
+  Book = 'book',
 }

@@ -6,6 +6,7 @@ export type ItemProperties = {
   [ItemTag.Recyclable]: true;
   [ItemTag.Alcohol]: true;
   [ItemTag.Satiety]: number;
+  [ItemTag.Book]: true;
 };
 
 /** Описание предмета в каталоге */

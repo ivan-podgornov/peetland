@@ -6459,6 +6459,10 @@ ____exports.Item.Bottles = "bottles"
 ____exports.Item.Booze = "booze"
 ____exports.Item.RomashkaLoaf = "romashka-loaf"
 ____exports.Item.SmilePizza = "smile-pizza"
+____exports.Item.WastePaper = "waste-paper"
+____exports.Item.UfoBook = "ufo-book"
+____exports.Item.SpaceBook = "space-book"
+____exports.Item.PhysicsBook = "physics-book"
 return ____exports
  end,
 ["core.inventory.src.item-tag"] = function(...) 
@@ -6468,6 +6472,7 @@ ____exports.ItemTag = ____exports.ItemTag or ({})
 ____exports.ItemTag.Recyclable = "recyclable"
 ____exports.ItemTag.Alcohol = "alcohol"
 ____exports.ItemTag.Satiety = "satiety"
+____exports.ItemTag.Book = "book"
 return ____exports
  end,
 ["core.inventory.src.catalog.types"] = function(...) 
@@ -6490,7 +6495,11 @@ ____exports.ITEM_DEFINITIONS = {
     [Item.Bottles] = {name = "Бутылки", properties = {[ItemTag.Recyclable] = true}},
     [Item.Booze] = {name = "Пойло", basePrice = 100, properties = {[ItemTag.Alcohol] = true}},
     [Item.RomashkaLoaf] = {name = "Батон «Ромашка»", basePrice = 80, properties = {[ItemTag.Satiety] = 60}},
-    [Item.SmilePizza] = {name = "Пицца «Смайл»", basePrice = 120, properties = {[ItemTag.Satiety] = 100}}
+    [Item.SmilePizza] = {name = "Пицца «Смайл»", basePrice = 120, properties = {[ItemTag.Satiety] = 100}},
+    [Item.WastePaper] = {name = "Макулатура", properties = {[ItemTag.Recyclable] = true}},
+    [Item.UfoBook] = {name = "«Воспоминания о будущем»", properties = {[ItemTag.Recyclable] = true, [ItemTag.Book] = true}},
+    [Item.SpaceBook] = {name = "«Занимательная астрономия»", properties = {[ItemTag.Recyclable] = true, [ItemTag.Book] = true}},
+    [Item.PhysicsBook] = {name = "«Физика для самых маленьких»", properties = {[ItemTag.Recyclable] = true, [ItemTag.Book] = true}}
 }
 return ____exports
  end,

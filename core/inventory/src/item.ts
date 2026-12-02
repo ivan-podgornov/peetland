@@ -11,6 +11,6 @@ export enum Item {
   UfoBook = 'ufo-book',
   /** «Занимательная астрономия» */
   SpaceBook = 'space-book',
-  /** «Занимательная физика» */
+  /** «Физика для самых маленьких» */
   PhysicsBook = 'physics-book',
 }

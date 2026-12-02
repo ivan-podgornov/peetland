@@ -57,7 +57,7 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     },
   },
   [Item.PhysicsBook]: {
-    name: '«Занимательная физика»',
+    name: '«Физика для самых маленьких»',
     properties: {
       [ItemTag.Recyclable]: true,
       [ItemTag.Book]: true,

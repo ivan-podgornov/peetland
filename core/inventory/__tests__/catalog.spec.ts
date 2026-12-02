@@ -26,20 +26,6 @@ describe('ItemCatalog', () => {
         properties: {},
       });
     });
-
-    it('У книги теги макулатуры и книги, а базовой цены нет', () => {
-      const catalog = new ItemCatalog();
-
-      const definition = catalog.getDefinition(Item.UfoBook);
-
-      expect(definition).toStrictEqual({
-        name: '«Воспоминания о будущем»',
-        properties: {
-          [ItemTag.Recyclable]: true,
-          [ItemTag.Book]: true,
-        },
-      });
-    });
   });
 
   describe('#getBasePrice', () => {

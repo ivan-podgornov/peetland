@@ -10547,18 +10547,14 @@ ____exports.ENOUGH_MONEY = 200
 ____exports.FIND_CHANCE = 1 / 60
 --- Сколько находок NPC ищет в мусорке за один заход
 ____exports.MAX_FINDS_PER_VISIT = 5
---- Сколько бутылок NPC может унести
-____exports.MAX_BOTTLES = 15
+--- Сколько предметов улова бомж уносит на своих могучих плечах
+____exports.MAX_CARRIED_LOOT = 30
 --- Насколько часто в мусорке попадаются бутылки по сравнению с другим уловом
 ____exports.BOTTLE_LOOT_WEIGHT = 60
 --- Насколько часто в мусорке попадается макулатура по сравнению с другим уловом
 ____exports.WASTE_PAPER_LOOT_WEIGHT = 35
 --- Насколько часто в мусорке попадаются книги по сравнению с другим уловом. Вес делится между книгами
 ____exports.BOOK_LOOT_WEIGHT = 5
---- Сколько макулатуры NPC может унести
-____exports.MAX_WASTE_PAPER = 15
---- Сколько экземпляров каждой книги NPC может унести
-____exports.MAX_COPIES_PER_BOOK = 1
 --- Шанс получить подачку за одну попытку, раз в секунду (см. TryLuckTask)
 ____exports.BEGGING_CHANCE = 1 / 40
 --- Сколько долларов NPC получает в одной подачке
@@ -10747,7 +10743,9 @@ return ____exports
  end,
 ["core.homeless.src.loot-table"] = function(...) 
 local ____lualib = require("lualib_bundle")
+local __TS__Class = ____lualib.__TS__Class
 local __TS__ArrayMap = ____lualib.__TS__ArrayMap
+local __TS__ArrayReduce = ____lualib.__TS__ArrayReduce
 local ____exports = {}
 local ____inventory = require("core.inventory.src.index")
 local Item = ____inventory.Item
@@ -10755,22 +10753,55 @@ local ItemTag = ____inventory.ItemTag
 local ____constants = require("core.homeless.src.constants")
 local BOOK_LOOT_WEIGHT = ____constants.BOOK_LOOT_WEIGHT
 local BOTTLE_LOOT_WEIGHT = ____constants.BOTTLE_LOOT_WEIGHT
-local MAX_BOTTLES = ____constants.MAX_BOTTLES
-local MAX_COPIES_PER_BOOK = ____constants.MAX_COPIES_PER_BOOK
-local MAX_WASTE_PAPER = ____constants.MAX_WASTE_PAPER
+local MAX_CARRIED_LOOT = ____constants.MAX_CARRIED_LOOT
 local WASTE_PAPER_LOOT_WEIGHT = ____constants.WASTE_PAPER_LOOT_WEIGHT
---- Собирает таблицу улова мусорки: бутылки и макулатура — сами по себе, книги — все предметы с тегом
--- книги из каталога, и вес книг делится между ними поровну
-function ____exports.createLootTable(catalog)
+--- Таблица улова мусорки по каталогу предметов (см. ILootTable)
+____exports.LootTable = __TS__Class()
+local LootTable = ____exports.LootTable
+LootTable.name = "LootTable"
+function LootTable.prototype.____constructor(self, deps)
+    local ____deps_0 = deps
+    local random = ____deps_0.random
+    local catalog = ____deps_0.catalog
     local books = catalog:getItemsByTag(ItemTag.Book)
-    return {
-        {item = Item.Bottles, weight = BOTTLE_LOOT_WEIGHT, maxCarried = MAX_BOTTLES},
-        {item = Item.WastePaper, weight = WASTE_PAPER_LOOT_WEIGHT, maxCarried = MAX_WASTE_PAPER},
+    self.random = random
+    self.entries = {
+        {item = Item.Bottles, weight = BOTTLE_LOOT_WEIGHT},
+        {item = Item.WastePaper, weight = WASTE_PAPER_LOOT_WEIGHT},
         unpack(__TS__ArrayMap(
             books,
-            function(____, item) return {item = item, weight = BOOK_LOOT_WEIGHT / #books, maxCarried = MAX_COPIES_PER_BOOK} end
+            function(____, item) return {item = item, weight = BOOK_LOOT_WEIGHT / #books} end
         ))
     }
+end
+function LootTable.prototype.canCarryMore(self, inventory)
+    return self:carriedLoot(inventory) < MAX_CARRIED_LOOT
+end
+function LootTable.prototype.rollNextFind(self, inventory)
+    if not self:canCarryMore(inventory) then
+        return nil
+    end
+    return self.random:pickWeighted(__TS__ArrayMap(
+        self.entries,
+        function(____, ____bindingPattern0)
+            local weight
+            local item
+            item = ____bindingPattern0.item
+            weight = ____bindingPattern0.weight
+            return {value = item, weight = weight}
+        end
+    ))
+end
+function LootTable.prototype.carriedLoot(self, inventory)
+    return __TS__ArrayReduce(
+        self.entries,
+        function(____, total, ____bindingPattern0)
+            local item
+            item = ____bindingPattern0.item
+            return total + inventory:get(item)
+        end,
+        0
+    )
 end
 return ____exports
  end,
@@ -10785,9 +10816,6 @@ local TypeError = ____lualib.TypeError
 local URIError = ____lualib.URIError
 local __TS__New = ____lualib.__TS__New
 local __TS__ArrayPush = ____lualib.__TS__ArrayPush
-local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
-local __TS__ArrayMap = ____lualib.__TS__ArrayMap
-local __TS__ArraySome = ____lualib.__TS__ArraySome
 local ____exports = {}
 local ____htn = require("toolkit.htn.src.index")
 local TransactionTask = ____htn.TransactionTask
@@ -10799,10 +10827,9 @@ local ____constants = require("core.homeless.src.constants")
 local FIND_CHANCE = ____constants.FIND_CHANCE
 local MAX_FINDS_PER_VISIT = ____constants.MAX_FINDS_PER_VISIT
 --- Копаться в мусорке: один заход к ближайшей подходящей мусорке. NPC роется в ней с анимацией, пока не
--- сделает MAX_FINDS_PER_VISIT находок или пока не наберёт столько, сколько унесёт. Улов разыгрывается
--- по таблице шансов, каждая находка — поступок Deed.LootFound: бомж сам зарабатывает и не
--- попрошайничает, и стыд от этого падает. Мусорка и улов определяются при планировании, один раз на
--- весь план. Следующий заход — следующий план
+-- сделает MAX_FINDS_PER_VISIT находок или пока не наберёт столько, сколько унесёт. Находки разыгрывает
+-- таблица улова из зависимостей, каждая находка — поступок Deed.LootFound. Мусорка и улов определяются
+-- при планировании, один раз на весь план. Следующий заход — следующий план
 ____exports.DigThroughTrashTask = __TS__Class()
 local DigThroughTrashTask = ____exports.DigThroughTrashTask
 DigThroughTrashTask.name = "DigThroughTrashTask"
@@ -10817,7 +10844,10 @@ function DigThroughTrashTask.prototype.____constructor(self, deps)
     }}
 end
 function DigThroughTrashTask.prototype.canCollect(self, state)
-    return self:findNearestFreeBin(state) ~= nil and self:canCarryMore(state)
+    if not self:findNearestFreeBin(state) then
+        return false
+    end
+    return self:canCarryMore(state)
 end
 function DigThroughTrashTask.prototype.searchNearestTrashBin(self, state)
     local ____self_deps_0 = self.deps
@@ -10867,38 +10897,18 @@ function DigThroughTrashTask.prototype.searchNearestTrashBin(self, state)
 end
 function DigThroughTrashTask.prototype.planLoot(self, state)
     local ____self_deps_1 = self.deps
-    local loot = ____self_deps_1.loot
-    local random = ____self_deps_1.random
+    local lootTable = ____self_deps_1.lootTable
     local carried = state.self.inventory:clone()
     local finds = {}
     do
         local find = 0
         while find < MAX_FINDS_PER_VISIT do
-            local available = __TS__ArrayFilter(
-                loot,
-                function(____, ____bindingPattern0)
-                    local maxCarried
-                    local item
-                    item = ____bindingPattern0.item
-                    maxCarried = ____bindingPattern0.maxCarried
-                    return carried:get(item) < maxCarried
-                end
-            )
-            if #available == 0 then
+            local next = lootTable:rollNextFind(carried)
+            if next == nil then
                 break
             end
-            local found = random:pickWeighted(__TS__ArrayMap(
-                available,
-                function(____, ____bindingPattern0)
-                    local weight
-                    local item
-                    item = ____bindingPattern0.item
-                    weight = ____bindingPattern0.weight
-                    return {value = item, weight = weight}
-                end
-            ))
-            carried:add(found, 1)
-            finds[#finds + 1] = found
+            carried:add(next, 1)
+            finds[#finds + 1] = next
             find = find + 1
         end
     end
@@ -10906,19 +10916,8 @@ function DigThroughTrashTask.prototype.planLoot(self, state)
 end
 function DigThroughTrashTask.prototype.canCarryMore(self, state)
     local ____self_deps_2 = self.deps
-    local loot = ____self_deps_2.loot
-    local ____state_self_3 = state.self
-    local inventory = ____state_self_3.inventory
-    return __TS__ArraySome(
-        loot,
-        function(____, ____bindingPattern0)
-            local maxCarried
-            local item
-            item = ____bindingPattern0.item
-            maxCarried = ____bindingPattern0.maxCarried
-            return inventory:get(item) < maxCarried
-        end
-    )
+    local lootTable = ____self_deps_2.lootTable
+    return lootTable:canCarryMore(state.self.inventory)
 end
 function DigThroughTrashTask.prototype.findNearestFreeBin(self, state)
     local freeBins = self.places:filter({type = PlaceType.TrashBin, rules = {{factType = "binSearched", laterThan = ____exports.DigThroughTrashTask.BIN_SEARCHED_LATER_THAN}, {factType = "placeTaken", laterThan = ____exports.DigThroughTrashTask.PLACE_TAKEN_LATER_THAN}}}, state)
@@ -11015,7 +11014,7 @@ local BegTask = ____beg_2Dtask.BegTask
 local ____dig_2Dthrough_2Dtrash_2Dtask = require("core.homeless.src.dig-through-trash-task")
 local DigThroughTrashTask = ____dig_2Dthrough_2Dtrash_2Dtask.DigThroughTrashTask
 local ____loot_2Dtable = require("core.homeless.src.loot-table")
-local createLootTable = ____loot_2Dtable.createLootTable
+local LootTable = ____loot_2Dtable.LootTable
 local ____sell_2Dbottles_2Dtask = require("core.homeless.src.sell-bottles-task")
 local SellBottlesTask = ____sell_2Dbottles_2Dtask.SellBottlesTask
 ____exports.HomelessTaskFactory = __TS__Class()
@@ -11023,12 +11022,17 @@ local HomelessTaskFactory = ____exports.HomelessTaskFactory
 HomelessTaskFactory.name = "HomelessTaskFactory"
 function HomelessTaskFactory.prototype.____constructor(self, deps)
     local ____deps_0 = deps
+    local random = ____deps_0.random
     local catalog = ____deps_0.catalog
     if catalog == nil then
         catalog = __TS__New(ItemCatalog)
     end
+    local lootTable = ____deps_0.lootTable
+    if lootTable == nil then
+        lootTable = __TS__New(LootTable, {random = random, catalog = catalog})
+    end
     self.deps = deps
-    self.loot = createLootTable(catalog)
+    self.lootTable = lootTable
 end
 function HomelessTaskFactory.prototype.sellBottles(self)
     local ____self_deps_1 = self.deps
@@ -11040,8 +11044,7 @@ function HomelessTaskFactory.prototype.digThroughTrash(self)
     local ____self_deps_2 = self.deps
     local npcTaskFactory = ____self_deps_2.npcTaskFactory
     local places = ____self_deps_2.places
-    local random = ____self_deps_2.random
-    return __TS__New(DigThroughTrashTask, {npcTaskFactory = npcTaskFactory, places = places, random = random, loot = self.loot})
+    return __TS__New(DigThroughTrashTask, {npcTaskFactory = npcTaskFactory, places = places, lootTable = self.lootTable})
 end
 function HomelessTaskFactory.prototype.beg(self)
     local ____self_deps_3 = self.deps

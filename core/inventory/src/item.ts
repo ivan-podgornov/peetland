@@ -7,7 +7,10 @@ export enum Item {
   /** Пицца «Смайл» */
   SmilePizza = 'smile-pizza',
   WastePaper = 'waste-paper',
+  /** «Воспоминания о будущем» */
   UfoBook = 'ufo-book',
+  /** «Занимательная астрономия» */
   SpaceBook = 'space-book',
+  /** «Занимательная физика» */
   PhysicsBook = 'physics-book',
 }

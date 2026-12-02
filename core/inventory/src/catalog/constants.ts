@@ -43,21 +43,21 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     },
   },
   [Item.UfoBook]: {
-    name: 'Книга про НЛО',
+    name: '«Воспоминания о будущем»',
     properties: {
       [ItemTag.Recyclable]: true,
       [ItemTag.Book]: true,
     },
   },
   [Item.SpaceBook]: {
-    name: 'Книга про космос',
+    name: '«Занимательная астрономия»',
     properties: {
       [ItemTag.Recyclable]: true,
       [ItemTag.Book]: true,
     },
   },
   [Item.PhysicsBook]: {
-    name: 'Книга про физику',
+    name: '«Занимательная физика»',
     properties: {
       [ItemTag.Recyclable]: true,
       [ItemTag.Book]: true,

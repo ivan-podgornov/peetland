@@ -29,11 +29,6 @@ export class Random implements IRandom {
     return item;
   }
 
-  /**
-   * Выбрасывает RangeError, если список пустой, вес не конечное неотрицательное число или все веса
-   * нулевые
-   * @inheritdoc
-   */
   pickWeighted<T>(entries: readonly WeightedEntry<T>[]): T {
     this.assertEntries(entries);
 

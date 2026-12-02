@@ -4,7 +4,7 @@ import type { INpcTaskFactory } from '@peetland/npc-tasks';
 import type { IPlaces } from '@peetland/places';
 
 import { BegTask } from './beg-task';
-import { CollectBottlesTask } from './collect-bottles-task';
+import { DigThroughTrashTask } from './dig-through-trash-task';
 import { SellBottlesTask } from './sell-bottles-task';
 import type { IHomelessTaskFactory } from './types';
 
@@ -33,10 +33,10 @@ export class HomelessTaskFactory implements IHomelessTaskFactory {
     });
   }
 
-  collectBottles(): NpcTask {
+  digThroughTrash(): NpcTask {
     const { npcTaskFactory, places } = this.deps;
 
-    return new CollectBottlesTask({
+    return new DigThroughTrashTask({
       npcTaskFactory,
       places,
     });

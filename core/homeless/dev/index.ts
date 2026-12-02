@@ -7,8 +7,8 @@ export {
   withBeggingTraits,
 } from './beg-task';
 export {
-  buildPocketBottle,
-  createCollectBottlesTask,
+  buildPocketLoot,
+  createDigThroughTrashTask,
   createPlacesWithTrashBins,
-} from './collect-bottles-task';
+} from './dig-through-trash-task';
 export { createSellBottlesTask, createPlacesWithCollection } from './sell-bottles-task';

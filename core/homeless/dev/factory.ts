@@ -31,7 +31,7 @@ export function createHomelessTaskFactory(
 
   return {
     sellBottles: () => real.sellBottles(),
-    collectBottles: () => real.collectBottles(),
+    digThroughTrash: () => real.digThroughTrash(),
     beg: () => real.beg(),
     ...factory,
   };

@@ -11,7 +11,7 @@ export type HomelessActivityTaskDeps = {
 
 /**
  * Деятельность бомжа: перебиваться. Методы перечислены по приоритету: сдать бутылки, а если не
- * получается — попрошайничать, а иначе — собирать бутылки. Если денег хватает, бомж только сдаёт
+ * получается — попрошайничать, а иначе — копаться в мусорке. Если денег хватает, бомж только сдаёт
  * бутылки
  */
 export class HomelessActivityTask implements CompoundTask<NpcState, NpcContext> {
@@ -34,9 +34,9 @@ export class HomelessActivityTask implements CompoundTask<NpcState, NpcContext> 
         tasks: [homelessTaskFactory.beg()],
       },
       {
-        name: 'collect-bottles',
+        name: 'dig-through-trash',
         preconditions: (state) => !this.hasEnoughMoney(state),
-        tasks: [homelessTaskFactory.collectBottles()],
+        tasks: [homelessTaskFactory.digThroughTrash()],
       },
     ];
   }

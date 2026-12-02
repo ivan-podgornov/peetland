@@ -1,12 +1,12 @@
-import { BEGGING_SHAME, BOTTLE_FOUND_SHAME_RELIEF } from '../constants';
+import { BEGGING_SHAME, LOOT_FOUND_SHAME_RELIEF } from '../constants';
 import { Deed } from '../deed';
 import { Feeling } from '../feeling';
 import type { FeelingsContribution, ITrait, ITraitFactory } from '../types';
 
 /**
  * Совестливость. Чем она выше, тем быстрее растёт стыд, когда NPC попрошайничает, и тем медленнее падает,
- * когда NPC сам находит бутылки. При средней совестливости стыд меняется на BEGGING_SHAME и
- * BOTTLE_FOUND_SHAME_RELIEF, а на краях — вдвое медленнее или в полтора раза быстрее
+ * когда NPC сам что-то находит. При средней совестливости стыд меняется на BEGGING_SHAME и
+ * LOOT_FOUND_SHAME_RELIEF, а на краях — вдвое медленнее или в полтора раза быстрее
  */
 export class Conscientiousness implements ITrait {
   /** Минимальная совестливость */
@@ -30,8 +30,8 @@ export class Conscientiousness implements ITrait {
     switch (deed) {
       case Deed.Begging:
         return { [Feeling.Shame]: BEGGING_SHAME * (0.5 + this.getShare()) };
-      case Deed.BottleFound:
-        return { [Feeling.Shame]: -BOTTLE_FOUND_SHAME_RELIEF * (1.5 - this.getShare()) };
+      case Deed.LootFound:
+        return { [Feeling.Shame]: -LOOT_FOUND_SHAME_RELIEF * (1.5 - this.getShare()) };
     }
   }
 

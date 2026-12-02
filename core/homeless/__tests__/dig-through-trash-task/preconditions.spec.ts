@@ -5,14 +5,14 @@ import { PlaceType } from '@peetland/places';
 import { createMockedPlaces } from '@peetland/places/dev';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createCollectBottlesTask, createPlacesWithTrashBins } from '../../dev';
+import { createDigThroughTrashTask, createPlacesWithTrashBins } from '../../dev';
 import { MAX_BOTTLES } from '../../src/constants';
 
-describe('CollectBottlesTask', () => {
+describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
     describe('Предусловия', () => {
       it('Если NPC унесёт ещё бутылку и мусорки есть, план составляется', () => {
-        const task = createCollectBottlesTask(createPlacesWithTrashBins());
+        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
         const state = new NpcStateBuilder()
           .withInventory({ [Item.Bottles]: MAX_BOTTLES - 1 })
           .build();
@@ -21,7 +21,7 @@ describe('CollectBottlesTask', () => {
       });
 
       it('Если у NPC MAX_BOTTLES бутылок, план не составляется', () => {
-        const task = createCollectBottlesTask(createPlacesWithTrashBins());
+        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
         const state = new NpcStateBuilder().withInventory({ [Item.Bottles]: MAX_BOTTLES }).build();
 
         expect(planSteps(task, state)).toBeNull();
@@ -30,13 +30,13 @@ describe('CollectBottlesTask', () => {
       it('Если подходящих мусорок нет, план не составляется', () => {
         const places = createMockedPlaces({ filter: vi.fn(() => []) });
 
-        expect(planSteps(createCollectBottlesTask(places), NpcStateBuilder.default())).toBeNull();
+        expect(planSteps(createDigThroughTrashTask(places), NpcStateBuilder.default())).toBeNull();
       });
 
       it('Ищет мусорки среди мест типа PlaceType.TrashBin', () => {
         const places = createMockedPlaces();
 
-        plan(createCollectBottlesTask(places), NpcStateBuilder.default());
+        plan(createDigThroughTrashTask(places), NpcStateBuilder.default());
 
         expect(places.filter).toHaveBeenCalledWith(
           expect.objectContaining({ type: PlaceType.TrashBin }),

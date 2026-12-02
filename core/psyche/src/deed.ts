@@ -1,7 +1,7 @@
 /** Поступки, на которые реагирует психика */
 export enum Deed {
-  /** Нашёл бутылку */
-  BottleFound = 'bottle-found',
+  /** Нашёл улов */
+  LootFound = 'loot-found',
   /** Клянчил */
   Begging = 'begging',
 }

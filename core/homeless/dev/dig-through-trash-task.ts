@@ -7,24 +7,24 @@ import { createMockedPlaces } from '@peetland/places/dev';
 import { createPlace } from '@peetland/places/dev';
 import { vi } from 'vitest';
 
-import { CollectBottlesTask } from '../src/collect-bottles-task';
+import { DigThroughTrashTask } from '../src/dig-through-trash-task';
 
 /**
- * Добавляет в структуру плана транзакцию «забрать бутылку»: положить её в карман, получить и
- * порадоваться находке
+ * Добавляет в структуру плана транзакцию «забрать находку»: положить её в карман, получить и
+ * порадоваться ей
  */
-export function buildPocketBottle(structure: PlanStructureBuilder): PlanStructureBuilder {
-  return structure.transaction('pocket-bottle', 'pocket-bottle', (pocket) =>
+export function buildPocketLoot(structure: PlanStructureBuilder): PlanStructureBuilder {
+  return structure.transaction('pocket-loot', 'pocket-loot', (pocket) =>
     pocket.primitive('play-animation').primitive('add-item').primitive('psyche-react')
   );
 }
 
-/** Создаёт задачу сбора бутылок с настоящей фабрикой примитивов, если другая не передана */
-export function createCollectBottlesTask(
+/** Создаёт задачу копания в мусорке с настоящей фабрикой примитивов, если другая не передана */
+export function createDigThroughTrashTask(
   places: IPlaces,
   npcTaskFactory: INpcTaskFactory = createNpcTaskFactory()
-): CollectBottlesTask {
-  return new CollectBottlesTask({
+): DigThroughTrashTask {
+  return new DigThroughTrashTask({
     npcTaskFactory,
     places,
   });

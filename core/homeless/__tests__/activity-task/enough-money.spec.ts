@@ -15,7 +15,7 @@ function createActivityTask(sell: boolean): HomelessActivityTask {
     homelessTaskFactory: createHomelessTaskFactory({
       sellBottles: () => createStubTask<NpcState, NpcContext>('sell-bottles', sell),
       beg: () => createStubTask<NpcState, NpcContext>('beg'),
-      collectBottles: () => createStubTask<NpcState, NpcContext>('collect-bottles'),
+      digThroughTrash: () => createStubTask<NpcState, NpcContext>('dig-through-trash'),
     }),
   });
 }

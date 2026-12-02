@@ -9,25 +9,25 @@ import { createPlace } from '@peetland/places/dev';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  buildPocketBottle,
-  createCollectBottlesTask,
+  buildPocketLoot,
+  createDigThroughTrashTask,
   createPlacesWithTrashBins,
 } from '../../../dev';
 import { MAX_BOTTLES } from '../../../src/constants';
 
-describe('CollectBottlesTask', () => {
+describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
     describe('Задачи', () => {
       it('Планирует подойти к мусорке с проверками, начать рыться, найти бутылку, забрать её одной транзакцией, перестать рыться и запомнить мусорку', () => {
-        const task = createCollectBottlesTask(createPlacesWithTrashBins());
+        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
         const state = new NpcStateBuilder()
           .withInventory({ [Item.Bottles]: MAX_BOTTLES - 1 })
           .build();
 
         expect(planTree(planSteps(task, state) ?? [])).toStrictEqual(
           new PlanStructureBuilder()
-            .compound('collect-bottles', 'search-nearest-trash-bin', (collect) =>
-              buildPocketBottle(
+            .compound('dig-through-trash', 'search-nearest-trash-bin', (collect) =>
+              buildPocketLoot(
                 collect
                   .compound('approach-place', 'approach-free-place', (approach) =>
                     approach
@@ -51,7 +51,7 @@ describe('CollectBottlesTask', () => {
       it('Выбирает мусорку из не исследованных и не занятых по памяти', () => {
         const places = createPlacesWithTrashBins();
 
-        plan(createCollectBottlesTask(places), NpcStateBuilder.default());
+        plan(createDigThroughTrashTask(places), NpcStateBuilder.default());
 
         expect(places.filter).toHaveBeenCalledWith(
           {
@@ -76,7 +76,7 @@ describe('CollectBottlesTask', () => {
         const places = createPlacesWithTrashBins([bin]);
         const state = new NpcStateBuilder().withPosition(1, 2, 3).build();
 
-        plan(createCollectBottlesTask(places), state);
+        plan(createDigThroughTrashTask(places), state);
 
         expect(places.findNearestAmong).toHaveBeenCalledWith(Geometry.vector3(1, 2, 3), [bin]);
       });
@@ -89,7 +89,7 @@ describe('CollectBottlesTask', () => {
         const approachPlace = vi.fn((options: ApproachPlaceTaskOptions) =>
           createNpcTaskFactory().approachPlace(options)
         );
-        const task = createCollectBottlesTask(
+        const task = createDigThroughTrashTask(
           createPlacesWithTrashBins([bin]),
           createNpcTaskFactory({ approachPlace })
         );
@@ -113,7 +113,7 @@ describe('CollectBottlesTask', () => {
         const rememberFact = vi.fn((options: RememberFactTaskOptions) =>
           createNpcTaskFactory().rememberFact(options)
         );
-        const task = createCollectBottlesTask(
+        const task = createDigThroughTrashTask(
           createPlacesWithTrashBins([bin]),
           createNpcTaskFactory({ rememberFact })
         );
@@ -128,7 +128,7 @@ describe('CollectBottlesTask', () => {
 
       it('Начинает рыться с анимацией trash-search-start, а заканчивает — с trash-search-end', () => {
         const playAnimation = vi.fn(() => createStubNpcTask('play-animation'));
-        const task = createCollectBottlesTask(
+        const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
           createNpcTaskFactory({ playAnimation })
         );

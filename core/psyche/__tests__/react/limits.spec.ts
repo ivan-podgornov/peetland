@@ -42,7 +42,7 @@ describe('Psyche', () => {
         })
       );
 
-      psyche.react(Deed.BottleFound);
+      psyche.react(Deed.LootFound);
 
       expect(psyche.getState().feelings).toStrictEqual({ [Feeling.Shame]: Psyche.MIN_FEELING });
     });

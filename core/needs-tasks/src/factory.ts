@@ -25,7 +25,6 @@ export type NeedsTaskFactoryDeps = {
   timer: ITimer;
   /** Фабрика задач NPC, которую получают задачи. По умолчанию — NpcTaskFactory */
   npcTaskFactory?: INpcTaskFactory;
-  /** Каталог предметов, из которого задачи узнают свойства предметов. По умолчанию — ItemCatalog */
   itemCatalog?: IItemCatalog;
   /**
    * Выбирает оптимальную еду с учётом цены, сытости, при которой NPC её съест, и питательности. По

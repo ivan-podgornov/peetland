@@ -24,7 +24,6 @@ export interface IFoodChooser {
 }
 
 export type FoodChooserDeps = {
-  /** Описывает предметы: какие из них еда и почём */
   itemCatalog: IItemCatalog;
 };
 

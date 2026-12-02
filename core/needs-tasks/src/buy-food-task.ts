@@ -7,7 +7,6 @@ import type { BuyFoodTaskOptions } from './types';
 
 export type BuyFoodTaskDeps = {
   npcTaskFactory: INpcTaskFactory;
-  /** Из каталога задача узнаёт базовую цену еды */
   itemCatalog: IItemCatalog;
 };
 

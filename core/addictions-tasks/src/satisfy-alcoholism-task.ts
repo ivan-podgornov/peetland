@@ -15,7 +15,6 @@ export type SatisfyAlcoholismTaskDeps = {
   addictionsTaskFactory: IAddictionsTaskFactory;
   /** Места мира. Пойло покупается в магазинах, а пьётся в местах для трапезы */
   places: IPlaces;
-  /** Из каталога задача узнаёт цену пойла */
   itemCatalog: IItemCatalog;
 };
 

@@ -15,15 +15,17 @@ export type EatTaskDeps = {
  * еда пропадёт из инвентаря, а потребности узнают, что он поел
  */
 export class EatTask implements CompoundTask<NpcState, NpcContext> {
-  /** Какой анимацией NPC ест еду, у которой нет своей анимации */
-  private static readonly DEFAULT_ANIMATION: AnimationId = 'eat-pizza';
-
-  /** Какой анимацией NPC ест каждую еду */
-  private static readonly ANIMATIONS: Readonly<Partial<Record<Item, AnimationId>>> = {
+  /** Какой анимацией NPC ест еду */
+  private static animationFor(food: Item): AnimationId {
     // «Ромашка» круглая, её едят как пиццу
-    [Item.RomashkaLoaf]: 'eat-pizza',
-    [Item.SmilePizza]: 'eat-pizza',
-  };
+    switch (food) {
+      case Item.RomashkaLoaf:
+      case Item.SmilePizza:
+        return 'eat-pizza';
+    }
+
+    throw new Error(`Анимация еды для предмета ${food} не учтена`);
+  }
 
   readonly name = 'eat';
 
@@ -41,7 +43,7 @@ export class EatTask implements CompoundTask<NpcState, NpcContext> {
         preconditions: (state) => state.self.inventory.has(food),
         tasks: [
           npcTaskFactory.playAnimation({
-            animation: EatTask.ANIMATIONS[food] ?? EatTask.DEFAULT_ANIMATION,
+            animation: EatTask.animationFor(food),
           }),
           npcTaskFactory.removeItem({
             item: food,

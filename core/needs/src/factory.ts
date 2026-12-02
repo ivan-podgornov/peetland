@@ -25,7 +25,6 @@ export type NeedsFactoryDeps = {
 } & Partial<
   NeedsDeps & {
     validator: INeedsValidator;
-    /** Каталог предметов, из которого потребности узнают свойства предметов. По умолчанию — ItemCatalog */
     itemCatalog: IItemCatalog;
   }
 >;

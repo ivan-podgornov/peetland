@@ -22,7 +22,7 @@ export type AddictionsTaskFactoryDeps = {
   timer: ITimer;
   /** Фабрика задач NPC, которую получают задачи. По умолчанию — NpcTaskFactory */
   npcTaskFactory?: INpcTaskFactory;
-  /** Каталог предметов, из которого задачи узнают цену пойла. По умолчанию — ItemCatalog */
+  /** Каталог предметов. По умолчанию — ItemCatalog */
   itemCatalog?: IItemCatalog;
 };
 

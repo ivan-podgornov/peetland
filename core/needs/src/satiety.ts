@@ -1,5 +1,4 @@
 import { ItemTag } from '@peetland/inventory';
-import type { IItemCatalog } from '@peetland/inventory';
 
 import { ActivityType } from './activity';
 import type { Activity } from './activity';
@@ -13,19 +12,20 @@ export class Satiety extends BaseNeed {
     depletionMinutes: 24 * 60,
   };
 
-  private readonly itemCatalog: IItemCatalog;
+  private readonly deps: NeedDeps;
 
   constructor(record: NeedRecord, deps: NeedDeps) {
     super(record, Satiety.OPTIONS, deps);
-    this.itemCatalog = deps.itemCatalog;
+    this.deps = deps;
   }
 
   getGain(activity: Activity): number {
     switch (activity.type) {
-      case ActivityType.Eat:
-        return (
-          this.itemCatalog.getDefinition(activity.details.food).properties[ItemTag.Satiety] ?? 0
-        );
+      case ActivityType.Eat: {
+        const { itemCatalog } = this.deps;
+
+        return itemCatalog.getDefinition(activity.details.food).properties[ItemTag.Satiety] ?? 0;
+      }
     }
 
     // Пока все занятия — еда, сюда не дойти. Остальные занятия сытость не меняют

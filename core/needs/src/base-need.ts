@@ -35,7 +35,6 @@ export type NeedOptions = Readonly<{
 
 export type NeedDeps = {
   validator: INeedsValidator;
-  /** Каталог предметов: из него потребности узнают свойства предметов */
   itemCatalog: IItemCatalog;
 };
 

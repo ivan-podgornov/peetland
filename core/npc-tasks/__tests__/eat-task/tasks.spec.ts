@@ -30,12 +30,12 @@ describe('EatTask', () => {
         expect(playAnimation).toHaveBeenCalledExactlyOnceWith({ animation: 'eat-pizza' });
       });
 
-      it('Ест еду без своей анимации анимацией eat-pizza', () => {
-        const playAnimation = vi.fn();
+      it('Если анимация еды не учтена, выбрасывает ошибку', () => {
+        function create() {
+          return createEatTask({ food: Item.Booze });
+        }
 
-        createEatTask({ food: Item.Booze }, createNpcTaskFactory({ playAnimation }));
-
-        expect(playAnimation).toHaveBeenCalledExactlyOnceWith({ animation: 'eat-pizza' });
+        expect(create).toThrowError('Анимация еды для предмета booze не учтена');
       });
 
       it('Отнимает одну штуку той еды, которую съел NPC', () => {

@@ -8,7 +8,6 @@ import type { BuyBoozeTaskOptions } from './types';
 
 export type BuyBoozeTaskDeps = {
   npcTaskFactory: INpcTaskFactory;
-  /** Из каталога задача узнаёт базовую цену пойла */
   itemCatalog: IItemCatalog;
 };
 

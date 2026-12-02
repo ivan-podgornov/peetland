@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { createMockedItemCatalog } from '../dev';
 import { Inventory, Item, ItemTag } from '../src';
-import type { IItemCatalog } from '../src';
 
 describe('Inventory', () => {
   describe('#getItemsByTag', () => {
@@ -36,16 +36,15 @@ describe('Inventory', () => {
       expect(items).toStrictEqual([Item.RomashkaLoaf, Item.SmilePizza]);
     });
 
-    it('Копия из clone() отбирает предметы по каталогу оригинала', () => {
-      const catalog: IItemCatalog = {
-        getDefinition: () => ({
+    it('Копия из clone() возвращает предметы с тегом по каталогу оригинала, а не по умолчанию', () => {
+      const catalog = createMockedItemCatalog({
+        [Item.Money]: {
           name: 'Деньги',
-          properties: {},
-        }),
-        getBasePrice: () => 0,
-        hasTag: () => false,
-        getItemsByTag: (tag) => (tag === ItemTag.Recyclable ? [Item.Money] : []),
-      };
+          properties: {
+            [ItemTag.Recyclable]: true,
+          },
+        },
+      });
       const inventory = new Inventory({ [Item.Money]: 1 }, { itemCatalog: catalog });
 
       const items = inventory.clone().getItemsByTag(ItemTag.Recyclable);

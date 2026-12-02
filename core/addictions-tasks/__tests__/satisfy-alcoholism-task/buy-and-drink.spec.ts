@@ -7,8 +7,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createMockedAddictionsTaskFactory, createSatisfyAlcoholismTask } from '../../dev';
 
+/** Базовая цена пойла по каталогу предметов */
+const BOOZE_BASE_PRICE = new ItemCatalog().getBasePrice(Item.Booze);
+
 /** Состояние NPC, у которого пойла нет, а денег ровно на него */
-function createStateWithMoney(money = new ItemCatalog().getBasePrice(Item.Booze)) {
+function createStateWithMoney(money = BOOZE_BASE_PRICE) {
   return new NpcStateBuilder().withInventory({ [Item.Money]: money }).build();
 }
 
@@ -54,9 +57,7 @@ describe('SatisfyAlcoholismTask', () => {
     it('Если денег не хватает на пойло, план не составляется', () => {
       const task = createSatisfyAlcoholismTask();
 
-      expect(
-        planSteps(task, createStateWithMoney(new ItemCatalog().getBasePrice(Item.Booze) - 1))
-      ).toBeNull();
+      expect(planSteps(task, createStateWithMoney(BOOZE_BASE_PRICE - 1))).toBeNull();
     });
 
     it('Если магазинов нет, план не составляется', () => {

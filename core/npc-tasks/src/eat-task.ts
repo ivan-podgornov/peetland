@@ -16,7 +16,7 @@ export type EatTaskDeps = {
  */
 export class EatTask implements CompoundTask<NpcState, NpcContext> {
   /** Какой анимацией NPC ест еду */
-  private static animationFor(food: Item): AnimationId {
+  private animationFor(food: Item): AnimationId {
     // «Ромашка» круглая, её едят как пиццу
     switch (food) {
       case Item.RomashkaLoaf:
@@ -43,7 +43,7 @@ export class EatTask implements CompoundTask<NpcState, NpcContext> {
         preconditions: (state) => state.self.inventory.has(food),
         tasks: [
           npcTaskFactory.playAnimation({
-            animation: EatTask.animationFor(food),
+            animation: this.animationFor(food),
           }),
           npcTaskFactory.removeItem({
             item: food,

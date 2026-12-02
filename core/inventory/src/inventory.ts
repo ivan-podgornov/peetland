@@ -8,7 +8,6 @@ export type InventoryCounts = Partial<Record<Item, number>>;
 
 /** Зависимости инвентаря */
 export type InventoryDeps = {
-  /** Каталог, по тегам которого инвентарь отбирает предметы */
   itemCatalog?: IItemCatalog;
 };
 

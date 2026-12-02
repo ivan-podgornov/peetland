@@ -30,7 +30,7 @@ describe('FoodChooser', () => {
       expect(food).toBeNull();
     });
 
-    it('Какая еда есть в инвентаре, спрашивает у инвентаря по тегу сытости', () => {
+    it('Получает еду в инвентаре, используя inventory.getItemsByTag', () => {
       const chooser = new FoodChooser({ itemCatalog: new ItemCatalog() });
       const state = new NpcStateBuilder().withInventory({ [Item.RomashkaLoaf]: 1 }).build();
       const getItemsByTag = vi.spyOn(state.self.inventory, 'getItemsByTag');

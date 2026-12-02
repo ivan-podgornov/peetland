@@ -1,6 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
-import { basePriceOf } from '@peetland/inventory/dev';
+import { Item, ItemCatalog } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
 import { TEST_SHOP, TEST_MEAL_SPOT, createPlaces } from '@peetland/places/dev';
@@ -9,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createMockedAddictionsTaskFactory, createSatisfyAlcoholismTask } from '../../dev';
 
 /** Состояние NPC, у которого пойла нет, а денег ровно на него */
-function createStateWithMoney(money = basePriceOf(Item.Booze)) {
+function createStateWithMoney(money = new ItemCatalog().getBasePrice(Item.Booze)) {
   return new NpcStateBuilder().withInventory({ [Item.Money]: money }).build();
 }
 
@@ -55,7 +54,9 @@ describe('SatisfyAlcoholismTask', () => {
     it('Если денег не хватает на пойло, план не составляется', () => {
       const task = createSatisfyAlcoholismTask();
 
-      expect(planSteps(task, createStateWithMoney(basePriceOf(Item.Booze) - 1))).toBeNull();
+      expect(
+        planSteps(task, createStateWithMoney(new ItemCatalog().getBasePrice(Item.Booze) - 1))
+      ).toBeNull();
     });
 
     it('Если магазинов нет, план не составляется', () => {

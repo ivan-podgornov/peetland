@@ -43,12 +43,9 @@ export class FoodChooser implements IFoodChooser {
 
   chooseToBuy(state: NpcState, satiety: number): Item | null {
     const money = state.self.inventory.get(Item.Money);
-    const foods = this.itemCatalog.getItemsByTag(ItemTag.Satiety).filter((item) => {
-      const { basePrice } = this.itemCatalog.getDefinition(item);
-
-      // Еда без базовой цены не продаётся
-      return basePrice !== undefined && basePrice <= money;
-    });
+    const foods = this.itemCatalog
+      .getItemsByTag(ItemTag.Satiety)
+      .filter((item) => this.itemCatalog.getBasePrice(item) <= money);
 
     return this.chooseOptimal(state, satiety, foods);
   }
@@ -63,18 +60,13 @@ export class FoodChooser implements IFoodChooser {
     return rest.reduce((best, food) => {
       const nutrition = this.nutritionWithoutOvereating(state, satiety, food);
       const bestNutrition = this.nutritionWithoutOvereating(state, satiety, best);
-      const perDollar = nutrition / this.basePrice(food);
-      const bestPerDollar = bestNutrition / this.basePrice(best);
+      const perDollar = nutrition / this.itemCatalog.getBasePrice(food);
+      const bestPerDollar = bestNutrition / this.itemCatalog.getBasePrice(best);
       const better =
         perDollar > bestPerDollar || (perDollar === bestPerDollar && nutrition > bestNutrition);
 
       return better ? food : best;
     }, first);
-  }
-
-  /** Базовая цена еды, по которой она сравнивается. Еда, которую нельзя купить, бесплатна */
-  private basePrice(item: Item): number {
-    return this.itemCatalog.getDefinition(item).basePrice ?? 0;
   }
 
   /** Сколько сытости восполнит еда, если съесть её при сытости satiety, без того, что не влезет */

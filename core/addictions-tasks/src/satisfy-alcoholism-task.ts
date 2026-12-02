@@ -97,11 +97,9 @@ export class SatisfyAlcoholismTask implements CompoundTask<NpcState, NpcContext>
   /** Купить пойло можно, если на него хватает денег, есть магазин и есть место, где его выпить */
   private canBuy(state: NpcState): boolean {
     const { places, itemCatalog } = this.deps;
-    const { basePrice } = itemCatalog.getDefinition(Item.Booze);
 
     return (
-      basePrice !== undefined &&
-      state.self.inventory.get(Item.Money) >= basePrice &&
+      state.self.inventory.get(Item.Money) >= itemCatalog.getBasePrice(Item.Booze) &&
       places.ofType(PlaceType.Shop).length > 0 &&
       this.hasSpots()
     );

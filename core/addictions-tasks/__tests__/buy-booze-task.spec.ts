@@ -1,7 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
 import { Item, ItemCatalog } from '@peetland/inventory';
-import type { IItemCatalog } from '@peetland/inventory';
-import { basePriceOf } from '@peetland/inventory/dev';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
@@ -56,42 +54,20 @@ describe('BuyBoozeTask', () => {
 
   it('Покупает одну бутылку пойла по его базовой цене', () => {
     const purchase = vi.fn(() => createStubTask<NpcState, NpcContext>('purchase'));
+    const catalog = new ItemCatalog();
 
     new BuyBoozeTask(
       { shop: TEST_SHOP },
       {
         npcTaskFactory: createNpcTaskFactory({ purchase }),
-        itemCatalog: new ItemCatalog(),
+        itemCatalog: catalog,
       }
     );
 
     expect(purchase).toHaveBeenCalledExactlyOnceWith({
       item: Item.Booze,
       count: 1,
-      price: basePriceOf(Item.Booze),
+      price: catalog.getBasePrice(Item.Booze),
     });
-  });
-
-  it('Если у пойла нет базовой цены, бросает ошибку', () => {
-    const itemCatalog: IItemCatalog = {
-      getDefinition: () => ({
-        name: 'Пойло',
-        properties: {},
-      }),
-      getBasePrice: () => 0,
-      hasTag: () => false,
-      getItemsByTag: () => [],
-    };
-    function create() {
-      return new BuyBoozeTask(
-        { shop: TEST_SHOP },
-        {
-          npcTaskFactory: createNpcTaskFactory(),
-          itemCatalog,
-        }
-      );
-    }
-
-    expect(create).toThrowError('У предмета booze нет базовой цены');
   });
 });

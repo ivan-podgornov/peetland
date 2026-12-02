@@ -1,6 +1,5 @@
 import { createStubTask, planSteps } from '@peetland/htn/dev';
 import { Item, ItemCatalog } from '@peetland/inventory';
-import { basePriceOf } from '@peetland/inventory/dev';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
@@ -29,22 +28,22 @@ describe('AddictionsTaskFactory', () => {
 
     it('Задача узнаёт цену пойла из каталога в зависимостях', () => {
       const itemCatalog = new ItemCatalog();
-      vi.spyOn(itemCatalog, 'getDefinition');
+      vi.spyOn(itemCatalog, 'getBasePrice');
       const factory = new AddictionsTaskFactory(createAddictionsTaskFactoryDeps({ itemCatalog }));
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: basePriceOf(Item.Booze) })
+        .withInventory({ [Item.Money]: itemCatalog.getBasePrice(Item.Booze) })
         .build();
 
       planSteps(factory.satisfyAlcoholism(), state);
 
-      expect(itemCatalog.getDefinition).toHaveBeenCalledWith(Item.Booze);
+      expect(itemCatalog.getBasePrice).toHaveBeenCalledWith(Item.Booze);
     });
 
     it('Задача получает места из зависимостей', () => {
       const places = createMockedPlaces();
       const factory = new AddictionsTaskFactory(createAddictionsTaskFactoryDeps({ places }));
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: basePriceOf(Item.Booze) })
+        .withInventory({ [Item.Money]: new ItemCatalog().getBasePrice(Item.Booze) })
         .build();
 
       planSteps(factory.satisfyAlcoholism(), state);
@@ -64,7 +63,7 @@ describe('AddictionsTaskFactory', () => {
         })
       );
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: basePriceOf(Item.Booze) })
+        .withInventory({ [Item.Money]: new ItemCatalog().getBasePrice(Item.Booze) })
         .build();
 
       planSteps(factory.satisfyAlcoholism(), state);

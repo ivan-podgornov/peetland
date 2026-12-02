@@ -27,11 +27,6 @@ export class BuyBoozeTask implements CompoundTask<NpcState, NpcContext> {
   constructor(options: BuyBoozeTaskOptions, deps: BuyBoozeTaskDeps) {
     const { shop } = options;
     const { npcTaskFactory, itemCatalog } = deps;
-    const { basePrice } = itemCatalog.getDefinition(Item.Booze);
-
-    if (basePrice === undefined) {
-      throw new Error(`У предмета ${Item.Booze} нет базовой цены`);
-    }
 
     this.methods = [
       {
@@ -49,7 +44,7 @@ export class BuyBoozeTask implements CompoundTask<NpcState, NpcContext> {
           npcTaskFactory.purchase({
             item: Item.Booze,
             count: 1,
-            price: basePrice,
+            price: itemCatalog.getBasePrice(Item.Booze),
           }),
         ],
       },

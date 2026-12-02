@@ -1,2 +1,2 @@
-export { basePriceOf } from './catalog';
+export { createMockedItemCatalog } from './catalog';
 export { createMockedInventoryFactory } from './factory';

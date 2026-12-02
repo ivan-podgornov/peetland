@@ -1,0 +1,1 @@
+{"id":"ed8b340ec65bfb755bcbbb2f4afb7fda.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/inventory/__tests__/catalog.spec.ts#ItemCatalog #getItemsByTag Если тег у нескольких предметов, возвращает все","name":"Если тег у нескольких предметов, возвращает все","status":"passed","testResultsByEnv":{"default":"a5feb2b5c5106023840bc65ed81ec3ff"}}

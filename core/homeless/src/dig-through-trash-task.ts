@@ -14,7 +14,7 @@ export type DigThroughTrashTaskDeps = {
   /** Места мира. Копаются в мусорках типа PlaceType.TrashBin */
   places: IPlaces;
   npcTaskFactory: INpcTaskFactory;
-  /** Таблица добычи, которой задача разыгрывает находки (см. ILootTable) */
+  /** Таблица, которой задача разыгрывает находки (см. ILootTable) */
   lootTable: ILootTable;
 };
 
@@ -120,7 +120,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
   }
 
   /**
-   * Разыгрывает находки захода у таблицы добычи: каждая — с учётом того, что NPC уже несёт, и
+   * Разыгрывает находки захода у таблицы: каждая — с учётом того, что NPC уже несёт, и
    * того, что уже запланировано найти
    */
   private planLoot(state: NpcState): Item[] {
@@ -142,7 +142,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
     return finds;
   }
 
-  /** Унесёт ли NPC из мусорки ещё хоть что-то — спрашивается у таблицы добычи */
+  /** Унесёт ли NPC из мусорки ещё хоть что-то — спрашивается у таблицы находок */
   private canCarryMore(state: NpcState): boolean {
     const { lootTable } = this.deps;
 

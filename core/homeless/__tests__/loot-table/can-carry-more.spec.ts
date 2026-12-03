@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_CARRIED_LOOT } from '../../src/constants';
 import { LootTable } from '../../src/loot-table';
 
-/** Создаёт таблицу добычи по настоящему каталогу: для предела переноски случайные числа не нужны */
+/** Создаёт таблицу находок по настоящему каталогу: для предела переноски случайные числа не нужны */
 function createTable(): LootTable {
   return new LootTable({
     random: createMockedRandom(false),
@@ -16,13 +16,13 @@ function createTable(): LootTable {
 
 describe('LootTable', () => {
   describe('#canCarryMore', () => {
-    it('Унесёт ещё, пока предметов добычи меньше MAX_CARRIED_LOOT', () => {
+    it('Унесёт ещё, пока находок меньше MAX_CARRIED_LOOT', () => {
       const inventory = new Inventory({ [Item.Bottles]: MAX_CARRIED_LOOT - 1 });
 
       expect(createTable().canCarryMore(inventory)).toBe(true);
     });
 
-    it('Больше не унесёт, когда предметов добычи MAX_CARRIED_LOOT', () => {
+    it('Больше не унесёт, когда находок MAX_CARRIED_LOOT', () => {
       const inventory = new Inventory({ [Item.Bottles]: MAX_CARRIED_LOOT });
 
       expect(createTable().canCarryMore(inventory)).toBe(false);

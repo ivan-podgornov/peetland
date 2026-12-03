@@ -30,8 +30,8 @@ describe('HomelessTaskFactory', () => {
     });
   });
 
-  describe('Зависимости таблицы добычи', () => {
-    it('Таблица добычи по умолчанию собирается по каталогу предметов из зависимостей', () => {
+  describe('Зависимости таблицы находок', () => {
+    it('Таблица находок по умолчанию собирается по каталогу предметов из зависимостей', () => {
       const catalog = new ItemCatalog();
       vi.spyOn(catalog, 'getItemsByTag');
       const factory = new HomelessTaskFactory(

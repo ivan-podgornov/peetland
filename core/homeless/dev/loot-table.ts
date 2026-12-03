@@ -11,7 +11,7 @@ export type MockedLootTableOptions = {
   canCarryMore?: boolean;
 };
 
-/** Мок таблицы добычи (см. createMockedLootTable) */
+/** Мок таблицы находок (см. createMockedLootTable) */
 export type MockedLootTable = Mocked<ILootTable> & {
   /**
    * Инвентари, с которыми таблицу спрашивали про следующую находку, снятые в момент вопроса. Задача
@@ -21,7 +21,7 @@ export type MockedLootTable = Mocked<ILootTable> & {
   carried: InventoryCounts[];
 };
 
-/** Создаёт мок таблицы добычи, который выдаёт переданные находки по очереди, а потом — ничего */
+/** Создаёт мок таблицы, который выдаёт переданные находки по очереди, а потом — ничего */
 export function createMockedLootTable(options: MockedLootTableOptions = {}): MockedLootTable {
   const { finds = [], canCarryMore = true } = options;
   const carried: InventoryCounts[] = [];

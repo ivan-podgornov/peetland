@@ -7,12 +7,12 @@ import { describe, expect, it } from 'vitest';
 import { LOOT_WEIGHTS, MAX_CARRIED_LOOT } from '../../src/constants';
 import { LootTable } from '../../src/loot-table';
 
-/** Книги из настоящего каталога: по тегу книги их находит и таблица добычи */
+/** Книги из настоящего каталога: по тегу книги они попадают и в таблицу находок */
 const BOOKS = new ItemCatalog().getItemsByTag(ItemTag.Book);
 /** Вес каждой книги: книги делят вес книг поровну */
 const BOOK_WEIGHT = LOOT_WEIGHTS.books / BOOKS.length;
 
-/** Записи таблицы добычи в том виде, в каком их получает pickWeighted */
+/** Записи таблицы находок в том виде, в каком их получает pickWeighted */
 const LOOT_ENTRIES = [
   {
     value: Item.Bottles,

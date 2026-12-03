@@ -13,7 +13,7 @@ import {
 } from '../../../dev';
 import { FIND_CHANCE, MAX_FINDS_PER_VISIT } from '../../../src/constants';
 
-/** Планирует заход с таблицей добычи, которая выдаёт переданные находки. Возвращает мок addItem */
+/** Планирует заход с таблицей, которая выдаёт переданные находки. Возвращает мок addItem */
 function planWithFinds(finds: Item[], overrides: Parameters<typeof createNpcTaskFactory>[0]) {
   const addItem = vi.fn(() => createStubNpcTask('add-item'));
   const task = createDigThroughTrashTask(
@@ -38,7 +38,7 @@ function planOneFind(overrides: Parameters<typeof createNpcTaskFactory>[0]) {
 describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
     describe('Находки', () => {
-      it('Если таблица добычи выдаёт не меньше MAX_FINDS_PER_VISIT находок, за заход ищет MAX_FINDS_PER_VISIT', () => {
+      it('Если таблица выдаёт не меньше MAX_FINDS_PER_VISIT находок, за заход ищет MAX_FINDS_PER_VISIT', () => {
         const tryLuck = vi.fn((options: TryLuckTaskOptions) =>
           createNpcTaskFactory().tryLuck(options)
         );
@@ -51,7 +51,7 @@ describe('DigThroughTrashTask', () => {
         expect(tryLuck).toHaveBeenCalledTimes(MAX_FINDS_PER_VISIT);
       });
 
-      it('Если таблица добычи выдаёт меньше MAX_FINDS_PER_VISIT находок, ищет столько, сколько выдала', () => {
+      it('Если таблица выдаёт меньше MAX_FINDS_PER_VISIT находок, ищет столько, сколько выдала', () => {
         const tryLuck = vi.fn((options: TryLuckTaskOptions) =>
           createNpcTaskFactory().tryLuck(options)
         );

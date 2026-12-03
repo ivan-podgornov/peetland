@@ -10,7 +10,7 @@ export type LootEntry = {
   weight: number;
 };
 
-/** Зависимости таблицы добычи */
+/** Зависимости таблицы находок */
 export type LootTableDeps = {
   /** Источник случайных чисел, которым таблица разыгрывает находки */
   random: IRandom;
@@ -19,9 +19,9 @@ export type LootTableDeps = {
 };
 
 /**
- * Разыгрывает добычу мусорки по таблице шансов: бутылки и макулатура — сами по себе, книги — все
+ * Разыгрывает находки мусорки по таблице шансов: бутылки и макулатура — сами по себе, книги — все
  * предметы с тегом книги из каталога, и вес книг делится между ними поровну. Бомж уносит не больше
- * MAX_CARRIED_LOOT предметов добычи: если все они бутылки — так тому и быть
+ * MAX_CARRIED_LOOT находок: если все они бутылки — так тому и быть
  */
 export interface ILootTable {
   /** Унесёт ли NPC ещё хоть что-то из мусорки */
@@ -33,7 +33,7 @@ export interface ILootTable {
   rollNextFind(inventory: IReadonlyInventory): Item | null;
 }
 
-/** Таблица добычи мусорки по каталогу предметов (см. ILootTable) */
+/** Таблица находок мусорки по каталогу предметов (см. ILootTable) */
 export class LootTable implements ILootTable {
   private readonly random: IRandom;
   private readonly entries: readonly LootEntry[];
@@ -76,7 +76,7 @@ export class LootTable implements ILootTable {
     );
   }
 
-  /** Сколько предметов добычи NPC уже несёт */
+  /** Сколько находок NPC уже несёт */
   private carriedLoot(inventory: IReadonlyInventory): number {
     return this.entries.reduce((total, { item }) => total + inventory.get(item), 0);
   }

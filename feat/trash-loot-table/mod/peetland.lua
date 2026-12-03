@@ -10547,9 +10547,9 @@ ____exports.ENOUGH_MONEY = 200
 ____exports.FIND_CHANCE = 1 / 60
 --- Сколько находок NPC ищет в мусорке за один заход
 ____exports.MAX_FINDS_PER_VISIT = 5
---- Сколько предметов добычи бомж уносит на своих могучих плечах
+--- Сколько находок бомж уносит на своих могучих плечах
 ____exports.MAX_CARRIED_LOOT = 30
---- Насколько часто в мусорке попадается каждый вид добычи по сравнению с остальным. Вес книг
+--- Насколько часто в мусорке попадается каждый вид находок по сравнению с остальным. Вес книг
 -- делится между книгами поровну
 ____exports.LOOT_WEIGHTS = {bottles = 60, wastePaper = 35, books = 5}
 --- Шанс получить подачку за одну попытку, раз в секунду (см. TryLuckTask)
@@ -10750,7 +10750,7 @@ local ItemTag = ____inventory.ItemTag
 local ____constants = require("core.homeless.src.constants")
 local LOOT_WEIGHTS = ____constants.LOOT_WEIGHTS
 local MAX_CARRIED_LOOT = ____constants.MAX_CARRIED_LOOT
---- Таблица добычи мусорки по каталогу предметов (см. ILootTable)
+--- Таблица находок мусорки по каталогу предметов (см. ILootTable)
 ____exports.LootTable = __TS__Class()
 local LootTable = ____exports.LootTable
 LootTable.name = "LootTable"

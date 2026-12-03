@@ -20,20 +20,21 @@ export type HomelessTaskFactoryDeps = {
   npcTaskFactory: INpcTaskFactory;
   /** Места мира, которые получают создаваемые задачи */
   places: IPlaces;
-  /** Источник случайных чисел, которым таблица улова разыгрывает находки */
+  /** Источник случайных чисел, которым таблица добычи разыгрывает находки */
   random: IRandom;
-  /** Каталог предметов, по которому таблица улова собирает книги. По умолчанию — ItemCatalog */
+  /** Каталог предметов, по которому таблица добычи собирает книги. По умолчанию — ItemCatalog */
   catalog?: IItemCatalog;
-  /** Разыгрывает улов мусорки (см. ILootTable). По умолчанию — LootTable */
+  /** Разыгрывает добычу мусорки (см. ILootTable). По умолчанию — LootTable */
   lootTable?: ILootTable;
 };
 
 export class HomelessTaskFactory implements IHomelessTaskFactory {
-  private readonly deps: HomelessTaskFactoryDeps;
-  private readonly lootTable: ILootTable;
+  private readonly deps: Required<HomelessTaskFactoryDeps>;
 
   constructor(deps: HomelessTaskFactoryDeps) {
     const {
+      npcTaskFactory,
+      places,
       random,
       catalog = new ItemCatalog(),
       lootTable = new LootTable({
@@ -42,8 +43,13 @@ export class HomelessTaskFactory implements IHomelessTaskFactory {
       }),
     } = deps;
 
-    this.deps = deps;
-    this.lootTable = lootTable;
+    this.deps = {
+      npcTaskFactory,
+      places,
+      random,
+      catalog,
+      lootTable,
+    };
   }
 
   sellBottles(): NpcTask {
@@ -56,12 +62,12 @@ export class HomelessTaskFactory implements IHomelessTaskFactory {
   }
 
   digThroughTrash(): NpcTask {
-    const { npcTaskFactory, places } = this.deps;
+    const { npcTaskFactory, places, lootTable } = this.deps;
 
     return new DigThroughTrashTask({
       npcTaskFactory,
       places,
-      lootTable: this.lootTable,
+      lootTable,
     });
   }
 

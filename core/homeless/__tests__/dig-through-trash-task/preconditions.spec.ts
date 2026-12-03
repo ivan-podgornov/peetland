@@ -15,7 +15,7 @@ import {
 describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
     describe('Предусловия', () => {
-      it('Если таблица улова ещё что-то даёт унести и мусорки есть, план составляется', () => {
+      it('Если таблица добычи ещё что-то даёт унести и мусорки есть, план составляется', () => {
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
           createNpcTaskFactory(),
@@ -25,7 +25,7 @@ describe('DigThroughTrashTask', () => {
         expect(planSteps(task, NpcStateBuilder.default())).not.toBeNull();
       });
 
-      it('Спрашивает у таблицы улова, унесёт ли NPC ещё хоть что-то, с инвентарём NPC', () => {
+      it('Спрашивает у таблицы добычи, унесёт ли NPC ещё хоть что-то, с инвентарём NPC', () => {
         const lootTable = createMockedLootTable({ finds: [Item.Bottles] });
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
@@ -39,7 +39,7 @@ describe('DigThroughTrashTask', () => {
         expect(lootTable.canCarryMore).toHaveBeenCalledWith(state.self.inventory);
       });
 
-      it('Если таблица улова больше ничего не даёт унести, план не составляется', () => {
+      it('Если таблица добычи больше ничего не даёт унести, план не составляется', () => {
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
           createNpcTaskFactory(),
@@ -70,7 +70,7 @@ describe('DigThroughTrashTask', () => {
         );
       });
 
-      it('Предусловия не разыгрывают улов: если план не составляется, таблицу о находках не спрашивают', () => {
+      it('Предусловия не разыгрывают добычу: если план не составляется, таблицу о находках не спрашивают', () => {
         const lootTable = createMockedLootTable({ canCarryMore: false });
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),

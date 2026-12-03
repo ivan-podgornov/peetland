@@ -2,12 +2,7 @@ import { Item, ItemTag } from '@peetland/inventory';
 import type { IItemCatalog, IReadonlyInventory } from '@peetland/inventory';
 import type { IRandom } from '@peetland/random';
 
-import {
-  BOOK_LOOT_WEIGHT,
-  BOTTLE_LOOT_WEIGHT,
-  MAX_CARRIED_LOOT,
-  WASTE_PAPER_LOOT_WEIGHT,
-} from './constants';
+import { LOOT_WEIGHTS, MAX_CARRIED_LOOT } from './constants';
 
 /** Что можно найти в мусорке: предмет и его вес в таблице шансов */
 export type LootEntry = {
@@ -15,7 +10,7 @@ export type LootEntry = {
   weight: number;
 };
 
-/** Зависимости таблицы улова */
+/** Зависимости таблицы добычи */
 export type LootTableDeps = {
   /** Источник случайных чисел, которым таблица разыгрывает находки */
   random: IRandom;
@@ -24,9 +19,9 @@ export type LootTableDeps = {
 };
 
 /**
- * Разыгрывает улов мусорки по таблице шансов: бутылки и макулатура — сами по себе, книги — все
+ * Разыгрывает добычу мусорки по таблице шансов: бутылки и макулатура — сами по себе, книги — все
  * предметы с тегом книги из каталога, и вес книг делится между ними поровну. Бомж уносит не больше
- * MAX_CARRIED_LOOT предметов улова: если все они бутылки — так тому и быть
+ * MAX_CARRIED_LOOT предметов добычи: если все они бутылки — так тому и быть
  */
 export interface ILootTable {
   /** Унесёт ли NPC ещё хоть что-то из мусорки */
@@ -38,7 +33,7 @@ export interface ILootTable {
   rollNextFind(inventory: IReadonlyInventory): Item | null;
 }
 
-/** Таблица улова мусорки по каталогу предметов (см. ILootTable) */
+/** Таблица добычи мусорки по каталогу предметов (см. ILootTable) */
 export class LootTable implements ILootTable {
   private readonly random: IRandom;
   private readonly entries: readonly LootEntry[];
@@ -51,15 +46,15 @@ export class LootTable implements ILootTable {
     this.entries = [
       {
         item: Item.Bottles,
-        weight: BOTTLE_LOOT_WEIGHT,
+        weight: LOOT_WEIGHTS.bottles,
       },
       {
         item: Item.WastePaper,
-        weight: WASTE_PAPER_LOOT_WEIGHT,
+        weight: LOOT_WEIGHTS.wastePaper,
       },
       ...books.map((item) => ({
         item,
-        weight: BOOK_LOOT_WEIGHT / books.length,
+        weight: LOOT_WEIGHTS.books / books.length,
       })),
     ];
   }
@@ -81,7 +76,7 @@ export class LootTable implements ILootTable {
     );
   }
 
-  /** Сколько предметов улова NPC уже несёт */
+  /** Сколько предметов добычи NPC уже несёт */
   private carriedLoot(inventory: IReadonlyInventory): number {
     return this.entries.reduce((total, { item }) => total + inventory.get(item), 0);
   }

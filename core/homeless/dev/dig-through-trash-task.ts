@@ -24,7 +24,7 @@ export function buildPocketLoot(structure: PlanStructureBuilder): PlanStructureB
 }
 
 /**
- * Создаёт задачу копания в мусорке с настоящей фабрикой примитивов и таблицей улова по настоящему
+ * Создаёт задачу копания в мусорке с настоящей фабрикой примитивов и таблицей добычи по настоящему
  * каталогу, если другое не передано. В таблице удача никогда не выпадает
  */
 export function createDigThroughTrashTask(

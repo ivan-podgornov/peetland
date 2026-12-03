@@ -14,15 +14,13 @@ export type DigThroughTrashTaskDeps = {
   /** Места мира. Копаются в мусорках типа PlaceType.TrashBin */
   places: IPlaces;
   npcTaskFactory: INpcTaskFactory;
-  /** Таблица улова, которой задача разыгрывает находки (см. ILootTable) */
+  /** Таблица добычи, которой задача разыгрывает находки (см. ILootTable) */
   lootTable: ILootTable;
 };
 
 /**
- * Копаться в мусорке: один заход к ближайшей подходящей мусорке. NPC роется в ней с анимацией, пока не
- * сделает MAX_FINDS_PER_VISIT находок или пока не наберёт столько, сколько унесёт. Находки разыгрывает
- * таблица улова из зависимостей, каждая находка — поступок Deed.LootFound. Мусорка и улов определяются
- * при планировании, один раз на весь план. Следующий заход — следующий план
+ * Копаться в ближайшей мусорке, пока уносит ещё хоть что-то, но не больше MAX_FINDS_PER_VISIT
+ * находок за заход
  */
 export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
   /** На каком расстоянии от мусорки начинается проверка свободности, в метрах */
@@ -122,9 +120,8 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
   }
 
   /**
-   * Планирует улов захода: не больше MAX_FINDS_PER_VISIT находок, пока таблица улова их выдаёт.
-   * Находки разыгрываются с учётом друг друга: таблица видит и то, что NPC уже несёт, и то, что
-   * уже запланировано найти
+   * Разыгрывает находки захода у таблицы добычи: каждая — с учётом того, что NPC уже несёт, и
+   * того, что уже запланировано найти
    */
   private planLoot(state: NpcState): Item[] {
     const { lootTable } = this.deps;
@@ -145,7 +142,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
     return finds;
   }
 
-  /** Унесёт ли NPC из мусорки ещё хоть что-то — спрашивается у таблицы улова */
+  /** Унесёт ли NPC из мусорки ещё хоть что-то — спрашивается у таблицы добычи */
   private canCarryMore(state: NpcState): boolean {
     const { lootTable } = this.deps;
 

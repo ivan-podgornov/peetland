@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_CARRIED_LOOT } from '../../src/constants';
 import { LootTable } from '../../src/loot-table';
 
-/** Создаёт таблицу улова по настоящему каталогу: для предела переноски случайные числа не нужны */
+/** Создаёт таблицу добычи по настоящему каталогу: для предела переноски случайные числа не нужны */
 function createTable(): LootTable {
   return new LootTable({
     random: createMockedRandom(false),
@@ -16,19 +16,19 @@ function createTable(): LootTable {
 
 describe('LootTable', () => {
   describe('#canCarryMore', () => {
-    it('Унесёт ещё, пока предметов улова меньше MAX_CARRIED_LOOT', () => {
+    it('Унесёт ещё, пока предметов добычи меньше MAX_CARRIED_LOOT', () => {
       const inventory = new Inventory({ [Item.Bottles]: MAX_CARRIED_LOOT - 1 });
 
       expect(createTable().canCarryMore(inventory)).toBe(true);
     });
 
-    it('Больше не унесёт, когда предметов улова MAX_CARRIED_LOOT', () => {
+    it('Больше не унесёт, когда предметов добычи MAX_CARRIED_LOOT', () => {
       const inventory = new Inventory({ [Item.Bottles]: MAX_CARRIED_LOOT });
 
       expect(createTable().canCarryMore(inventory)).toBe(false);
     });
 
-    it('Предметы улова делят места между собой: бутылки, макулатура и книги считаются вместе', () => {
+    it('Бутылки, макулатура и книги считаются в переносимом лимите вместе', () => {
       const inventory = new Inventory({
         [Item.Bottles]: 10,
         [Item.WastePaper]: 10,
@@ -38,7 +38,7 @@ describe('LootTable', () => {
       expect(createTable().canCarryMore(inventory)).toBe(false);
     });
 
-    it('Не улов переносимый лимит не занимает: деньги мест не едят', () => {
+    it('Деньги переносимый лимит не занимают', () => {
       const inventory = new Inventory({ [Item.Money]: 1000 });
 
       expect(createTable().canCarryMore(inventory)).toBe(true);

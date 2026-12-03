@@ -5,13 +5,13 @@ import type { Mocked } from 'vitest';
 import type { ILootTable } from '../src';
 
 export type MockedLootTableOptions = {
-  /** Находки, которые таблица выдаёт по очереди. По умолчанию — пустой список: улов не находится */
+  /** Находки, которые таблица выдаёт по очереди. По умолчанию — пустой список: находок нет */
   finds?: Item[];
   /** Унесёт ли NPC ещё хоть что-то. По умолчанию — унесёт */
   canCarryMore?: boolean;
 };
 
-/** Мок таблицы улова (см. createMockedLootTable) */
+/** Мок таблицы добычи (см. createMockedLootTable) */
 export type MockedLootTable = Mocked<ILootTable> & {
   /**
    * Инвентари, с которыми таблицу спрашивали про следующую находку, снятые в момент вопроса. Задача
@@ -21,7 +21,7 @@ export type MockedLootTable = Mocked<ILootTable> & {
   carried: InventoryCounts[];
 };
 
-/** Создаёт мок таблицы улова, который выдаёт переданные находки по очереди, а потом — ничего */
+/** Создаёт мок таблицы добычи, который выдаёт переданные находки по очереди, а потом — ничего */
 export function createMockedLootTable(options: MockedLootTableOptions = {}): MockedLootTable {
   const { finds = [], canCarryMore = true } = options;
   const carried: InventoryCounts[] = [];

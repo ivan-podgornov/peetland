@@ -74,7 +74,7 @@ describe('HomelessActivityTaskFactory', () => {
         })
       );
 
-      // Бутылок и денег нет, попрошайничать негде: бомж идёт копаться в мусорке и разыгрывает улов
+      // Бутылок и денег нет, попрошайничать негде: бомж идёт копаться в мусорке и разыгрывает добычу
       planSteps(factory.create(), NpcStateBuilder.default());
 
       expect(random.pickWeighted).toHaveBeenCalled();

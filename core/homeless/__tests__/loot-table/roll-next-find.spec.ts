@@ -4,28 +4,23 @@ import { createMockedItemCatalog } from '@peetland/inventory/dev';
 import { createMockedRandom } from '@peetland/random/dev';
 import { describe, expect, it } from 'vitest';
 
-import {
-  BOOK_LOOT_WEIGHT,
-  BOTTLE_LOOT_WEIGHT,
-  MAX_CARRIED_LOOT,
-  WASTE_PAPER_LOOT_WEIGHT,
-} from '../../src/constants';
+import { LOOT_WEIGHTS, MAX_CARRIED_LOOT } from '../../src/constants';
 import { LootTable } from '../../src/loot-table';
 
-/** Книги из настоящего каталога: по тегу книги их находит и таблица улова */
+/** Книги из настоящего каталога: по тегу книги их находит и таблица добычи */
 const BOOKS = new ItemCatalog().getItemsByTag(ItemTag.Book);
 /** Вес каждой книги: книги делят вес книг поровну */
-const BOOK_WEIGHT = BOOK_LOOT_WEIGHT / BOOKS.length;
+const BOOK_WEIGHT = LOOT_WEIGHTS.books / BOOKS.length;
 
-/** Записи таблицы улова в том виде, в каком их получает pickWeighted */
-const LOOT_WEIGHTS = [
+/** Записи таблицы добычи в том виде, в каком их получает pickWeighted */
+const LOOT_ENTRIES = [
   {
     value: Item.Bottles,
-    weight: BOTTLE_LOOT_WEIGHT,
+    weight: LOOT_WEIGHTS.bottles,
   },
   {
     value: Item.WastePaper,
-    weight: WASTE_PAPER_LOOT_WEIGHT,
+    weight: LOOT_WEIGHTS.wastePaper,
   },
   ...BOOKS.map((item) => ({
     value: item,
@@ -44,7 +39,7 @@ describe('LootTable', () => {
 
       table.rollNextFind(new Inventory());
 
-      expect(random.pickWeighted).toHaveBeenCalledExactlyOnceWith(LOOT_WEIGHTS);
+      expect(random.pickWeighted).toHaveBeenCalledExactlyOnceWith(LOOT_ENTRIES);
     });
 
     it('Возвращает то, что выпало', () => {
@@ -68,18 +63,17 @@ describe('LootTable', () => {
         },
       });
       const random = createMockedRandom(false);
+      // Мок выбирает последнюю запись таблицы: книги стоят последними, и предмет без тега книги
+      // выдал бы себя первым делом
+      random.pickWeighted.mockImplementation((entries) => entries.at(-1)?.value);
       const table = new LootTable({
         random,
         catalog,
       });
 
-      table.rollNextFind(new Inventory());
+      const find = table.rollNextFind(new Inventory());
 
-      const entries = random.pickWeighted.mock.calls.at(0)?.[0] ?? [];
-      const items = entries.map(({ value }) => value);
-
-      expect(items).not.toContain(Item.PhysicsBook);
-      expect(items).toContain(Item.SpaceBook);
+      expect(find).toBe(Item.SpaceBook);
     });
 
     it('Если уносить нечего, ничего не разыгрывает: возвращает null и не тратит случайные числа', () => {

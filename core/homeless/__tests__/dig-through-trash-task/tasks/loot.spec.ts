@@ -12,8 +12,8 @@ import {
 
 describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
-    describe('Улов', () => {
-      it('Кладёт в план всё, что выдала таблица улова', () => {
+    describe('Добыча', () => {
+      it('Кладёт в план всё, что выдала таблица добычи', () => {
         const addItem = vi.fn(() => createStubNpcTask('add-item'));
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
@@ -68,7 +68,7 @@ describe('DigThroughTrashTask', () => {
         });
       });
 
-      it('Улов планируется на копии инвентаря: планирование не меняет состояние NPC', () => {
+      it('Добыча планируется на копии инвентаря: планирование не меняет состояние NPC', () => {
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
           createNpcTaskFactory(),

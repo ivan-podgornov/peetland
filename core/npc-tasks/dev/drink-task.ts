@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 
 import type { DrinkTaskOptions, INpcTaskFactory } from '../src';
 import { DrinkTask } from '../src/drink-task';
@@ -12,7 +12,7 @@ export function createDrinkTask(
 ): DrinkTask {
   return new DrinkTask(
     {
-      booze: Item.Booze,
+      booze: ItemId.Booze,
       ...options,
     },
     { npcTaskFactory }

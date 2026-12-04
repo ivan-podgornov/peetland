@@ -1,5 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item, ItemCatalog } from '@peetland/inventory';
+import { ItemId, ItemCatalog } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
 import { TEST_SHOP, TEST_MEAL_SPOT, createPlaces } from '@peetland/places/dev';
@@ -8,11 +8,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { createMockedAddictionsTaskFactory, createSatisfyAlcoholismTask } from '../../dev';
 
 /** Базовая цена пойла по каталогу предметов */
-const BOOZE_BASE_PRICE = new ItemCatalog().getBasePrice(Item.Booze);
+const BOOZE_BASE_PRICE = new ItemCatalog().getBasePrice(ItemId.Booze);
 
 /** Состояние NPC, у которого пойла нет, а денег ровно на него */
 function createStateWithMoney(money = BOOZE_BASE_PRICE) {
-  return new NpcStateBuilder().withInventory({ [Item.Money]: money }).build();
+  return new NpcStateBuilder().withInventory({ [ItemId.Money]: money }).build();
 }
 
 describe('SatisfyAlcoholismTask', () => {

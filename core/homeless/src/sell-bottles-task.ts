@@ -1,6 +1,6 @@
 import { TransactionTask } from '@peetland/htn';
 import type { CompoundTask, Method, Task } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
@@ -81,11 +81,11 @@ export class SellBottlesTask implements CompoundTask<NpcState, NpcContext> {
       new TransactionTask('hand-over-bottles', [
         npcTaskFactory.playAnimation({ animation: 'item-give' }),
         npcTaskFactory.removeItem({
-          item: Item.Bottles,
+          item: ItemId.Bottles,
           count: bottles,
         }),
         npcTaskFactory.addItem({
-          item: Item.Money,
+          item: ItemId.Money,
           count: bottles * BOTTLE_PRICE,
         }),
       ]),
@@ -94,6 +94,6 @@ export class SellBottlesTask implements CompoundTask<NpcState, NpcContext> {
 
   /** Сколько у NPC бутылок */
   private countBottles(state: NpcState): number {
-    return state.self.inventory.get(Item.Bottles);
+    return state.self.inventory.get(ItemId.Bottles);
   }
 }

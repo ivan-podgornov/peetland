@@ -1,18 +1,32 @@
 import { describe, expect, it } from 'vitest';
 
-import { Inventory, Item } from '../src';
+import { Inventory, ItemId, ItemTag } from '../src';
 
 describe('Inventory', () => {
   describe('#clone', () => {
     it('Возвращает инвентарь с тем же количеством предметов', () => {
       const inventory = new Inventory({
-        [Item.Money]: 5,
-        [Item.Bottles]: 2,
+        [ItemId.Money]: 5,
+        [ItemId.Bottles]: 2,
       });
 
       expect(inventory.clone().getAll()).toStrictEqual({
-        [Item.Money]: 5,
-        [Item.Bottles]: 2,
+        [ItemId.Money]: 5,
+        [ItemId.Bottles]: 2,
+      });
+    });
+
+    it('В копии книги считаются вместе по тегу и отдельно по изданиям', () => {
+      const inventory = new Inventory();
+      inventory.add(ItemId.SpaceBook, 2);
+      inventory.add(ItemId.PhysicsBook, 1);
+
+      const copy = inventory.clone();
+
+      expect(copy.countByTag(ItemTag.Book)).toBe(3);
+      expect(copy.getAll()).toStrictEqual({
+        'space-book': 2,
+        'physics-book': 1,
       });
     });
 
@@ -23,21 +37,21 @@ describe('Inventory', () => {
     });
 
     it('Изменение копии не меняет исходный инвентарь', () => {
-      const inventory = new Inventory({ [Item.Money]: 5 });
+      const inventory = new Inventory({ [ItemId.Money]: 5 });
       const copy = inventory.clone();
 
-      copy.add(Item.Money, 10);
+      copy.add(ItemId.Money, 10);
 
-      expect(inventory.get(Item.Money)).toBe(5);
+      expect(inventory.get(ItemId.Money)).toBe(5);
     });
 
     it('Изменение исходного инвентаря не меняет копию', () => {
-      const inventory = new Inventory({ [Item.Money]: 5 });
+      const inventory = new Inventory({ [ItemId.Money]: 5 });
       const copy = inventory.clone();
 
-      inventory.add(Item.Money, 10);
+      inventory.add(ItemId.Money, 10);
 
-      expect(copy.get(Item.Money)).toBe(5);
+      expect(copy.get(ItemId.Money)).toBe(5);
     });
   });
 });

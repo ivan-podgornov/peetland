@@ -1,6 +1,6 @@
 import { TransactionTask } from '@peetland/htn';
 import type { CompoundTask, Method, Task } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
 import { PlaceType } from '@peetland/places';
@@ -123,10 +123,10 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
    * Разыгрывает находки захода у таблицы: каждая — с учётом того, что NPC уже несёт, и
    * того, что уже запланировано найти
    */
-  private planLoot(state: NpcState): Item[] {
+  private planLoot(state: NpcState): ItemId[] {
     const { lootTable } = this.deps;
     const carried = state.self.inventory.clone();
-    const finds: Item[] = [];
+    const finds: ItemId[] = [];
 
     for (let find = 0; find < MAX_FINDS_PER_VISIT; find++) {
       const next = lootTable.rollNextFind(carried);

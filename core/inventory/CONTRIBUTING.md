@@ -3,21 +3,25 @@
 Инвентарь персонажа: сколько у него каких предметов.
 
 ```ts
-import { Inventory, Item } from '@peetland/inventory';
+import { Inventory, ItemId } from '@peetland/inventory';
 
 const inventory = new Inventory();
 
-inventory.add(Item.Bottles, 3);
-inventory.has(Item.Bottles); // true
-inventory.remove(Item.Bottles, 5); // false, бутылок не хватает, инвентарь не изменился
-inventory.remove(Item.Bottles, 3); // true
-inventory.get(Item.Bottles); // 0
+inventory.add(ItemId.Bottles, 3);
+inventory.has(ItemId.Bottles); // true
+inventory.remove(ItemId.Bottles, 5); // false, бутылок не хватает, инвентарь не изменился
+inventory.remove(ItemId.Bottles, 3); // true
+inventory.get(ItemId.Bottles); // 0
 ```
 
 ## Предметы
 
-Предметы перечислены в enum `Item`: деньги (`Money`), бутылки (`Bottles`), пойло (`Booze`), еда,
-макулатура (`WastePaper`) и книги. В коде предметы всегда указываются через enum, а не строками.
+У каждого описания в каталоге есть стабильный идентификатор (`ItemId`) и тип (`Item`).
+Инвентарь считает экземпляры по ID. Например, у «Занимательной астрономии» и «Физики для
+самых маленьких» общий тип `Item.Book`, но ID разные — `space-book` и `physics-book`.
+Таблица находок возвращает ID конкретного издания. Название книги доступно в
+`catalog.getDefinition(id).properties.title`. Копии и сохранения инвентаря содержат только ID
+и количества. Строковые ключи прежних сохранений подходят и для восстановления изданий.
 
 ## Каталог предметов
 
@@ -25,8 +29,7 @@ inventory.get(Item.Bottles); // 0
 Предмет описывается тегами: тег — ключ в `properties` его описания (`ItemDefinition`). Тег-группа
 значения не имеет и только отмечает группу — например, макулатуру или пойло, а тег-свойство несёт
 значение — например, сытость еды. Какой тег какое значение несёт, задаёт таблица `ItemProperties`.
-Тип значения — дело этой таблицы: сегодня это числа, но потребители читают теги через методы
-каталога и не полагаются на то, чем значение является.
+Например, сытость задаётся числом, а название книги — строкой.
 
 Кроме тегов, описание предмета несёт название и базовую цену `basePrice` — цену, от которой
 считает тот, кто продаёт: цена в магазине может быть выше. У предмета, который нельзя купить,
@@ -51,7 +54,7 @@ inventory.get(Item.Bottles); // 0
 const readonly: IReadonlyInventory = inventory;
 const copy = readonly.clone();
 
-copy.add(Item.Money, 10); // инвентарь не изменился
+copy.add(ItemId.Money, 10); // инвентарь не изменился
 ```
 
 ## Предметы по тегам
@@ -62,8 +65,8 @@ copy.add(Item.Money, 10); // инвентарь не изменился
 `clone()` возвращает предметы с тегом по каталогу оригинала, а не по умолчанию.
 
 ```ts
-inventory.add(Item.RomashkaLoaf, 2);
-inventory.add(Item.SmilePizza);
+inventory.add(ItemId.RomashkaLoaf, 2);
+inventory.add(ItemId.SmilePizza, 1);
 inventory.countByTag(ItemTag.Satiety); // 3
 inventory.getItemsByTag(ItemTag.Alcohol); // []
 ```

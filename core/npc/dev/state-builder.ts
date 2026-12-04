@@ -37,7 +37,7 @@ type VisibleNpcsBuild = (radius: number) => INpc[];
  *
  * @example
  * const state = new NpcStateBuilder()
- *   .withInventory({ [Item.Money]: 50 })
+ *   .withInventory({ [ItemId.Money]: 50 })
  *   .withPsyche((psyche) => psyche.withFeeling(Feeling.Shame, 30).build())
  *   .withNeeds((needs) => needs.withValue(Need.Satiety, 10).build())
  *   .build();

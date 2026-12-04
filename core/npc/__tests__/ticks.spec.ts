@@ -1,6 +1,6 @@
 import { createControlledObservable } from '@peetland/events/dev';
 import { createMockedHTN } from '@peetland/htn/dev';
-import { Inventory, Item } from '@peetland/inventory';
+import { Inventory, ItemId } from '@peetland/inventory';
 import { createMockedPsyche } from '@peetland/psyche/dev';
 import { createActor } from '@peetland/virtual-actor/dev';
 import { describe, expect, it, vi } from 'vitest';
@@ -118,7 +118,7 @@ describe('Npc', () => {
       const ticks = createControlledObservable();
       const htn = createMockedHTN<NpcState, NpcContext>();
       vi.mocked(htn.update).mockImplementation((_state: NpcState, context: NpcContext) => {
-        context.inventory.add(Item.Booze, 1);
+        context.inventory.add(ItemId.Booze, 1);
       });
       const npc = new Npc(
         createNpcData(),
@@ -130,7 +130,7 @@ describe('Npc', () => {
 
       ticks.subscriber.next(undefined);
 
-      expect(npc.getState().self.inventory.get(Item.Booze)).toBe(1);
+      expect(npc.getState().self.inventory.get(ItemId.Booze)).toBe(1);
     });
   });
 });

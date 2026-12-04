@@ -1,11 +1,11 @@
 import type { PrimitiveTask, TaskResult } from '@peetland/htn';
-import type { Item } from '@peetland/inventory';
+import type { ItemId } from '@peetland/inventory';
 
 import type { NpcContext, NpcState } from '@peetland/npc';
 
 export type RemoveItemTaskOptions = {
   /** Какой предмет отнять */
-  item: Item;
+  item: ItemId;
   /** Сколько предмета отнять */
   count: number;
 };

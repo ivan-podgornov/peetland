@@ -1,6 +1,6 @@
 import type { AnimationId } from '@peetland/game';
 import type { CompoundTask, Method } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ActivityType } from '@peetland/needs';
 import type { NpcContext, NpcState } from '@peetland/npc';
 
@@ -16,11 +16,11 @@ export type EatTaskDeps = {
  */
 export class EatTask implements CompoundTask<NpcState, NpcContext> {
   /** Какой анимацией NPC ест еду */
-  private animationFor(food: Item): AnimationId {
+  private animationFor(food: ItemId): AnimationId {
     // «Ромашка» круглая, её едят как пиццу
     switch (food) {
-      case Item.RomashkaLoaf:
-      case Item.SmilePizza:
+      case ItemId.RomashkaLoaf:
+      case ItemId.SmilePizza:
         return 'eat-pizza';
     }
 

@@ -1,5 +1,5 @@
 import { plan } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
 import { describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ describe('SellBottlesTask', () => {
 
         plan(
           task,
-          new NpcStateBuilder().withInventory({ [Item.Bottles]: BOTTLES_TO_SELL }).build()
+          new NpcStateBuilder().withInventory({ [ItemId.Bottles]: BOTTLES_TO_SELL }).build()
         );
 
         expect(playAnimation).toHaveBeenCalledExactlyOnceWith({ animation: 'item-give' });
@@ -33,10 +33,10 @@ describe('SellBottlesTask', () => {
           createNpcTaskFactory({ removeItem })
         );
 
-        plan(task, new NpcStateBuilder().withInventory({ [Item.Bottles]: 12 }).build());
+        plan(task, new NpcStateBuilder().withInventory({ [ItemId.Bottles]: 12 }).build());
 
         expect(removeItem).toHaveBeenCalledExactlyOnceWith({
-          item: Item.Bottles,
+          item: ItemId.Bottles,
           count: 12,
         });
       });
@@ -48,10 +48,10 @@ describe('SellBottlesTask', () => {
           createNpcTaskFactory({ addItem })
         );
 
-        plan(task, new NpcStateBuilder().withInventory({ [Item.Bottles]: 12 }).build());
+        plan(task, new NpcStateBuilder().withInventory({ [ItemId.Bottles]: 12 }).build());
 
         expect(addItem).toHaveBeenCalledExactlyOnceWith({
-          item: Item.Money,
+          item: ItemId.Money,
           count: 12 * BOTTLE_PRICE,
         });
       });

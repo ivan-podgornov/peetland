@@ -1,6 +1,6 @@
 import type { Vector3 } from '@peetland/geometry';
 import type { CompoundTask, Method, Task } from '@peetland/htn';
-import type { Item } from '@peetland/inventory';
+import type { ItemId } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
@@ -50,13 +50,13 @@ export class SatisfyHungerTask implements CompoundTask<NpcState, NpcContext> {
     ];
   }
 
-  private foodFromInventory(state: NpcState): Item | null {
+  private foodFromInventory(state: NpcState): ItemId | null {
     const { foodChooser } = this.deps;
 
     return foodChooser.chooseFromInventory(state, this.satiety(state));
   }
 
-  private foodToBuy(state: NpcState): Item | null {
+  private foodToBuy(state: NpcState): ItemId | null {
     const { foodChooser } = this.deps;
 
     return foodChooser.chooseToBuy(state, this.satiety(state));

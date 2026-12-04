@@ -1,5 +1,5 @@
 import { plan, planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
 import { PlaceType } from '@peetland/places';
@@ -19,14 +19,14 @@ describe('DigThroughTrashTask', () => {
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
           createNpcTaskFactory(),
-          createMockedLootTable({ finds: [Item.Bottles] })
+          createMockedLootTable({ finds: [ItemId.Bottles] })
         );
 
         expect(planSteps(task, NpcStateBuilder.default())).not.toBeNull();
       });
 
       it('Спрашивает у таблицы находок, унесёт ли NPC ещё хоть что-то, с инвентарём NPC', () => {
-        const lootTable = createMockedLootTable({ finds: [Item.Bottles] });
+        const lootTable = createMockedLootTable({ finds: [ItemId.Bottles] });
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
           createNpcTaskFactory(),

@@ -1,5 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
@@ -18,7 +18,7 @@ describe('SatisfyAlcoholismTask', () => {
       });
       const state = new NpcStateBuilder()
         .withPosition(...IN_SPOT)
-        .withInventory({ [Item.Booze]: 1 })
+        .withInventory({ [ItemId.Booze]: 1 })
         .build();
 
       expect(planTree(planSteps(task, state) ?? [])).toStrictEqual(
@@ -35,12 +35,12 @@ describe('SatisfyAlcoholismTask', () => {
       });
       const state = new NpcStateBuilder()
         .withPosition(...IN_SPOT)
-        .withInventory({ [Item.Booze]: 1 })
+        .withInventory({ [ItemId.Booze]: 1 })
         .build();
 
       planSteps(task, state);
 
-      expect(drink).toHaveBeenCalledExactlyOnceWith({ booze: Item.Booze });
+      expect(drink).toHaveBeenCalledExactlyOnceWith({ booze: ItemId.Booze });
     });
   });
 });

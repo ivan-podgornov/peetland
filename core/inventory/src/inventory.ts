@@ -1,10 +1,10 @@
 import { ItemCatalog } from './catalog';
 import type { IItemCatalog } from './catalog';
-import { Item } from './item';
+import { ItemId } from './item-id';
 import { ItemTag } from './item-tag';
 
 /** Количество каждого предмета. Предметов, которых нет в инвентаре, в объекте нет */
-export type InventoryCounts = Partial<Record<Item, number>>;
+export type InventoryCounts = Partial<Record<ItemId, number>>;
 
 /** Зависимости инвентаря */
 export type InventoryDeps = {
@@ -17,15 +17,15 @@ export type InventoryDeps = {
  */
 export interface IReadonlyInventory {
   /** Возвращает количество предмета или 0, если его нет */
-  get(item: Item): number;
+  get(item: ItemId): number;
   /** Возвращает количество всех предметов, которые есть в инвентаре */
   getAll(): InventoryCounts;
   /** Возвращает, есть ли предмет в инвентаре */
-  has(item: Item): boolean;
+  has(item: ItemId): boolean;
   /** Возвращает, сколько всего предметов с тегом лежит в инвентаре */
   countByTag(tag: ItemTag): number;
   /** Возвращает предметы с тегом, которые есть в инвентаре */
-  getItemsByTag(tag: ItemTag): Item[];
+  getItemsByTag(tag: ItemTag): ItemId[];
   /** Возвращает копию инвентаря, в которую можно писать. Исходный инвентарь копия не меняет */
   clone(): Inventory;
 }
@@ -35,7 +35,7 @@ export interface IReadonlyInventory {
  * дробное. Предметы с нулевым количеством не хранятся
  */
 export class Inventory implements IReadonlyInventory {
-  private readonly counts = new Map<Item, number>();
+  private readonly counts = new Map<ItemId, number>();
   private readonly itemCatalog: IItemCatalog;
 
   /**
@@ -46,7 +46,7 @@ export class Inventory implements IReadonlyInventory {
     const { itemCatalog = new ItemCatalog() } = deps;
 
     this.itemCatalog = itemCatalog;
-    Object.values(Item).forEach((item) => {
+    Object.values(ItemId).forEach((item) => {
       const count = counts[item];
       if (count !== undefined) {
         this.set(item, count);
@@ -55,7 +55,7 @@ export class Inventory implements IReadonlyInventory {
   }
 
   /** Возвращает количество предмета или 0, если его нет */
-  get(item: Item): number {
+  get(item: ItemId): number {
     return this.counts.get(item) ?? 0;
   }
 
@@ -73,13 +73,13 @@ export class Inventory implements IReadonlyInventory {
   }
 
   /** Устанавливает количество предмета */
-  set(item: Item, count: number): void {
+  set(item: ItemId, count: number): void {
     assertCount(count);
     this.write(item, count);
   }
 
   /** Возвращает, есть ли предмет в инвентаре */
-  has(item: Item): boolean {
+  has(item: ItemId): boolean {
     return this.get(item) > 0;
   }
 
@@ -89,12 +89,12 @@ export class Inventory implements IReadonlyInventory {
   }
 
   /** Возвращает предметы с тегом, которые есть в инвентаре */
-  getItemsByTag(tag: ItemTag): Item[] {
+  getItemsByTag(tag: ItemTag): ItemId[] {
     return this.itemCatalog.getItemsByTag(tag).filter((item) => this.has(item));
   }
 
   /** Добавляет указанное количество предмета */
-  add(item: Item, count: number): void {
+  add(item: ItemId, count: number): void {
     assertCount(count);
     this.write(item, this.get(item) + count);
   }
@@ -103,7 +103,7 @@ export class Inventory implements IReadonlyInventory {
    * Отнимает указанное количество предмета, если его хватает. Если не хватает, инвентарь не
    * меняется. Возвращает, удалось ли отнять
    */
-  remove(item: Item, count: number): boolean {
+  remove(item: ItemId, count: number): boolean {
     assertCount(count);
     const current = this.get(item);
     if (current < count) {
@@ -114,7 +114,7 @@ export class Inventory implements IReadonlyInventory {
     return true;
   }
 
-  private write(item: Item, count: number): void {
+  private write(item: ItemId, count: number): void {
     if (count === 0) {
       this.counts.delete(item);
     } else {

@@ -1,7 +1,7 @@
 import { ConsumptionType } from '@peetland/addictions';
 import { Geometry } from '@peetland/geometry';
 import { ParallelTask } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ActivityType } from '@peetland/needs';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createPlace } from '@peetland/places/dev';
@@ -72,7 +72,7 @@ describe('NpcTaskFactory', () => {
       const factory = new NpcTaskFactory(createNpcTaskFactoryDeps());
 
       const task = factory.addItem({
-        item: Item.Booze,
+        item: ItemId.Booze,
         count: 1,
       });
 
@@ -85,7 +85,7 @@ describe('NpcTaskFactory', () => {
       const factory = new NpcTaskFactory(createNpcTaskFactoryDeps());
 
       const task = factory.removeItem({
-        item: Item.Booze,
+        item: ItemId.Booze,
         count: 1,
       });
 
@@ -189,7 +189,7 @@ describe('NpcTaskFactory', () => {
       const factory = new NpcTaskFactory(createNpcTaskFactoryDeps());
 
       const task = factory.purchase({
-        item: Item.Booze,
+        item: ItemId.Booze,
         count: 1,
         price: 100,
       });
@@ -204,7 +204,7 @@ describe('NpcTaskFactory', () => {
 
       const task = factory.needsPerform({
         type: ActivityType.Eat,
-        details: { food: Item.SmilePizza },
+        details: { food: ItemId.SmilePizza },
       });
 
       expect(task).toBeInstanceOf(NeedsPerformTask);
@@ -217,7 +217,7 @@ describe('NpcTaskFactory', () => {
 
       const task = factory.addictionsConsume({
         type: ConsumptionType.Drink,
-        details: { booze: Item.Booze },
+        details: { booze: ItemId.Booze },
       });
 
       expect(task).toBeInstanceOf(AddictionsConsumeTask);
@@ -228,7 +228,7 @@ describe('NpcTaskFactory', () => {
     it('Возвращает DrinkTask', () => {
       const factory = new NpcTaskFactory(createNpcTaskFactoryDeps());
 
-      const task = factory.drink({ booze: Item.Booze });
+      const task = factory.drink({ booze: ItemId.Booze });
 
       expect(task).toBeInstanceOf(DrinkTask);
     });
@@ -238,7 +238,7 @@ describe('NpcTaskFactory', () => {
     it('Возвращает EatTask', () => {
       const factory = new NpcTaskFactory(createNpcTaskFactoryDeps());
 
-      const task = factory.eat({ food: Item.SmilePizza });
+      const task = factory.eat({ food: ItemId.SmilePizza });
 
       expect(task).toBeInstanceOf(EatTask);
     });

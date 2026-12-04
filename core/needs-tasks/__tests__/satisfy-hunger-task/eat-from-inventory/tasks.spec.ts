@@ -1,5 +1,5 @@
 import { createStubTask, planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
@@ -13,7 +13,7 @@ describe('SatisfyHungerTask', () => {
   describe('Метод eat-from-inventory', () => {
     describe('Задачи', () => {
       it('Выбирает еду из инвентаря на текущую сытость', () => {
-        const foodChooser = createMockedFoodChooser({ fromInventory: Item.RomashkaLoaf });
+        const foodChooser = createMockedFoodChooser({ fromInventory: ItemId.RomashkaLoaf });
         const task = createSatisfyHungerTask({
           foodChooser,
           places: createMockedPlaces(),
@@ -31,7 +31,7 @@ describe('SatisfyHungerTask', () => {
         const eat = vi.fn(() => createStubTask<NpcState, NpcContext>('eat'));
         const task = createSatisfyHungerTask({
           npcTaskFactory: createNpcTaskFactory({ eat }),
-          foodChooser: createMockedFoodChooser({ fromInventory: Item.RomashkaLoaf }),
+          foodChooser: createMockedFoodChooser({ fromInventory: ItemId.RomashkaLoaf }),
           places: createMockedPlaces(),
         });
         const state = new NpcStateBuilder()
@@ -40,7 +40,7 @@ describe('SatisfyHungerTask', () => {
 
         planSteps(task, state);
 
-        expect(eat).toHaveBeenCalledExactlyOnceWith({ food: Item.RomashkaLoaf });
+        expect(eat).toHaveBeenCalledExactlyOnceWith({ food: ItemId.RomashkaLoaf });
       });
     });
   });

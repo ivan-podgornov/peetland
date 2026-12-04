@@ -1,4 +1,4 @@
-import { Item, ItemCatalog, ItemTag } from '@peetland/inventory';
+import { Item, ItemId, ItemCatalog, ItemTag } from '@peetland/inventory';
 import { Inventory } from '@peetland/inventory';
 import { createMockedItemCatalog } from '@peetland/inventory/dev';
 import { createMockedRandom } from '@peetland/random/dev';
@@ -15,11 +15,11 @@ const BOOK_WEIGHT = LOOT_WEIGHTS.books / BOOKS.length;
 /** Записи таблицы находок в том виде, в каком их получает pickWeighted */
 const LOOT_ENTRIES = [
   {
-    value: Item.Bottles,
+    value: ItemId.Bottles,
     weight: LOOT_WEIGHTS.bottles,
   },
   {
-    value: Item.WastePaper,
+    value: ItemId.WastePaper,
     weight: LOOT_WEIGHTS.wastePaper,
   },
   ...BOOKS.map((item) => ({
@@ -44,18 +44,19 @@ describe('LootTable', () => {
 
     it('Возвращает то, что выпало', () => {
       const random = createMockedRandom(false);
-      random.pickWeighted.mockReturnValueOnce(Item.UfoBook);
+      random.pickWeighted.mockReturnValueOnce(ItemId.UfoBook);
       const table = new LootTable({
         random,
         catalog: new ItemCatalog(),
       });
 
-      expect(table.rollNextFind(new Inventory())).toBe(Item.UfoBook);
+      expect(table.rollNextFind(new Inventory())).toBe(ItemId.UfoBook);
     });
 
     it('Книги берутся из каталога: предмет без тега книги в розыгрыш не попадает', () => {
       const catalog = createMockedItemCatalog({
-        [Item.PhysicsBook]: {
+        [ItemId.PhysicsBook]: {
+          type: Item.Book,
           name: '«Физика для самых маленьких»',
           properties: {
             [ItemTag.Recyclable]: true,
@@ -73,7 +74,7 @@ describe('LootTable', () => {
 
       const find = table.rollNextFind(new Inventory());
 
-      expect(find).toBe(Item.SpaceBook);
+      expect(find).toBe(ItemId.SpaceBook);
     });
 
     it('Если уносить нечего, ничего не разыгрывает: возвращает null и не тратит случайные числа', () => {
@@ -83,7 +84,7 @@ describe('LootTable', () => {
         catalog: new ItemCatalog(),
       });
 
-      const find = table.rollNextFind(new Inventory({ [Item.Bottles]: MAX_CARRIED_LOOT }));
+      const find = table.rollNextFind(new Inventory({ [ItemId.Bottles]: MAX_CARRIED_LOOT }));
 
       expect(find).toBeNull();
       expect(random.pickWeighted).not.toHaveBeenCalled();

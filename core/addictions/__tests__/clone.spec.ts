@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ManualTime } from '@peetland/timings';
 import { describe, expect, it } from 'vitest';
 
@@ -35,7 +35,7 @@ describe('Addictions', () => {
       addictions.clone().consume(
         {
           type: ConsumptionType.Drink,
-          details: { booze: Item.Booze },
+          details: { booze: ItemId.Booze },
         },
         time
       );
@@ -58,7 +58,7 @@ describe('Addictions', () => {
       addictions.consume(
         {
           type: ConsumptionType.Drink,
-          details: { booze: Item.Booze },
+          details: { booze: ItemId.Booze },
         },
         time
       );

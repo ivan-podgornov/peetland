@@ -1,5 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { InventoryCounts } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
@@ -31,20 +31,20 @@ function planActivity(inventory: InventoryCounts, sell = false) {
 describe('HomelessActivityTask', () => {
   describe('Когда денег хватает', () => {
     it('Если денег ENOUGH_MONEY, не попрошайничает и не роется в мусорках', () => {
-      expect(planActivity({ [Item.Money]: ENOUGH_MONEY })).toBeNull();
+      expect(planActivity({ [ItemId.Money]: ENOUGH_MONEY })).toBeNull();
     });
 
     it('Считает и выручку за бутылки: если денег вместе с ней ENOUGH_MONEY, не попрошайничает', () => {
       const plan = planActivity({
-        [Item.Money]: ENOUGH_MONEY - 2 * BOTTLE_PRICE,
-        [Item.Bottles]: 2,
+        [ItemId.Money]: ENOUGH_MONEY - 2 * BOTTLE_PRICE,
+        [ItemId.Bottles]: 2,
       });
 
       expect(plan).toBeNull();
     });
 
     it('Если денег вместе с выручкой за бутылки меньше ENOUGH_MONEY, попрошайничает', () => {
-      const plan = planActivity({ [Item.Money]: ENOUGH_MONEY - 1 });
+      const plan = planActivity({ [ItemId.Money]: ENOUGH_MONEY - 1 });
 
       expect(planTree(plan ?? [])).toStrictEqual(
         new PlanStructureBuilder()
@@ -54,7 +54,7 @@ describe('HomelessActivityTask', () => {
     });
 
     it('Сдаёт бутылки, даже если денег хватает', () => {
-      const plan = planActivity({ [Item.Money]: ENOUGH_MONEY }, true);
+      const plan = planActivity({ [ItemId.Money]: ENOUGH_MONEY }, true);
 
       expect(planTree(plan ?? [])).toStrictEqual(
         new PlanStructureBuilder()

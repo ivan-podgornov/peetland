@@ -1,5 +1,5 @@
 import { plan, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
 import { PlaceType } from '@peetland/places';
@@ -11,7 +11,7 @@ import { BOTTLES_TO_SELL } from '../../../src/constants';
 
 /** Создаёт состояние NPC, у которого бутылок хватает на пойло: без них план не составляется */
 function createStateWithBottles() {
-  return new NpcStateBuilder().withInventory({ [Item.Bottles]: BOTTLES_TO_SELL }).build();
+  return new NpcStateBuilder().withInventory({ [ItemId.Bottles]: BOTTLES_TO_SELL }).build();
 }
 
 describe('SellBottlesTask', () => {
@@ -41,7 +41,7 @@ describe('SellBottlesTask', () => {
         const places = createPlacesWithCollection();
         const state = new NpcStateBuilder()
           .withPosition(8, 0, 0)
-          .withInventory({ [Item.Bottles]: BOTTLES_TO_SELL })
+          .withInventory({ [ItemId.Bottles]: BOTTLES_TO_SELL })
           .build();
 
         plan(createSellBottlesTask(places), state);

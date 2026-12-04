@@ -1,5 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item, ItemCatalog } from '@peetland/inventory';
+import { ItemId, ItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
@@ -65,9 +65,9 @@ describe('BuyBoozeTask', () => {
     );
 
     expect(purchase).toHaveBeenCalledExactlyOnceWith({
-      item: Item.Booze,
+      item: ItemId.Booze,
       count: 1,
-      price: catalog.getBasePrice(Item.Booze),
+      price: catalog.getBasePrice(ItemId.Booze),
     });
   });
 });

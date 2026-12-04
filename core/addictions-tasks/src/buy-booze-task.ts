@@ -1,5 +1,5 @@
 import type { CompoundTask, Method } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { IItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
@@ -41,9 +41,9 @@ export class BuyBoozeTask implements CompoundTask<NpcState, NpcContext> {
             tolerance: BuyBoozeTask.SHOP_FACING_TOLERANCE,
           }),
           npcTaskFactory.purchase({
-            item: Item.Booze,
+            item: ItemId.Booze,
             count: 1,
-            price: itemCatalog.getBasePrice(Item.Booze),
+            price: itemCatalog.getBasePrice(ItemId.Booze),
           }),
         ],
       },

@@ -1,4 +1,4 @@
-import type { Item } from '@peetland/inventory';
+import type { ItemId } from '@peetland/inventory';
 
 /** Виды занятий, от которых меняются потребности */
 export enum ActivityType {
@@ -8,7 +8,7 @@ export enum ActivityType {
 
 /** Детали еды: что съели. От этого зависит, сколько восполнится сытости */
 export type EatDetails = Readonly<{
-  food: Item;
+  food: ItemId;
 }>;
 
 /** Детали каждого вида занятий */

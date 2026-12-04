@@ -1,5 +1,5 @@
 import type { CompoundTask, Method } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 
 import type { INpcTaskFactory, PurchaseTaskOptions } from './types';
@@ -27,11 +27,11 @@ export class PurchaseTask implements CompoundTask<NpcState, NpcContext> {
     this.methods = [
       {
         name: 'pay',
-        preconditions: (state) => state.self.inventory.get(Item.Money) >= price,
+        preconditions: (state) => state.self.inventory.get(ItemId.Money) >= price,
         tasks: [
           npcTaskFactory.playAnimation({ animation: 'pay' }),
           npcTaskFactory.removeItem({
-            item: Item.Money,
+            item: ItemId.Money,
             count: price,
           }),
           npcTaskFactory.addItem({

@@ -1,66 +1,70 @@
 import { Item } from '../item';
+import { ItemId } from '../item-id';
 import { ItemTag } from '../item-tag';
 
 import type { ItemDefinition } from './types';
 
-/** Описания всех предметов */
-export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
-  [Item.Money]: {
+type DefinitionData = Omit<ItemDefinition, 'id'>;
+
+/** Свойства предметов по стабильному ID описания */
+export const ITEM_DEFINITIONS: Readonly<Record<ItemId, DefinitionData>> = {
+  [ItemId.Money]: {
+    type: Item.Money,
     name: 'Деньги',
     properties: {},
   },
-  [Item.Bottles]: {
+  [ItemId.Bottles]: {
+    type: Item.Bottles,
     name: 'Бутылки',
     properties: {
       [ItemTag.Recyclable]: true,
     },
   },
-  [Item.Booze]: {
+  [ItemId.Booze]: {
+    type: Item.Booze,
     name: 'Пойло',
     basePrice: 100,
     properties: {
       [ItemTag.Alcohol]: true,
     },
   },
-  [Item.RomashkaLoaf]: {
+  [ItemId.RomashkaLoaf]: {
+    type: Item.RomashkaLoaf,
     name: 'Батон «Ромашка»',
     basePrice: 80,
     properties: {
       [ItemTag.Satiety]: 60,
     },
   },
-  [Item.SmilePizza]: {
+  [ItemId.SmilePizza]: {
+    type: Item.SmilePizza,
     name: 'Пицца «Смайл»',
     basePrice: 120,
     properties: {
       [ItemTag.Satiety]: 100,
     },
   },
-  [Item.WastePaper]: {
+  [ItemId.WastePaper]: {
+    type: Item.WastePaper,
     name: 'Макулатура',
     properties: {
       [ItemTag.Recyclable]: true,
     },
   },
-  [Item.UfoBook]: {
-    name: '«Воспоминания о будущем»',
-    properties: {
-      [ItemTag.Recyclable]: true,
-      [ItemTag.Book]: true,
-    },
-  },
-  [Item.SpaceBook]: {
-    name: '«Занимательная астрономия»',
-    properties: {
-      [ItemTag.Recyclable]: true,
-      [ItemTag.Book]: true,
-    },
-  },
-  [Item.PhysicsBook]: {
-    name: '«Физика для самых маленьких»',
-    properties: {
-      [ItemTag.Recyclable]: true,
-      [ItemTag.Book]: true,
-    },
-  },
+  [ItemId.UfoBook]: book('Воспоминания о будущем'),
+  [ItemId.SpaceBook]: book('Занимательная астрономия'),
+  [ItemId.PhysicsBook]: book('Физика для самых маленьких'),
 };
+
+/** Описание издания книги по её названию */
+function book(title: string): DefinitionData {
+  return {
+    type: Item.Book,
+    name: `«${title}»`,
+    properties: {
+      [ItemTag.Title]: title,
+      [ItemTag.Book]: true,
+      [ItemTag.Recyclable]: true,
+    },
+  };
+}

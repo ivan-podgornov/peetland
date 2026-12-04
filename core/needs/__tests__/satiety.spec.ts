@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ManualTime } from '@peetland/timings';
 import { describe, expect, it } from 'vitest';
 
@@ -25,13 +25,13 @@ describe('Satiety', () => {
   });
 
   describe('#getGain', () => {
-    it.each<{ food: Item; gain: number }>([
+    it.each<{ food: ItemId; gain: number }>([
       {
-        food: Item.RomashkaLoaf,
+        food: ItemId.RomashkaLoaf,
         gain: 60,
       },
       {
-        food: Item.SmilePizza,
+        food: ItemId.SmilePizza,
         gain: 100,
       },
     ])('Если съели $food, возвращает $gain', ({ food, gain }) => {
@@ -50,7 +50,7 @@ describe('Satiety', () => {
 
       const gain = satiety.getGain({
         type: ActivityType.Eat,
-        details: { food: Item.Booze },
+        details: { food: ItemId.Booze },
       });
 
       expect(gain).toBe(0);
@@ -68,20 +68,20 @@ describe('Satiety', () => {
       expect(
         satiety.getGain({
           type: ActivityType.Eat,
-          details: { food: Item.SmilePizza },
+          details: { food: ItemId.SmilePizza },
         })
       ).toBe(100);
     });
   });
 
   describe('#perform', () => {
-    it.each<{ food: Item; satiety: number }>([
+    it.each<{ food: ItemId; satiety: number }>([
       {
-        food: Item.RomashkaLoaf,
+        food: ItemId.RomashkaLoaf,
         satiety: 60,
       },
       {
-        food: Item.SmilePizza,
+        food: ItemId.SmilePizza,
         satiety: 100,
       },
     ])('Если съели $food, восполняет $satiety сытости', ({ food, satiety }) => {
@@ -117,7 +117,7 @@ describe('Satiety', () => {
       need.perform(
         {
           type: ActivityType.Eat,
-          details: { food: Item.RomashkaLoaf },
+          details: { food: ItemId.RomashkaLoaf },
         },
         time
       );
@@ -142,7 +142,7 @@ describe('Satiety', () => {
       need.perform(
         {
           type: ActivityType.Eat,
-          details: { food: Item.RomashkaLoaf },
+          details: { food: ItemId.RomashkaLoaf },
         },
         new ManualTime(end)
       );
@@ -163,7 +163,7 @@ describe('Satiety', () => {
       need.perform(
         {
           type: ActivityType.Eat,
-          details: { food: Item.SmilePizza },
+          details: { food: ItemId.SmilePizza },
         },
         time
       );

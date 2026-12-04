@@ -1,5 +1,5 @@
 import { createStubTask, planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
@@ -25,7 +25,7 @@ describe('NeedsTaskFactory', () => {
       const factory = new NeedsTaskFactory(
         createNeedsTaskFactoryDeps({
           places,
-          foodChooser: createMockedFoodChooser({ toBuy: Item.SmilePizza }),
+          foodChooser: createMockedFoodChooser({ toBuy: ItemId.SmilePizza }),
         })
       );
 
@@ -40,7 +40,7 @@ describe('NeedsTaskFactory', () => {
         createNeedsTaskFactoryDeps({
           places: createPlacesWithShopAndMealSpot(),
           npcTaskFactory: createNpcTaskFactory({ purchase }),
-          foodChooser: createMockedFoodChooser({ toBuy: Item.SmilePizza }),
+          foodChooser: createMockedFoodChooser({ toBuy: ItemId.SmilePizza }),
         })
       );
 

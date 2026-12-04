@@ -1,5 +1,5 @@
 import { plan } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import type { TryLuckTaskOptions } from '@peetland/npc-tasks';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
@@ -14,7 +14,7 @@ import {
 import { FIND_CHANCE, MAX_FINDS_PER_VISIT } from '../../../src/constants';
 
 /** Планирует заход с таблицей, которая выдаёт переданные находки. Возвращает мок addItem */
-function planWithFinds(finds: Item[], overrides: Parameters<typeof createNpcTaskFactory>[0]) {
+function planWithFinds(finds: ItemId[], overrides: Parameters<typeof createNpcTaskFactory>[0]) {
   const addItem = vi.fn(() => createStubNpcTask('add-item'));
   const task = createDigThroughTrashTask(
     createPlacesWithTrashBins(),
@@ -32,7 +32,7 @@ function planWithFinds(finds: Item[], overrides: Parameters<typeof createNpcTask
 
 /** Планирует заход за одной находкой фабрикой примитивов, в которой подменены переданные методы */
 function planOneFind(overrides: Parameters<typeof createNpcTaskFactory>[0]) {
-  return planWithFinds([Item.Bottles], overrides);
+  return planWithFinds([ItemId.Bottles], overrides);
 }
 
 describe('DigThroughTrashTask', () => {
@@ -44,7 +44,7 @@ describe('DigThroughTrashTask', () => {
         );
 
         planWithFinds(
-          Array.from({ length: MAX_FINDS_PER_VISIT + 5 }, () => Item.Bottles),
+          Array.from({ length: MAX_FINDS_PER_VISIT + 5 }, () => ItemId.Bottles),
           { tryLuck }
         );
 
@@ -56,7 +56,7 @@ describe('DigThroughTrashTask', () => {
           createNpcTaskFactory().tryLuck(options)
         );
 
-        planWithFinds([Item.Bottles, Item.WastePaper, Item.UfoBook], { tryLuck });
+        planWithFinds([ItemId.Bottles, ItemId.WastePaper, ItemId.UfoBook], { tryLuck });
 
         expect(tryLuck).toHaveBeenCalledTimes(3);
       });
@@ -102,7 +102,7 @@ describe('DigThroughTrashTask', () => {
         const addItem = planOneFind({});
 
         expect(addItem).toHaveBeenCalledExactlyOnceWith({
-          item: Item.Bottles,
+          item: ItemId.Bottles,
           count: 1,
         });
       });

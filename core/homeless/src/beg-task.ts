@@ -1,5 +1,5 @@
 import type { CompoundTask, Method, Task } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
 import { PlaceType } from '@peetland/places';
@@ -108,7 +108,7 @@ export class BegTask implements CompoundTask<NpcState, NpcContext> {
           background: npcTaskFactory.playAnimation({ animation: 'beg-sitting' }),
         }),
         npcTaskFactory.addItem({
-          item: Item.Money,
+          item: ItemId.Money,
           count: BEGGING_REWARD,
         })
       );

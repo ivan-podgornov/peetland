@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { describe, expect, it } from 'vitest';
 
 import { createMockedAddiction, createMockedAddictionFactory, createAddictionsState } from '../dev';
@@ -13,7 +13,7 @@ describe('Addictions', () => {
       const addictions = new Addictions(createAddictionsState(), {
         addictionFactory: createMockedAddictionFactory(addiction),
       });
-      const details: DrinkDetails = { booze: Item.Booze };
+      const details: DrinkDetails = { booze: ItemId.Booze };
 
       const gain = addictions.getGain(Addiction.Alcoholism, {
         type: ConsumptionType.Drink,

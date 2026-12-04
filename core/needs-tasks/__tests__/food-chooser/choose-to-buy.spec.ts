@@ -1,4 +1,4 @@
-import { Item, ItemCatalog, ItemTag } from '@peetland/inventory';
+import { Item, ItemId, ItemCatalog, ItemTag } from '@peetland/inventory';
 import { createMockedItemCatalog } from '@peetland/inventory/dev';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { describe, expect, it } from 'vitest';
@@ -12,31 +12,31 @@ describe('FoodChooser', () => {
       const catalog = new ItemCatalog();
       const chooser = new FoodChooser({ itemCatalog: catalog });
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: catalog.getBasePrice(Item.SmilePizza) - 1 })
+        .withInventory({ [ItemId.Money]: catalog.getBasePrice(ItemId.SmilePizza) - 1 })
         .build();
 
       const food = chooser.chooseToBuy(state, 0);
 
-      expect(food).toBe(Item.RomashkaLoaf);
+      expect(food).toBe(ItemId.RomashkaLoaf);
     });
 
     it('Если денег хватает впритык, еду можно купить', () => {
       const catalog = new ItemCatalog();
       const chooser = new FoodChooser({ itemCatalog: catalog });
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: catalog.getBasePrice(Item.RomashkaLoaf) })
+        .withInventory({ [ItemId.Money]: catalog.getBasePrice(ItemId.RomashkaLoaf) })
         .build();
 
       const food = chooser.chooseToBuy(state, 0);
 
-      expect(food).toBe(Item.RomashkaLoaf);
+      expect(food).toBe(ItemId.RomashkaLoaf);
     });
 
     it('Если денег не хватает ни на какую еду, возвращает null', () => {
       const catalog = new ItemCatalog();
       const chooser = new FoodChooser({ itemCatalog: catalog });
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: catalog.getBasePrice(Item.RomashkaLoaf) - 1 })
+        .withInventory({ [ItemId.Money]: catalog.getBasePrice(ItemId.RomashkaLoaf) - 1 })
         .build();
 
       const food = chooser.chooseToBuy(state, 0);
@@ -47,7 +47,8 @@ describe('FoodChooser', () => {
     it('Еду без базовой цены может купить и без денег', () => {
       // Выгоднее была бы пицца, но у неё нет цены — она бесплатна
       const catalog = createMockedItemCatalog({
-        [Item.SmilePizza]: {
+        [ItemId.SmilePizza]: {
+          type: Item.SmilePizza,
           name: 'Пицца «Смайл»',
           properties: {
             [ItemTag.Satiety]: 100,
@@ -55,11 +56,11 @@ describe('FoodChooser', () => {
         },
       });
       const chooser = new FoodChooser({ itemCatalog: catalog });
-      const state = new NpcStateBuilder().withInventory({ [Item.Money]: 0 }).build();
+      const state = new NpcStateBuilder().withInventory({ [ItemId.Money]: 0 }).build();
 
       const food = chooser.chooseToBuy(state, 0);
 
-      expect(food).toBe(Item.SmilePizza);
+      expect(food).toBe(ItemId.SmilePizza);
     });
   });
 });

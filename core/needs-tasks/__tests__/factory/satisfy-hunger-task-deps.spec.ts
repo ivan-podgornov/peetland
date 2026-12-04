@@ -1,5 +1,5 @@
 import { createStubTask, planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
@@ -18,7 +18,7 @@ describe('NeedsTaskFactory', () => {
         createNeedsTaskFactoryDeps({ npcTaskFactory: createNpcTaskFactory({ eat }) })
       );
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.SmilePizza]: 1 })
+        .withInventory({ [ItemId.SmilePizza]: 1 })
         .withNeeds((needs) => needs.withValue(Need.Satiety, 0).build())
         .build();
 
@@ -28,7 +28,7 @@ describe('NeedsTaskFactory', () => {
     });
 
     it('Задача получает выбор еды из зависимостей', () => {
-      const foodChooser = createMockedFoodChooser({ fromInventory: Item.SmilePizza });
+      const foodChooser = createMockedFoodChooser({ fromInventory: ItemId.SmilePizza });
       const factory = new NeedsTaskFactory(createNeedsTaskFactoryDeps({ foodChooser }));
       const state = new NpcStateBuilder()
         .withNeeds((needs) => needs.withValue(Need.Satiety, 0).build())
@@ -43,7 +43,7 @@ describe('NeedsTaskFactory', () => {
       const places = createMockedPlaces();
       const factory = new NeedsTaskFactory(createNeedsTaskFactoryDeps({ places }));
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: 1000 })
+        .withInventory({ [ItemId.Money]: 1000 })
         .withNeeds((needs) => needs.withValue(Need.Satiety, 0).build())
         .build();
 
@@ -64,7 +64,7 @@ describe('NeedsTaskFactory', () => {
         })
       );
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: 1000 })
+        .withInventory({ [ItemId.Money]: 1000 })
         .withNeeds((needs) => needs.withValue(Need.Satiety, 0).build())
         .build();
 

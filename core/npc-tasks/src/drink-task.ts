@@ -1,6 +1,6 @@
 import { ConsumptionType } from '@peetland/addictions';
 import type { CompoundTask, Method } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 
 import type { DrinkTaskOptions, INpcTaskFactory } from './types';
@@ -41,7 +41,7 @@ export class DrinkTask implements CompoundTask<NpcState, NpcContext> {
             count: 1,
           }),
           npcTaskFactory.addItem({
-            item: Item.Bottles,
+            item: ItemId.Bottles,
             count: 1,
           }),
           npcTaskFactory.addictionsConsume({

@@ -1,5 +1,5 @@
 import { plan, planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { PlaceType } from '@peetland/places';
 import { createMockedPlaces } from '@peetland/places/dev';
@@ -10,7 +10,7 @@ import { BOTTLES_TO_SELL } from '../../src/constants';
 
 /** Состояние NPC с переданным числом бутылок, денег нет */
 function createStateWithBottles(bottles: number) {
-  return new NpcStateBuilder().withInventory({ [Item.Bottles]: bottles }).build();
+  return new NpcStateBuilder().withInventory({ [ItemId.Bottles]: bottles }).build();
 }
 
 describe('SellBottlesTask', () => {
@@ -38,8 +38,8 @@ describe('SellBottlesTask', () => {
         const task = createSellBottlesTask(createPlacesWithCollection());
         const state = new NpcStateBuilder()
           .withInventory({
-            [Item.Bottles]: 1,
-            [Item.Money]: 1000,
+            [ItemId.Bottles]: 1,
+            [ItemId.Money]: 1000,
           })
           .build();
 

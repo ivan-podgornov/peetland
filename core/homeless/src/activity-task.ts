@@ -1,5 +1,5 @@
 import type { CompoundTask, Method } from '@peetland/htn';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 
 import { BOTTLE_PRICE, ENOUGH_MONEY } from './constants';
@@ -45,6 +45,8 @@ export class HomelessActivityTask implements CompoundTask<NpcState, NpcContext> 
   private hasEnoughMoney(state: NpcState): boolean {
     const { inventory } = state.self;
 
-    return inventory.get(Item.Money) + inventory.get(Item.Bottles) * BOTTLE_PRICE >= ENOUGH_MONEY;
+    return (
+      inventory.get(ItemId.Money) + inventory.get(ItemId.Bottles) * BOTTLE_PRICE >= ENOUGH_MONEY
+    );
   }
 }

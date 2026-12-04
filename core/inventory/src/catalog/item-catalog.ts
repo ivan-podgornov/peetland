@@ -1,23 +1,26 @@
-import { Item } from '../item';
+import { ItemId } from '../item-id';
 import { ItemTag } from '../item-tag';
 
 import { ITEM_DEFINITIONS } from './constants';
 import type { IItemCatalog, ItemDefinition } from './types';
 
 export class ItemCatalog implements IItemCatalog {
-  getDefinition(item: Item): ItemDefinition {
-    return ITEM_DEFINITIONS[item];
+  getDefinition(id: ItemId): ItemDefinition {
+    return {
+      id,
+      ...ITEM_DEFINITIONS[id],
+    };
   }
 
-  getBasePrice(item: Item): number {
-    return this.getDefinition(item).basePrice ?? 0;
+  getBasePrice(item: ItemId): number {
+    return ITEM_DEFINITIONS[item].basePrice ?? 0;
   }
 
-  hasTag(item: Item, tag: ItemTag): boolean {
-    return tag in this.getDefinition(item).properties;
+  hasTag(item: ItemId, tag: ItemTag): boolean {
+    return tag in ITEM_DEFINITIONS[item].properties;
   }
 
-  getItemsByTag(tag: ItemTag): Item[] {
-    return Object.values(Item).filter((item) => this.hasTag(item, tag));
+  getItemsByTag(tag: ItemTag): ItemId[] {
+    return Object.values(ItemId).filter((item) => this.hasTag(item, tag));
   }
 }

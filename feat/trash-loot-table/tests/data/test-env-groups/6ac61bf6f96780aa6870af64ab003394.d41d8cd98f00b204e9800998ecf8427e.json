@@ -1,1 +1,0 @@
-{"id":"6ac61bf6f96780aa6870af64ab003394.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/places/__tests__/is-near.spec.ts#Places #isNear Если место указанного типа ровно на радиусе, возвращает true","name":"Если место указанного типа ровно на радиусе, возвращает true","status":"passed","testResultsByEnv":{"default":"559c7c853ebbc178e599f94e83939cf2"}}

@@ -1,1 +1,0 @@
-{"id":"2f775038dae6860b49d39dbe8fc9b4d4.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/inventory/__tests__/count-by-tag.spec.ts#Inventory #countByTag Если предметов с тегом в инвентаре нет, возвращает 0","name":"Если предметов с тегом в инвентаре нет, возвращает 0","status":"passed","testResultsByEnv":{"default":"6c23b66c668adc8e5128409a21a65a5b"}}

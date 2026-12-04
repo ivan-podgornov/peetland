@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { planSteps } from '@peetland/htn/dev';
+import { ItemCatalog, ItemTag } from '@peetland/inventory';
+import { NpcStateBuilder } from '@peetland/npc/dev';
+import { describe, expect, it, vi } from 'vitest';
 
-import { createHomelessTaskFactoryDeps } from '../dev';
+import { createHomelessTaskFactoryDeps, createPlacesWithTrashBins } from '../dev';
 import { BegTask } from '../src/beg-task';
 import { DigThroughTrashTask } from '../src/dig-through-trash-task';
 import { HomelessTaskFactory } from '../src/factory';
@@ -24,6 +27,23 @@ describe('HomelessTaskFactory', () => {
       const task = factory.digThroughTrash();
 
       expect(task).toBeInstanceOf(DigThroughTrashTask);
+    });
+  });
+
+  describe('Зависимости таблицы находок', () => {
+    it('Таблица находок по умолчанию собирается по каталогу предметов из зависимостей', () => {
+      const catalog = new ItemCatalog();
+      vi.spyOn(catalog, 'getItemsByTag');
+      const factory = new HomelessTaskFactory(
+        createHomelessTaskFactoryDeps({
+          catalog,
+          places: createPlacesWithTrashBins(),
+        })
+      );
+
+      planSteps(factory.digThroughTrash(), NpcStateBuilder.default());
+
+      expect(catalog.getItemsByTag).toHaveBeenCalledWith(ItemTag.Book);
     });
   });
 

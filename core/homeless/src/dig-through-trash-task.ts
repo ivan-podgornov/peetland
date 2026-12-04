@@ -7,20 +7,20 @@ import { PlaceType } from '@peetland/places';
 import type { IPlaces, PlaceData } from '@peetland/places';
 import { Deed } from '@peetland/psyche';
 
-import { FIND_CHANCE, MAX_BOTTLES, MAX_FINDS_PER_VISIT } from './constants';
+import { FIND_CHANCE, MAX_FINDS_PER_VISIT } from './constants';
+import type { ILootTable } from './loot-table';
 
 export type DigThroughTrashTaskDeps = {
   /** Места мира. Копаются в мусорках типа PlaceType.TrashBin */
   places: IPlaces;
   npcTaskFactory: INpcTaskFactory;
+  /** Таблица, которой задача разыгрывает находки (см. ILootTable) */
+  lootTable: ILootTable;
 };
 
 /**
- * Копаться в мусорке: один заход к ближайшей подходящей мусорке. NPC роется в ней с анимацией, пока не
- * сделает MAX_FINDS_PER_VISIT находок или пока не наберёт MAX_BOTTLES бутылок. Каждая находка —
- * поступок Deed.LootFound: бомж сам зарабатывает и не попрошайничает, и стыд от этого падает.
- * Мусорка и сколько находок искать определяются при планировании, один раз на весь план. Следующий
- * заход — следующий план
+ * Копаться в ближайшей мусорке, пока уносит ещё хоть что-то, но не больше MAX_FINDS_PER_VISIT
+ * находок за заход
  */
 export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
   /** На каком расстоянии от мусорки начинается проверка свободности, в метрах */
@@ -66,7 +66,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
       return false;
     }
 
-    return this.countBottles(state) < MAX_BOTTLES;
+    return this.canCarryMore(state);
   }
 
   /** Собирает задачи захода к ближайшей подходящей мусорке */
@@ -78,7 +78,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
       throw new Error('Предусловие пройдено, а подходящей мусорки нет');
     }
 
-    const finds = Math.min(MAX_FINDS_PER_VISIT, MAX_BOTTLES - this.countBottles(state));
+    const loot = this.planLoot(state);
     const tasks: Task<NpcState, NpcContext>[] = [
       npcTaskFactory.approachPlace({
         place: bin,
@@ -90,7 +90,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
       npcTaskFactory.playAnimation({ animation: 'trash-search-start' }),
     ];
 
-    for (let index = 0; index < finds; index++) {
+    for (const item of loot) {
       tasks.push(
         npcTaskFactory.parallel({
           main: npcTaskFactory.tryLuck({ chance: FIND_CHANCE }),
@@ -100,7 +100,7 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
         new TransactionTask('pocket-loot', [
           npcTaskFactory.playAnimation({ animation: 'trash-search-pocket' }),
           npcTaskFactory.addItem({
-            item: Item.Bottles,
+            item,
             count: 1,
           }),
           npcTaskFactory.psycheReact({ deed: Deed.LootFound }),
@@ -117,6 +117,36 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
     );
 
     return tasks;
+  }
+
+  /**
+   * Разыгрывает находки захода у таблицы: каждая — с учётом того, что NPC уже несёт, и
+   * того, что уже запланировано найти
+   */
+  private planLoot(state: NpcState): Item[] {
+    const { lootTable } = this.deps;
+    const carried = state.self.inventory.clone();
+    const finds: Item[] = [];
+
+    for (let find = 0; find < MAX_FINDS_PER_VISIT; find++) {
+      const next = lootTable.rollNextFind(carried);
+
+      if (next === null) {
+        break;
+      }
+
+      carried.add(next, 1);
+      finds.push(next);
+    }
+
+    return finds;
+  }
+
+  /** Унесёт ли NPC из мусорки ещё хоть что-то — спрашивается у таблицы находок */
+  private canCarryMore(state: NpcState): boolean {
+    const { lootTable } = this.deps;
+
+    return lootTable.canCarryMore(state.self.inventory);
   }
 
   /** Возвращает ближайшую к актору мусорку, не исследованную и не занятую по памяти */
@@ -139,10 +169,5 @@ export class DigThroughTrashTask implements CompoundTask<NpcState, NpcContext> {
     );
 
     return this.places.findNearestAmong(state.self.actor.position, freeBins);
-  }
-
-  /** Сколько у NPC бутылок */
-  private countBottles(state: NpcState): number {
-    return state.self.inventory.get(Item.Bottles);
   }
 }

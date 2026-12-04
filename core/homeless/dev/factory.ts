@@ -1,6 +1,7 @@
 import { NpcTaskFactory } from '@peetland/npc-tasks';
 import { createNpcTaskFactoryDeps } from '@peetland/npc-tasks/dev';
 import { createMockedPlaces } from '@peetland/places/dev';
+import { createMockedRandom } from '@peetland/random/dev';
 
 import type { IHomelessTaskFactory } from '../src';
 import { HomelessTaskFactory } from '../src/factory';
@@ -16,6 +17,7 @@ export function createHomelessTaskFactoryDeps(
   return {
     npcTaskFactory: new NpcTaskFactory(createNpcTaskFactoryDeps()),
     places: createMockedPlaces(),
+    random: createMockedRandom(false),
     ...deps,
   };
 }

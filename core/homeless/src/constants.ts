@@ -21,8 +21,18 @@ export const FIND_CHANCE = 1 / 60;
 /** Сколько находок NPC ищет в мусорке за один заход */
 export const MAX_FINDS_PER_VISIT = 5;
 
-/** Сколько бутылок NPC может унести */
-export const MAX_BOTTLES = 15;
+/** Сколько находок бомж уносит на своих могучих плечах */
+export const MAX_CARRIED_LOOT = 30;
+
+/**
+ * Насколько часто в мусорке попадается каждый вид находок по сравнению с остальным. Вес книг
+ * делится между книгами поровну
+ */
+export const LOOT_WEIGHTS = {
+  bottles: 60,
+  wastePaper: 35,
+  books: 5,
+} as const;
 
 /** Шанс получить подачку за одну попытку, раз в секунду (см. TryLuckTask) */
 export const BEGGING_CHANCE = 1 / 40;

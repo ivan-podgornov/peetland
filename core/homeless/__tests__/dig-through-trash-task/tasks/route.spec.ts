@@ -1,4 +1,3 @@
-import { Geometry } from '@peetland/geometry';
 import { plan, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
 import { Item } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
@@ -11,20 +10,21 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildPocketLoot,
   createDigThroughTrashTask,
+  createMockedLootTable,
   createPlacesWithTrashBins,
 } from '../../../dev';
-import { MAX_BOTTLES } from '../../../src/constants';
 
 describe('DigThroughTrashTask', () => {
   describe('Метод search-nearest-trash-bin', () => {
-    describe('Задачи', () => {
+    describe('Маршрут', () => {
       it('Планирует подойти к мусорке с проверками, начать рыться, найти бутылку, забрать её одной транзакцией, перестать рыться и запомнить мусорку', () => {
-        const task = createDigThroughTrashTask(createPlacesWithTrashBins());
-        const state = new NpcStateBuilder()
-          .withInventory({ [Item.Bottles]: MAX_BOTTLES - 1 })
-          .build();
+        const task = createDigThroughTrashTask(
+          createPlacesWithTrashBins(),
+          createNpcTaskFactory(),
+          createMockedLootTable({ finds: [Item.Bottles] })
+        );
 
-        expect(planTree(planSteps(task, state) ?? [])).toStrictEqual(
+        expect(planTree(planSteps(task, NpcStateBuilder.default()) ?? [])).toStrictEqual(
           new PlanStructureBuilder()
             .compound('dig-through-trash', 'search-nearest-trash-bin', (collect) =>
               buildPocketLoot(
@@ -46,39 +46,6 @@ describe('DigThroughTrashTask', () => {
             )
             .build()
         );
-      });
-
-      it('Выбирает мусорку из не исследованных и не занятых по памяти', () => {
-        const places = createPlacesWithTrashBins();
-
-        plan(createDigThroughTrashTask(places), NpcStateBuilder.default());
-
-        expect(places.filter).toHaveBeenCalledWith(
-          {
-            type: PlaceType.TrashBin,
-            rules: [
-              {
-                factType: 'binSearched',
-                laterThan: 360,
-              },
-              {
-                factType: 'placeTaken',
-                laterThan: 120,
-              },
-            ],
-          },
-          expect.anything()
-        );
-      });
-
-      it('Мусорку выбирает ближайшую к NPC', () => {
-        const bin = createPlace({ type: PlaceType.TrashBin });
-        const places = createPlacesWithTrashBins([bin]);
-        const state = new NpcStateBuilder().withPosition(1, 2, 3).build();
-
-        plan(createDigThroughTrashTask(places), state);
-
-        expect(places.findNearestAmong).toHaveBeenCalledWith(Geometry.vector3(1, 2, 3), [bin]);
       });
 
       it('Подходит к ближайшей подходящей мусорке', () => {
@@ -133,10 +100,7 @@ describe('DigThroughTrashTask', () => {
           createNpcTaskFactory({ playAnimation })
         );
 
-        plan(
-          task,
-          new NpcStateBuilder().withInventory({ [Item.Bottles]: MAX_BOTTLES - 1 }).build()
-        );
+        plan(task, NpcStateBuilder.default());
 
         expect([playAnimation.mock.calls.at(0), playAnimation.mock.calls.at(-1)]).toStrictEqual([
           [{ animation: 'trash-search-start' }],

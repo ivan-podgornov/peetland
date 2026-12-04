@@ -11,4 +11,5 @@ export {
   createDigThroughTrashTask,
   createPlacesWithTrashBins,
 } from './dig-through-trash-task';
+export { createMockedLootTable } from './loot-table';
 export { createSellBottlesTask, createPlacesWithCollection } from './sell-bottles-task';

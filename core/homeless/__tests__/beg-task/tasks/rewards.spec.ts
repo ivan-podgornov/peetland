@@ -1,5 +1,5 @@
 import { applyPlanEffects, plan } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { describe, expect, it } from 'vitest';
 
@@ -47,7 +47,7 @@ describe('BegTask', () => {
 
         const after = applyPlanEffects(task, createState(0.5, 30));
 
-        expect(after.self.inventory.getAll()).toStrictEqual({ [Item.Money]: 3 * BEGGING_REWARD });
+        expect(after.self.inventory.getAll()).toStrictEqual({ [ItemId.Money]: 3 * BEGGING_REWARD });
       });
     });
   });

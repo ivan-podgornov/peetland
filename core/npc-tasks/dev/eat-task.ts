@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 
 import type { EatTaskOptions, INpcTaskFactory } from '../src';
 import { EatTask } from '../src/eat-task';
@@ -12,7 +12,7 @@ export function createEatTask(
 ): EatTask {
   return new EatTask(
     {
-      food: Item.SmilePizza,
+      food: ItemId.SmilePizza,
       ...options,
     },
     { npcTaskFactory }

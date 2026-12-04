@@ -94,7 +94,7 @@ NPC не зависит от задач. Корневую задачу HTN-аг�
 
 ```ts
 import { Addiction } from '@peetland/addictions';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { Feeling, Trait } from '@peetland/psyche';
@@ -102,7 +102,7 @@ import { Feeling, Trait } from '@peetland/psyche';
 const state = new NpcStateBuilder()
   .withPosition(10, 20, 3)
   .withAngle(90)
-  .withInventory({ [Item.Money]: 50 })
+  .withInventory({ [ItemId.Money]: 50 })
   .withPsyche((psyche) => psyche.withTrait(Trait.Luck, 80).withFeeling(Feeling.Shame, 30).build())
   .withNeeds((needs) => needs.withValue(Need.Satiety, 10).build())
   .withAddictions((addictions) =>

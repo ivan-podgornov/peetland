@@ -1,5 +1,5 @@
 import { plan, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import type { ApproachPlaceTaskOptions, RememberFactTaskOptions } from '@peetland/npc-tasks';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
@@ -21,7 +21,7 @@ describe('DigThroughTrashTask', () => {
         const task = createDigThroughTrashTask(
           createPlacesWithTrashBins(),
           createNpcTaskFactory(),
-          createMockedLootTable({ finds: [Item.Bottles] })
+          createMockedLootTable({ finds: [ItemId.Bottles] })
         );
 
         expect(planTree(planSteps(task, NpcStateBuilder.default()) ?? [])).toStrictEqual(

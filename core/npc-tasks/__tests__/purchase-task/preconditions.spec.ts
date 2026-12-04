@@ -1,5 +1,5 @@
 import { planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { describe, expect, it } from 'vitest';
 
@@ -10,14 +10,14 @@ describe('PurchaseTask', () => {
     describe('Предусловия', () => {
       it('Если денег ровно на цену, план составляется', () => {
         const task = createPurchaseTask({ price: 100 });
-        const state = new NpcStateBuilder().withInventory({ [Item.Money]: 100 }).build();
+        const state = new NpcStateBuilder().withInventory({ [ItemId.Money]: 100 }).build();
 
         expect(planSteps(task, state)).not.toBeNull();
       });
 
       it('Если денег не хватает на цену, план не составляется', () => {
         const task = createPurchaseTask({ price: 100 });
-        const state = new NpcStateBuilder().withInventory({ [Item.Money]: 99 }).build();
+        const state = new NpcStateBuilder().withInventory({ [ItemId.Money]: 99 }).build();
 
         expect(planSteps(task, state)).toBeNull();
       });

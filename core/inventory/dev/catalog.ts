@@ -1,4 +1,4 @@
-import { Item, ItemCatalog } from '../src';
+import { ItemId, ItemCatalog } from '../src';
 import type { IItemCatalog, ItemDefinition } from '../src';
 
 /**
@@ -6,12 +6,18 @@ import type { IItemCatalog, ItemDefinition } from '../src';
  * настоящего каталога
  */
 export function createMockedItemCatalog(
-  definitions: Partial<Record<Item, ItemDefinition>>
+  definitions: Partial<Record<ItemId, Omit<ItemDefinition, 'id'>>>
 ): IItemCatalog {
   const real = new ItemCatalog();
 
-  function definitionOf(item: Item): ItemDefinition {
-    return definitions[item] ?? real.getDefinition(item);
+  function definitionOf(id: ItemId): ItemDefinition {
+    const definition = definitions[id];
+    return definition
+      ? {
+          id,
+          ...definition,
+        }
+      : real.getDefinition(id);
   }
 
   return {
@@ -19,6 +25,6 @@ export function createMockedItemCatalog(
     getBasePrice: (item) => definitionOf(item).basePrice ?? 0,
     hasTag: (item, tag) => tag in definitionOf(item).properties,
     getItemsByTag: (tag) =>
-      Object.values(Item).filter((item) => tag in definitionOf(item).properties),
+      Object.values(ItemId).filter((item) => tag in definitionOf(item).properties),
   };
 }

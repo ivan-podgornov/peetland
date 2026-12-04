@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 
 import type { INpcTaskFactory } from '../src';
 import type { PurchaseTaskOptions } from '../src';
@@ -16,7 +16,7 @@ export function createPurchaseTask(
 ): PurchaseTask {
   return new PurchaseTask(
     {
-      item: Item.Booze,
+      item: ItemId.Booze,
       count: 1,
       price: 100,
       ...options,

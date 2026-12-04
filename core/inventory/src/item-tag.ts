@@ -7,4 +7,6 @@ export enum ItemTag {
   Satiety = 'satiety',
   /** Группа: предмет можно читать */
   Book = 'book',
+  /** Свойство: название издания книги */
+  Title = 'title',
 }

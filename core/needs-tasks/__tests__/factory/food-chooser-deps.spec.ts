@@ -1,5 +1,5 @@
 import { planSteps } from '@peetland/htn/dev';
-import { Item, ItemCatalog, ItemTag } from '@peetland/inventory';
+import { ItemId, ItemCatalog, ItemTag } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createPlacesWithShopAndMealSpot } from '@peetland/places/dev';
@@ -20,7 +20,7 @@ describe('NeedsTaskFactory', () => {
         })
       );
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: 1000 })
+        .withInventory({ [ItemId.Money]: 1000 })
         .withNeeds((needs) => needs.withValue(Need.Satiety, 0).build())
         .build();
 

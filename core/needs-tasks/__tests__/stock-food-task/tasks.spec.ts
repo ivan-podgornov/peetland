@@ -1,5 +1,5 @@
 import { planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { Needs } from '@peetland/needs';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { TEST_SHOP } from '@peetland/places/dev';
@@ -16,7 +16,7 @@ describe('StockFoodTask', () => {
     describe('Задачи', () => {
       it('Планирует только купить еду, но не есть', () => {
         const task = createStockFoodTask({
-          foodChooser: createMockedFoodChooser({ toBuy: Item.RomashkaLoaf }),
+          foodChooser: createMockedFoodChooser({ toBuy: ItemId.RomashkaLoaf }),
         });
 
         expect(planTree(planSteps(task, NpcStateBuilder.default()) ?? [])).toStrictEqual(
@@ -27,7 +27,7 @@ describe('StockFoodTask', () => {
       });
 
       it('Выбирает, что купить, на сытость, при которой съест еду', () => {
-        const foodChooser = createMockedFoodChooser({ toBuy: Item.RomashkaLoaf });
+        const foodChooser = createMockedFoodChooser({ toBuy: ItemId.RomashkaLoaf });
         const task = createStockFoodTask({ foodChooser });
         const state = NpcStateBuilder.default();
 
@@ -40,13 +40,13 @@ describe('StockFoodTask', () => {
         const needsTaskFactory = createMockedNeedsTaskFactory();
         const task = createStockFoodTask({
           needsTaskFactory,
-          foodChooser: createMockedFoodChooser({ toBuy: Item.RomashkaLoaf }),
+          foodChooser: createMockedFoodChooser({ toBuy: ItemId.RomashkaLoaf }),
         });
 
         planSteps(task, NpcStateBuilder.default());
 
         expect(needsTaskFactory.buyFood).toHaveBeenCalledExactlyOnceWith({
-          food: Item.RomashkaLoaf,
+          food: ItemId.RomashkaLoaf,
           shop: TEST_SHOP,
         });
       });

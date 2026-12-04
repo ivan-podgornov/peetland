@@ -1,4 +1,4 @@
-import type { InventoryCounts, IReadonlyInventory, Item } from '@peetland/inventory';
+import type { InventoryCounts, IReadonlyInventory, ItemId } from '@peetland/inventory';
 import { vi } from 'vitest';
 import type { Mocked } from 'vitest';
 
@@ -6,7 +6,7 @@ import type { ILootTable } from '../src';
 
 export type MockedLootTableOptions = {
   /** Находки, которые таблица выдаёт по очереди. По умолчанию — пустой список: находок нет */
-  finds?: Item[];
+  finds?: ItemId[];
   /** Унесёт ли NPC ещё хоть что-то. По умолчанию — унесёт */
   canCarryMore?: boolean;
 };
@@ -29,7 +29,7 @@ export function createMockedLootTable(options: MockedLootTableOptions = {}): Moc
 
   return {
     canCarryMore: vi.fn(() => canCarryMore),
-    rollNextFind: vi.fn((inventory: IReadonlyInventory): Item | null => {
+    rollNextFind: vi.fn((inventory: IReadonlyInventory): ItemId | null => {
       carried.push(inventory.getAll());
       return finds[next++] ?? null;
     }),

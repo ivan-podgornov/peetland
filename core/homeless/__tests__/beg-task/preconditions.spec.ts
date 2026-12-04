@@ -1,5 +1,5 @@
 import { planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createMockedPlaces } from '@peetland/places/dev';
 import { Feeling } from '@peetland/psyche';
@@ -33,7 +33,7 @@ describe('BegTask', () => {
 
       it('Не зависит от денег: даже если денег много, планирует попрошайничать', () => {
         const task = createBegTask(createPlacesWithBeggingSpot());
-        const state = new NpcStateBuilder().withInventory({ [Item.Money]: 1000 }).build();
+        const state = new NpcStateBuilder().withInventory({ [ItemId.Money]: 1000 }).build();
 
         expect(planSteps(task, state)).not.toBeNull();
       });

@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ManualTime } from '@peetland/timings';
 import { describe, expect, it } from 'vitest';
 
@@ -8,7 +8,7 @@ import { Alcoholism } from '../src/alcoholism';
 
 const DRINK = {
   type: ConsumptionType.Drink,
-  details: { booze: Item.Booze },
+  details: { booze: ItemId.Booze },
 } as const;
 
 describe('Alcoholism', () => {

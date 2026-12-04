@@ -1,5 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item, ItemCatalog } from '@peetland/inventory';
+import { ItemId, ItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory, createStubNpcTask } from '@peetland/npc-tasks/dev';
@@ -12,7 +12,7 @@ describe('BuyFoodTask', () => {
   it('Планирует дойти до магазина, повернуться к прилавку и купить еду', () => {
     const task = new BuyFoodTask(
       {
-        food: Item.SmilePizza,
+        food: ItemId.SmilePizza,
         shop: TEST_SHOP,
       },
       {
@@ -36,7 +36,7 @@ describe('BuyFoodTask', () => {
 
     new BuyFoodTask(
       {
-        food: Item.SmilePizza,
+        food: ItemId.SmilePizza,
         shop: TEST_SHOP,
       },
       {
@@ -64,7 +64,7 @@ describe('BuyFoodTask', () => {
 
     new BuyFoodTask(
       {
-        food: Item.SmilePizza,
+        food: ItemId.SmilePizza,
         shop: TEST_SHOP,
       },
       {
@@ -74,9 +74,9 @@ describe('BuyFoodTask', () => {
     );
 
     expect(purchase).toHaveBeenCalledExactlyOnceWith({
-      item: Item.SmilePizza,
+      item: ItemId.SmilePizza,
       count: 1,
-      price: catalog.getBasePrice(Item.SmilePizza),
+      price: catalog.getBasePrice(ItemId.SmilePizza),
     });
   });
 });

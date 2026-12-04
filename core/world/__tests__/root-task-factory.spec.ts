@@ -4,7 +4,7 @@ import { createMockedAddictionsTaskFactory } from '@peetland/addictions-tasks/de
 import { Geometry } from '@peetland/geometry';
 import { HomelessActivityTask } from '@peetland/homeless';
 import { createStubTask, methodTasks, planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import { NeedsTask } from '@peetland/needs-tasks';
 import { createMockedNeedsTaskFactory } from '@peetland/needs-tasks/dev';
@@ -103,7 +103,7 @@ describe('RootTaskFactory', () => {
       const places = createMockedPlaces();
       const factory = new RootTaskFactory(createDeps({ places }));
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: 1000 })
+        .withInventory({ [ItemId.Money]: 1000 })
         .withNeeds((needs) => needs.withValue(Need.Satiety, 0).build())
         .build();
 
@@ -124,7 +124,7 @@ describe('RootTaskFactory', () => {
       const places = createMockedPlaces();
       const factory = new RootTaskFactory(createDeps({ places }));
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Booze]: 1 })
+        .withInventory({ [ItemId.Booze]: 1 })
         .withAddictions((addictions) =>
           addictions
             .withStrength(Addiction.Alcoholism, 100)

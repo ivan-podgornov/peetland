@@ -1,5 +1,5 @@
 import type { Task } from '@peetland/htn';
-import type { Item } from '@peetland/inventory';
+import type { ItemId } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { PlaceData } from '@peetland/places';
 
@@ -17,7 +17,7 @@ export interface INeedsTaskFactory {
 
 export type BuyFoodTaskOptions = {
   /** Какую еду купить */
-  food: Item;
+  food: ItemId;
   /** В каком магазине */
   shop: PlaceData;
 };

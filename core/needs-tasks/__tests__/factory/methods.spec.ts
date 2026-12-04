@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { TEST_SHOP } from '@peetland/places/dev';
 import { describe, expect, it } from 'vitest';
 
@@ -58,7 +58,7 @@ describe('NeedsTaskFactory', () => {
 
       expect(
         factory.buyFood({
-          food: Item.SmilePizza,
+          food: ItemId.SmilePizza,
           shop: TEST_SHOP,
         })
       ).toBeInstanceOf(BuyFoodTask);
@@ -67,7 +67,7 @@ describe('NeedsTaskFactory', () => {
     it('На каждый вызов возвращает новую задачу', () => {
       const factory = new NeedsTaskFactory(createNeedsTaskFactoryDeps());
       const options: BuyFoodTaskOptions = {
-        food: Item.SmilePizza,
+        food: ItemId.SmilePizza,
         shop: TEST_SHOP,
       };
 

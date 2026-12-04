@@ -1,5 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
@@ -19,7 +19,7 @@ describe('SatisfyHungerTask', () => {
       it('Планирует купить еду, дойти до места для трапезы и съесть', () => {
         const task = createSatisfyHungerTask({
           npcTaskFactory: createNpcTaskFactory({ eat: () => createStubTask('eat') }),
-          foodChooser: createMockedFoodChooser({ toBuy: Item.SmilePizza }),
+          foodChooser: createMockedFoodChooser({ toBuy: ItemId.SmilePizza }),
         });
         const state = new NpcStateBuilder()
           .withNeeds((needs) => needs.withValue(Need.Satiety, 10).build())
@@ -35,7 +35,7 @@ describe('SatisfyHungerTask', () => {
       });
 
       it('Выбирает, что купить, на текущую сытость', () => {
-        const foodChooser = createMockedFoodChooser({ toBuy: Item.SmilePizza });
+        const foodChooser = createMockedFoodChooser({ toBuy: ItemId.SmilePizza });
         const task = createSatisfyHungerTask({ foodChooser });
         const state = new NpcStateBuilder()
           .withNeeds((needs) => needs.withValue(Need.Satiety, 10).build())
@@ -50,7 +50,7 @@ describe('SatisfyHungerTask', () => {
         const needsTaskFactory = createMockedNeedsTaskFactory();
         const task = createSatisfyHungerTask({
           needsTaskFactory,
-          foodChooser: createMockedFoodChooser({ toBuy: Item.SmilePizza }),
+          foodChooser: createMockedFoodChooser({ toBuy: ItemId.SmilePizza }),
         });
         const state = new NpcStateBuilder()
           .withNeeds((needs) => needs.withValue(Need.Satiety, 10).build())
@@ -59,7 +59,7 @@ describe('SatisfyHungerTask', () => {
         planSteps(task, state);
 
         expect(needsTaskFactory.buyFood).toHaveBeenCalledExactlyOnceWith({
-          food: Item.SmilePizza,
+          food: ItemId.SmilePizza,
           shop: TEST_SHOP,
         });
       });
@@ -72,7 +72,7 @@ describe('SatisfyHungerTask', () => {
             goToCoords,
             eat,
           }),
-          foodChooser: createMockedFoodChooser({ toBuy: Item.SmilePizza }),
+          foodChooser: createMockedFoodChooser({ toBuy: ItemId.SmilePizza }),
         });
         const state = new NpcStateBuilder()
           .withNeeds((needs) => needs.withValue(Need.Satiety, 10).build())
@@ -84,7 +84,7 @@ describe('SatisfyHungerTask', () => {
           coords: TEST_MEAL_SPOT.position,
           completeRadius: 0.5,
         });
-        expect(eat).toHaveBeenCalledExactlyOnceWith({ food: Item.SmilePizza });
+        expect(eat).toHaveBeenCalledExactlyOnceWith({ food: ItemId.SmilePizza });
       });
     });
   });

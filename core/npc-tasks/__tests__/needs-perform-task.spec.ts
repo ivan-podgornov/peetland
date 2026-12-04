@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ActivityType } from '@peetland/needs';
 import { createMockedNeeds } from '@peetland/needs/dev';
 import { createNpcContext, NpcStateBuilder } from '@peetland/npc/dev';
@@ -15,7 +15,7 @@ describe('NeedsPerformTask', () => {
         needs,
       };
       const state = NpcStateBuilder.default();
-      const details = { food: Item.SmilePizza } as const;
+      const details = { food: ItemId.SmilePizza } as const;
       const task = new NeedsPerformTask({
         type: ActivityType.Eat,
         details,
@@ -35,7 +35,7 @@ describe('NeedsPerformTask', () => {
     it("Возвращает 'success'", () => {
       const task = new NeedsPerformTask({
         type: ActivityType.Eat,
-        details: { food: Item.SmilePizza },
+        details: { food: ItemId.SmilePizza },
       });
 
       const result = task.start(NpcStateBuilder.default(), createNpcContext());
@@ -50,7 +50,7 @@ describe('NeedsPerformTask', () => {
       const needs = createMockedNeeds();
       needs.clone.mockReturnValue(copy);
       const state = new NpcStateBuilder().withNeeds(() => needs).build();
-      const details = { food: Item.RomashkaLoaf } as const;
+      const details = { food: ItemId.RomashkaLoaf } as const;
       const task = new NeedsPerformTask({
         type: ActivityType.Eat,
         details,
@@ -73,7 +73,7 @@ describe('NeedsPerformTask', () => {
       needs.clone.mockReturnValue(copy);
       const task = new NeedsPerformTask({
         type: ActivityType.Eat,
-        details: { food: Item.SmilePizza },
+        details: { food: ItemId.SmilePizza },
       });
 
       const state = task.applyEffects(new NpcStateBuilder().withNeeds(() => needs).build());
@@ -84,7 +84,7 @@ describe('NeedsPerformTask', () => {
     it('Не меняет то, что NPC знает о мире', () => {
       const task = new NeedsPerformTask({
         type: ActivityType.Eat,
-        details: { food: Item.SmilePizza },
+        details: { food: ItemId.SmilePizza },
       });
       const state = NpcStateBuilder.default();
 

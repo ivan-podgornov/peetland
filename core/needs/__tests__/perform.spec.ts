@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ManualTime } from '@peetland/timings';
 import { describe, expect, it } from 'vitest';
 
@@ -13,7 +13,7 @@ describe('Needs', () => {
       const needs = new Needs(createNeedsState(), {
         needFactory: createMockedNeedFactory(need),
       });
-      const details: EatDetails = { food: Item.SmilePizza };
+      const details: EatDetails = { food: ItemId.SmilePizza };
       const time = new ManualTime();
 
       needs.perform(

@@ -1,5 +1,5 @@
 import { createStubTask, planSteps } from '@peetland/htn/dev';
-import { Item, ItemCatalog } from '@peetland/inventory';
+import { ItemId, ItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
@@ -19,7 +19,7 @@ describe('AddictionsTaskFactory', () => {
           npcTaskFactory: createNpcTaskFactory({ drink }),
         })
       );
-      const state = new NpcStateBuilder().withInventory({ [Item.Booze]: 1 }).build();
+      const state = new NpcStateBuilder().withInventory({ [ItemId.Booze]: 1 }).build();
 
       planSteps(factory.satisfyAlcoholism(), state);
 
@@ -31,19 +31,19 @@ describe('AddictionsTaskFactory', () => {
       vi.spyOn(itemCatalog, 'getBasePrice');
       const factory = new AddictionsTaskFactory(createAddictionsTaskFactoryDeps({ itemCatalog }));
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: itemCatalog.getBasePrice(Item.Booze) })
+        .withInventory({ [ItemId.Money]: itemCatalog.getBasePrice(ItemId.Booze) })
         .build();
 
       planSteps(factory.satisfyAlcoholism(), state);
 
-      expect(itemCatalog.getBasePrice).toHaveBeenCalledWith(Item.Booze);
+      expect(itemCatalog.getBasePrice).toHaveBeenCalledWith(ItemId.Booze);
     });
 
     it('Задача получает места из зависимостей', () => {
       const places = createMockedPlaces();
       const factory = new AddictionsTaskFactory(createAddictionsTaskFactoryDeps({ places }));
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: new ItemCatalog().getBasePrice(Item.Booze) })
+        .withInventory({ [ItemId.Money]: new ItemCatalog().getBasePrice(ItemId.Booze) })
         .build();
 
       planSteps(factory.satisfyAlcoholism(), state);
@@ -63,7 +63,7 @@ describe('AddictionsTaskFactory', () => {
         })
       );
       const state = new NpcStateBuilder()
-        .withInventory({ [Item.Money]: new ItemCatalog().getBasePrice(Item.Booze) })
+        .withInventory({ [ItemId.Money]: new ItemCatalog().getBasePrice(ItemId.Booze) })
         .build();
 
       planSteps(factory.satisfyAlcoholism(), state);

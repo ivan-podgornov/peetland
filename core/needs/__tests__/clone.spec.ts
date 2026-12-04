@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ManualTime } from '@peetland/timings';
 import { describe, expect, it } from 'vitest';
 
@@ -32,7 +32,7 @@ describe('Needs', () => {
       needs.clone().perform(
         {
           type: ActivityType.Eat,
-          details: { food: Item.SmilePizza },
+          details: { food: ItemId.SmilePizza },
         },
         time
       );
@@ -52,7 +52,7 @@ describe('Needs', () => {
       needs.perform(
         {
           type: ActivityType.Eat,
-          details: { food: Item.SmilePizza },
+          details: { food: ItemId.SmilePizza },
         },
         time
       );

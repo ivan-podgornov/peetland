@@ -1,4 +1,4 @@
-import { Inventory, Item } from '@peetland/inventory';
+import { Inventory, ItemId } from '@peetland/inventory';
 import { createMockedInventoryFactory } from '@peetland/inventory/dev';
 import { describe, expect, it } from 'vitest';
 
@@ -12,7 +12,7 @@ describe('NpcFactory', () => {
     it('Вызывает inventoryFactory.create с начальным содержимым инвентаря из данных', () => {
       const inventoryFactory = createMockedInventoryFactory();
       const factory = new NpcFactory(createRequiredDeps({ inventoryFactory }));
-      const data = createNpcData({ inventory: { [Item.Money]: 150 } });
+      const data = createNpcData({ inventory: { [ItemId.Money]: 150 } });
 
       factory.create(data);
 

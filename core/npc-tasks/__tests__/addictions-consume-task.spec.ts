@@ -1,6 +1,6 @@
 import { ConsumptionType } from '@peetland/addictions';
 import { createMockedAddictions } from '@peetland/addictions/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { createNpcContext, NpcStateBuilder } from '@peetland/npc/dev';
 import { describe, expect, it } from 'vitest';
 
@@ -15,7 +15,7 @@ describe('AddictionsConsumeTask', () => {
         addictions,
       };
       const state = NpcStateBuilder.default();
-      const details = { booze: Item.Booze } as const;
+      const details = { booze: ItemId.Booze } as const;
       const task = new AddictionsConsumeTask({
         type: ConsumptionType.Drink,
         details,
@@ -35,7 +35,7 @@ describe('AddictionsConsumeTask', () => {
     it("Возвращает 'success'", () => {
       const task = new AddictionsConsumeTask({
         type: ConsumptionType.Drink,
-        details: { booze: Item.Booze },
+        details: { booze: ItemId.Booze },
       });
 
       const result = task.start(NpcStateBuilder.default(), createNpcContext());
@@ -50,7 +50,7 @@ describe('AddictionsConsumeTask', () => {
       const addictions = createMockedAddictions();
       addictions.clone.mockReturnValue(copy);
       const state = new NpcStateBuilder().withAddictions(() => addictions).build();
-      const details = { booze: Item.Booze } as const;
+      const details = { booze: ItemId.Booze } as const;
       const task = new AddictionsConsumeTask({
         type: ConsumptionType.Drink,
         details,
@@ -73,7 +73,7 @@ describe('AddictionsConsumeTask', () => {
       addictions.clone.mockReturnValue(copy);
       const task = new AddictionsConsumeTask({
         type: ConsumptionType.Drink,
-        details: { booze: Item.Booze },
+        details: { booze: ItemId.Booze },
       });
 
       const state = task.applyEffects(
@@ -86,7 +86,7 @@ describe('AddictionsConsumeTask', () => {
     it('Не меняет то, что NPC знает о мире', () => {
       const task = new AddictionsConsumeTask({
         type: ConsumptionType.Drink,
-        details: { booze: Item.Booze },
+        details: { booze: ItemId.Booze },
       });
       const state = NpcStateBuilder.default();
 

@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createMockedRandom } from '@peetland/random/dev';
 import { ManualTimer } from '@peetland/timings';
@@ -22,7 +22,7 @@ describe('TryLuckTask', () => {
     });
 
     it('Возвращает состояние, которое вернули переданные эффекты', () => {
-      const effected = new NpcStateBuilder().withInventory({ [Item.Bottles]: 1 }).build();
+      const effected = new NpcStateBuilder().withInventory({ [ItemId.Bottles]: 1 }).build();
       const task = new TryLuckTask(
         {
           chance: 1 / 60,

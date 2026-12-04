@@ -1,5 +1,5 @@
 import { createStubTask, planSteps, PlanStructureBuilder, planTree } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createNpcTaskFactory } from '@peetland/npc-tasks/dev';
@@ -15,8 +15,8 @@ describe('SatisfyHungerTask', () => {
       });
       const state = new NpcStateBuilder()
         .withInventory({
-          [Item.RomashkaLoaf]: 1,
-          [Item.Money]: 1000,
+          [ItemId.RomashkaLoaf]: 1,
+          [ItemId.Money]: 1000,
         })
         .withNeeds((needs) => needs.withValue(Need.Satiety, 10).build())
         .build();

@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { createNpcContext, NpcStateBuilder } from '@peetland/npc/dev';
 import { describe, expect, it } from 'vitest';
 
@@ -8,23 +8,23 @@ describe('RemoveItemTask', () => {
   describe('#canExecute', () => {
     it('Если предмета в состоянии хватает, возвращает true', () => {
       const task = new RemoveItemTask({
-        item: Item.Money,
+        item: ItemId.Money,
         count: 100,
       });
 
       expect(
-        task.canExecute(new NpcStateBuilder().withInventory({ [Item.Money]: 100 }).build())
+        task.canExecute(new NpcStateBuilder().withInventory({ [ItemId.Money]: 100 }).build())
       ).toBe(true);
     });
 
     it('Если предмета в состоянии не хватает, возвращает false', () => {
       const task = new RemoveItemTask({
-        item: Item.Money,
+        item: ItemId.Money,
         count: 100,
       });
 
       expect(
-        task.canExecute(new NpcStateBuilder().withInventory({ [Item.Money]: 99 }).build())
+        task.canExecute(new NpcStateBuilder().withInventory({ [ItemId.Money]: 99 }).build())
       ).toBe(false);
     });
   });
@@ -32,22 +32,22 @@ describe('RemoveItemTask', () => {
   describe('#start', () => {
     it('Отнимает предмет из инвентаря', () => {
       const context = createNpcContext();
-      context.inventory.set(Item.Money, 150);
+      context.inventory.set(ItemId.Money, 150);
       const task = new RemoveItemTask({
-        item: Item.Money,
+        item: ItemId.Money,
         count: 100,
       });
 
       task.start(NpcStateBuilder.default(), context);
 
-      expect(context.inventory.get(Item.Money)).toBe(50);
+      expect(context.inventory.get(ItemId.Money)).toBe(50);
     });
 
     it("Если предмета хватило, возвращает 'success'", () => {
       const context = createNpcContext();
-      context.inventory.set(Item.Money, 100);
+      context.inventory.set(ItemId.Money, 100);
       const task = new RemoveItemTask({
-        item: Item.Money,
+        item: ItemId.Money,
         count: 100,
       });
 
@@ -58,9 +58,9 @@ describe('RemoveItemTask', () => {
 
     it("Если предмета не хватило, возвращает 'failed'", () => {
       const context = createNpcContext();
-      context.inventory.set(Item.Money, 99);
+      context.inventory.set(ItemId.Money, 99);
       const task = new RemoveItemTask({
-        item: Item.Money,
+        item: ItemId.Money,
         count: 100,
       });
 
@@ -73,36 +73,36 @@ describe('RemoveItemTask', () => {
   describe('#applyEffects', () => {
     it('Не меняет то, что NPC знает о мире', () => {
       const task = new RemoveItemTask({
-        item: Item.Booze,
+        item: ItemId.Booze,
         count: 1,
       });
 
-      const state = new NpcStateBuilder().withInventory({ [Item.Booze]: 1 }).build();
+      const state = new NpcStateBuilder().withInventory({ [ItemId.Booze]: 1 }).build();
 
       expect(task.applyEffects(state).world).toBe(state.world);
     });
 
     it('Уменьшает количество предмета в состоянии', () => {
       const task = new RemoveItemTask({
-        item: Item.Money,
+        item: ItemId.Money,
         count: 100,
       });
 
       const state = task.applyEffects(
-        new NpcStateBuilder().withInventory({ [Item.Money]: 150 }).build()
+        new NpcStateBuilder().withInventory({ [ItemId.Money]: 150 }).build()
       );
 
-      expect(state.self.inventory.getAll()).toStrictEqual({ [Item.Money]: 50 });
+      expect(state.self.inventory.getAll()).toStrictEqual({ [ItemId.Money]: 50 });
     });
 
     it('Если предмета не осталось, убирает его из состояния', () => {
       const task = new RemoveItemTask({
-        item: Item.Booze,
+        item: ItemId.Booze,
         count: 1,
       });
 
       const state = task.applyEffects(
-        new NpcStateBuilder().withInventory({ [Item.Booze]: 1 }).build()
+        new NpcStateBuilder().withInventory({ [ItemId.Booze]: 1 }).build()
       );
 
       expect(state.self.inventory.getAll()).toStrictEqual({});

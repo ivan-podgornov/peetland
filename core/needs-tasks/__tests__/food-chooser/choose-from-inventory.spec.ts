@@ -1,4 +1,4 @@
-import { Item, ItemCatalog, ItemTag } from '@peetland/inventory';
+import { ItemId, ItemCatalog, ItemTag } from '@peetland/inventory';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -11,19 +11,19 @@ describe('FoodChooser', () => {
       const chooser = new FoodChooser({ itemCatalog: new ItemCatalog() });
       const state = new NpcStateBuilder()
         .withInventory({
-          [Item.RomashkaLoaf]: 1,
-          [Item.Money]: 1000,
+          [ItemId.RomashkaLoaf]: 1,
+          [ItemId.Money]: 1000,
         })
         .build();
 
       const food = chooser.chooseFromInventory(state, 0);
 
-      expect(food).toBe(Item.RomashkaLoaf);
+      expect(food).toBe(ItemId.RomashkaLoaf);
     });
 
     it('Если еды в инвентаре нет, возвращает null', () => {
       const chooser = new FoodChooser({ itemCatalog: new ItemCatalog() });
-      const state = new NpcStateBuilder().withInventory({ [Item.Booze]: 1 }).build();
+      const state = new NpcStateBuilder().withInventory({ [ItemId.Booze]: 1 }).build();
 
       const food = chooser.chooseFromInventory(state, 0);
 
@@ -32,7 +32,7 @@ describe('FoodChooser', () => {
 
     it('Получает еду в инвентаре, используя inventory.getItemsByTag', () => {
       const chooser = new FoodChooser({ itemCatalog: new ItemCatalog() });
-      const state = new NpcStateBuilder().withInventory({ [Item.RomashkaLoaf]: 1 }).build();
+      const state = new NpcStateBuilder().withInventory({ [ItemId.RomashkaLoaf]: 1 }).build();
       const getItemsByTag = vi.spyOn(state.self.inventory, 'getItemsByTag');
 
       chooser.chooseFromInventory(state, 0);

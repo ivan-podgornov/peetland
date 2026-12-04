@@ -1,4 +1,4 @@
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { ManualTime } from '@peetland/timings';
 import { describe, expect, it } from 'vitest';
 
@@ -7,7 +7,7 @@ import { ActivityType } from '../../src';
 
 const EAT = {
   type: ActivityType.Eat,
-  details: { food: Item.SmilePizza },
+  details: { food: ItemId.SmilePizza },
 } as const;
 
 describe('BaseNeed', () => {

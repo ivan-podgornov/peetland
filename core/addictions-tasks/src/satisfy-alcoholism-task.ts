@@ -1,6 +1,6 @@
 import type { Vector3 } from '@peetland/geometry';
 import type { CompoundTask, Method, Task } from '@peetland/htn';
-import { Item, ItemTag } from '@peetland/inventory';
+import { ItemId, ItemTag } from '@peetland/inventory';
 import type { IItemCatalog } from '@peetland/inventory';
 import type { NpcContext, NpcState } from '@peetland/npc';
 import type { INpcTaskFactory } from '@peetland/npc-tasks';
@@ -62,11 +62,11 @@ export class SatisfyAlcoholismTask implements CompoundTask<NpcState, NpcContext>
   }
 
   /** Возвращает пойло из инвентаря NPC или null, если пойла нет */
-  private boozeFromInventory(state: NpcState): Item | null {
+  private boozeFromInventory(state: NpcState): ItemId | null {
     return state.self.inventory.getItemsByTag(ItemTag.Alcohol)[0] ?? null;
   }
 
-  private requireBooze(state: NpcState): Item {
+  private requireBooze(state: NpcState): ItemId {
     const booze = this.boozeFromInventory(state);
 
     if (booze === null) {
@@ -98,7 +98,7 @@ export class SatisfyAlcoholismTask implements CompoundTask<NpcState, NpcContext>
     const { places, itemCatalog } = this.deps;
 
     return (
-      state.self.inventory.get(Item.Money) >= itemCatalog.getBasePrice(Item.Booze) &&
+      state.self.inventory.get(ItemId.Money) >= itemCatalog.getBasePrice(ItemId.Booze) &&
       places.ofType(PlaceType.Shop).length > 0 &&
       this.hasSpots()
     );
@@ -111,11 +111,11 @@ export class SatisfyAlcoholismTask implements CompoundTask<NpcState, NpcContext>
     return [
       addictionsTaskFactory.buyBooze({ shop }),
       this.goToNearestSpot(shop.position),
-      this.drink(Item.Booze),
+      this.drink(ItemId.Booze),
     ];
   }
 
-  private drink(booze: Item): Task<NpcState, NpcContext> {
+  private drink(booze: ItemId): Task<NpcState, NpcContext> {
     const { npcTaskFactory } = this.deps;
 
     return npcTaskFactory.drink({ booze });

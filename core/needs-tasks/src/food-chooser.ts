@@ -1,4 +1,4 @@
-import { Item, ItemTag } from '@peetland/inventory';
+import { ItemId, ItemTag } from '@peetland/inventory';
 import type { IItemCatalog } from '@peetland/inventory';
 import { ActivityType, Need, Needs } from '@peetland/needs';
 import type { NpcState } from '@peetland/npc';
@@ -14,13 +14,13 @@ export interface IFoodChooser {
    * @param satiety - сытость, при которой NPC съест еду
    * @returns null, если еды в инвентаре нет
    */
-  chooseFromInventory(state: NpcState, satiety: number): Item | null;
+  chooseFromInventory(state: NpcState, satiety: number): ItemId | null;
   /**
    * Выбирает оптимальную еду из магазина, на которую NPC хватает денег
    * @param satiety - сытость, при которой NPC съест еду
    * @returns null, если денег не хватает ни на какую еду
    */
-  chooseToBuy(state: NpcState, satiety: number): Item | null;
+  chooseToBuy(state: NpcState, satiety: number): ItemId | null;
 }
 
 export type FoodChooserDeps = {
@@ -34,14 +34,14 @@ export class FoodChooser implements IFoodChooser {
     this.itemCatalog = deps.itemCatalog;
   }
 
-  chooseFromInventory(state: NpcState, satiety: number): Item | null {
+  chooseFromInventory(state: NpcState, satiety: number): ItemId | null {
     const foods = state.self.inventory.getItemsByTag(ItemTag.Satiety);
 
     return this.chooseOptimal(state, satiety, foods);
   }
 
-  chooseToBuy(state: NpcState, satiety: number): Item | null {
-    const money = state.self.inventory.get(Item.Money);
+  chooseToBuy(state: NpcState, satiety: number): ItemId | null {
+    const money = state.self.inventory.get(ItemId.Money);
     const foods = this.itemCatalog
       .getItemsByTag(ItemTag.Satiety)
       .filter((item) => this.itemCatalog.getBasePrice(item) <= money);
@@ -49,7 +49,7 @@ export class FoodChooser implements IFoodChooser {
     return this.chooseOptimal(state, satiety, foods);
   }
 
-  private chooseOptimal(state: NpcState, satiety: number, foods: readonly Item[]): Item | null {
+  private chooseOptimal(state: NpcState, satiety: number, foods: readonly ItemId[]): ItemId | null {
     const [first, ...rest] = foods;
 
     if (first === undefined) {
@@ -69,7 +69,7 @@ export class FoodChooser implements IFoodChooser {
   }
 
   /** Сколько сытости восполнит еда, если съесть её при сытости satiety, без того, что не влезет */
-  private nutritionWithoutOvereating(state: NpcState, satiety: number, food: Item): number {
+  private nutritionWithoutOvereating(state: NpcState, satiety: number, food: ItemId): number {
     const gain = state.self.needs.getGain(Need.Satiety, {
       type: ActivityType.Eat,
       details: { food },

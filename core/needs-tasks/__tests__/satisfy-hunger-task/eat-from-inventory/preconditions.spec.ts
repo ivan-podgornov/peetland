@@ -1,5 +1,5 @@
 import { planSteps } from '@peetland/htn/dev';
-import { Item } from '@peetland/inventory';
+import { ItemId } from '@peetland/inventory';
 import { Need } from '@peetland/needs';
 import { NpcStateBuilder } from '@peetland/npc/dev';
 import { createMockedPlaces } from '@peetland/places/dev';
@@ -13,11 +13,11 @@ describe('SatisfyHungerTask', () => {
       it('Если IFoodChooser выбрал еду из инвентаря, план составляется', () => {
         // Магазинов нет: план составляется только из того, что есть
         const task = createSatisfyHungerTask({
-          foodChooser: createMockedFoodChooser({ fromInventory: Item.RomashkaLoaf }),
+          foodChooser: createMockedFoodChooser({ fromInventory: ItemId.RomashkaLoaf }),
           places: createMockedPlaces(),
         });
         const state = new NpcStateBuilder()
-          .withInventory({ [Item.RomashkaLoaf]: 1 })
+          .withInventory({ [ItemId.RomashkaLoaf]: 1 })
           .withNeeds((needs) => needs.withValue(Need.Satiety, 10).build())
           .build();
 

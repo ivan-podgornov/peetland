@@ -1,4 +1,4 @@
-import type { IItemCatalog } from './catalog';
+import type { IItemCatalog, IItemDefinitionValidator } from './catalog';
 import type { Item } from './item';
 import type { ItemTag } from './item-tag';
 
@@ -7,6 +7,7 @@ export type InventoryCounts = Partial<Record<Item, number>>;
 
 /** Зависимости инвентаря */
 export type InventoryDeps = {
+  validator?: IItemDefinitionValidator;
   itemCatalog?: IItemCatalog;
 };
 

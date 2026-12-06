@@ -54,13 +54,17 @@ describe('Inventory#disassemble', () => {
   it('Выбрасывает ошибку при попытке разобрать несуществующий предмет', () => {
     const inventory = new Inventory();
 
-    expect(() => inventory.disassemble(Item.SpaceBook)).toThrow('целый экземпляр');
+    expect(() => inventory.disassemble(Item.SpaceBook)).toThrow(
+      new Error('Для разбора нужен целый экземпляр space-book')
+    );
   });
 
   it('Выбрасывает ошибку при попытке разобрать предмет с пустым рецептом', () => {
     const inventory = new Inventory({ [Item.Booze]: 1 });
 
-    expect(() => inventory.disassemble(Item.Booze)).toThrow('нет рецепта');
+    expect(() => inventory.disassemble(Item.Booze)).toThrow(
+      new Error('У предмета booze нет рецепта разбора')
+    );
   });
 
   it('Сохраняет предмет при попытке разобрать его по пустому рецепту', () => {

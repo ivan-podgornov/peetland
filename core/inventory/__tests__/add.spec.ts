@@ -24,7 +24,9 @@ describe('Inventory', () => {
     it('Если количество отрицательное, выбрасывает RangeError', () => {
       const inventory = new Inventory();
 
-      expect(() => inventory.add(Item.Bottles, -1)).toThrow(RangeError);
+      expect(() => inventory.add(Item.Bottles, -1)).toThrow(
+        new RangeError('Количество должно быть конечным неотрицательным числом, получено -1')
+      );
     });
 
     it('Прибавляет дробное количество', () => {
@@ -39,7 +41,9 @@ describe('Inventory', () => {
     it('Если количество не число, выбрасывает RangeError', () => {
       const inventory = new Inventory();
 
-      expect(() => inventory.add(Item.Bottles, NaN)).toThrow(RangeError);
+      expect(() => inventory.add(Item.Bottles, NaN)).toThrow(
+        new RangeError('Количество должно быть конечным неотрицательным числом, получено NaN')
+      );
     });
   });
 });

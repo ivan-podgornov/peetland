@@ -38,6 +38,7 @@ export interface IItemCatalog {
 }
 
 export interface IItemDefinitionValidator {
+  validateCount(count: number): void;
   validate(item: Item, definition: ItemDefinition): void;
 }
 

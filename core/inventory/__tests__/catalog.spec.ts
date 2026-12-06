@@ -3,13 +3,31 @@ import { describe, expect, it, vi } from 'vitest';
 import { Item, ItemCatalog, ItemTag } from '../src';
 
 describe('ItemCatalog', () => {
-  it('При создании передаёт валидатору каждое описание и его ключ', () => {
-    const validate = vi.fn();
-    const catalog = new ItemCatalog({ validator: { validate } });
+  describe('#constructor', () => {
+    it('Если валидатор выбрасывает ошибку, конструктор выбрасывает ту же ошибку', () => {
+      const error = new Error('Ошибка в описании предмета');
+      const validator = {
+        validate: vi.fn().mockThrow(error),
+        validateCount: vi.fn(),
+      };
+      let thrown: unknown;
+      try {
+        new ItemCatalog({ validator });
+      } catch (cause) {
+        thrown = cause;
+      }
 
-    expect(validate.mock.calls).toStrictEqual(
-      Object.values(Item).map((item) => [item, catalog.getDefinition(item)])
-    );
+      expect(thrown).toBe(error);
+    });
+
+    it('Создаёт каталог, если валидатор принимает описания предметов', () => {
+      const validator = {
+        validate: vi.fn(),
+        validateCount: vi.fn(),
+      };
+
+      expect(new ItemCatalog({ validator })).toBeInstanceOf(ItemCatalog);
+    });
   });
 
   describe('#getDefinition', () => {

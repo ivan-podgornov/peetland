@@ -1,6 +1,6 @@
-import { assertCount } from './assert-count';
 import { ItemCatalog } from './catalog';
-import type { IItemCatalog } from './catalog';
+import type { IItemCatalog, IItemDefinitionValidator } from './catalog';
+import { ItemDefinitionValidator } from './catalog/validator';
 import { Item } from './item';
 import { ItemTag } from './item-tag';
 
@@ -12,6 +12,7 @@ import type { IInventory, InventoryCounts, InventoryDeps } from './types';
  */
 export class Inventory implements IInventory {
   private readonly counts = new Map<Item, number>();
+  private readonly validator: IItemDefinitionValidator;
   private readonly itemCatalog: IItemCatalog;
 
   /**
@@ -19,7 +20,11 @@ export class Inventory implements IInventory {
    * @param deps - зависимости инвентаря
    */
   constructor(counts: InventoryCounts = {}, deps: InventoryDeps = {}) {
-    const { itemCatalog = new ItemCatalog() } = deps;
+    const {
+      validator = new ItemDefinitionValidator(),
+      itemCatalog = new ItemCatalog({ validator }),
+    } = deps;
+    this.validator = validator;
 
     this.itemCatalog = itemCatalog;
     Object.values(Item).forEach((item) => {
@@ -45,12 +50,15 @@ export class Inventory implements IInventory {
   }
 
   clone(): Inventory {
-    return new Inventory(this.getAll(), { itemCatalog: this.itemCatalog });
+    return new Inventory(this.getAll(), {
+      itemCatalog: this.itemCatalog,
+      validator: this.validator,
+    });
   }
 
   /** Устанавливает количество предмета */
   set(item: Item, count: number): void {
-    assertCount(count);
+    this.validator.validateCount(count);
     this.write(item, count);
   }
 
@@ -71,7 +79,7 @@ export class Inventory implements IInventory {
 
   /** Добавляет указанное количество предмета */
   add(item: Item, count: number): void {
-    assertCount(count);
+    this.validator.validateCount(count);
     this.write(item, this.get(item) + count);
   }
 
@@ -80,7 +88,7 @@ export class Inventory implements IInventory {
    * меняется. Возвращает, удалось ли отнять
    */
   remove(item: Item, count: number): boolean {
-    assertCount(count);
+    this.validator.validateCount(count);
     const current = this.get(item);
     if (current < count) {
       return false;
@@ -103,7 +111,7 @@ export class Inventory implements IInventory {
     }
 
     for (const result of recipe) {
-      assertCount(this.get(result.item) + result.count);
+      this.validator.validateCount(this.get(result.item) + result.count);
     }
 
     this.write(item, current - 1);

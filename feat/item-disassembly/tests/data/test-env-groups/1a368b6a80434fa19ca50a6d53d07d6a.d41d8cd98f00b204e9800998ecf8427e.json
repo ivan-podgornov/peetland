@@ -1,0 +1,1 @@
+{"id":"1a368b6a80434fa19ca50a6d53d07d6a.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/inventory/__tests__/validator.spec.ts#ItemDefinitionValidator Отклоняет недопустимое количество результата (NaN)","name":"Отклоняет недопустимое количество результата (NaN)","status":"passed","testResultsByEnv":{"default":"a9443e3622f5389511bd920786d2a97c"}}

@@ -6504,9 +6504,74 @@ ____exports.ITEM_DEFINITIONS = {
 }
 return ____exports
  end,
+["core.inventory.src.assert-count"] = function(...) 
+local ____lualib = require("lualib_bundle")
+local __TS__NumberIsFinite = ____lualib.__TS__NumberIsFinite
+local Error = ____lualib.Error
+local RangeError = ____lualib.RangeError
+local ReferenceError = ____lualib.ReferenceError
+local SyntaxError = ____lualib.SyntaxError
+local TypeError = ____lualib.TypeError
+local URIError = ____lualib.URIError
+local __TS__New = ____lualib.__TS__New
+local ____exports = {}
+function ____exports.assertCount(count)
+    if not __TS__NumberIsFinite(count) or count < 0 then
+        error(
+            __TS__New(
+                RangeError,
+                "Количество должно быть конечным неотрицательным числом, получено " .. tostring(count)
+            ),
+            0
+        )
+    end
+end
+return ____exports
+ end,
+["core.inventory.src.catalog.validator"] = function(...) 
+local ____lualib = require("lualib_bundle")
+local __TS__Class = ____lualib.__TS__Class
+local Set = ____lualib.Set
+local __TS__New = ____lualib.__TS__New
+local Error = ____lualib.Error
+local RangeError = ____lualib.RangeError
+local ReferenceError = ____lualib.ReferenceError
+local SyntaxError = ____lualib.SyntaxError
+local TypeError = ____lualib.TypeError
+local URIError = ____lualib.URIError
+local ____exports = {}
+local ____assert_2Dcount = require("core.inventory.src.assert-count")
+local assertCount = ____assert_2Dcount.assertCount
+____exports.ItemDefinitionValidator = __TS__Class()
+local ItemDefinitionValidator = ____exports.ItemDefinitionValidator
+ItemDefinitionValidator.name = "ItemDefinitionValidator"
+function ItemDefinitionValidator.prototype.____constructor(self)
+end
+function ItemDefinitionValidator.prototype.validate(self, item, definition)
+    local seen = __TS__New(Set)
+    for ____, result in ipairs(definition.disassembly) do
+        if result.item == item then
+            error(
+                __TS__New(Error, ("Рецепт " .. item) .. " содержит исходный предмет"),
+                0
+            )
+        end
+        if seen:has(result.item) then
+            error(
+                __TS__New(Error, (("Предмет " .. result.item) .. " повторяется в рецепте ") .. item),
+                0
+            )
+        end
+        assertCount(result.count)
+        seen:add(result.item)
+    end
+end
+return ____exports
+ end,
 ["core.inventory.src.catalog.item-catalog"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
+local __TS__New = ____lualib.__TS__New
 local __TS__ObjectValues = ____lualib.__TS__ObjectValues
 local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local ____exports = {}
@@ -6514,10 +6579,23 @@ local ____item = require("core.inventory.src.item")
 local Item = ____item.Item
 local ____constants = require("core.inventory.src.catalog.constants")
 local ITEM_DEFINITIONS = ____constants.ITEM_DEFINITIONS
+local ____validator = require("core.inventory.src.catalog.validator")
+local ItemDefinitionValidator = ____validator.ItemDefinitionValidator
 ____exports.ItemCatalog = __TS__Class()
 local ItemCatalog = ____exports.ItemCatalog
 ItemCatalog.name = "ItemCatalog"
-function ItemCatalog.prototype.____constructor(self)
+function ItemCatalog.prototype.____constructor(self, deps)
+    if deps == nil then
+        deps = {}
+    end
+    local ____deps_0 = deps
+    local validator = ____deps_0.validator
+    if validator == nil then
+        validator = __TS__New(ItemDefinitionValidator)
+    end
+    for ____, item in ipairs(__TS__ObjectValues(Item)) do
+        validator:validate(item, ITEM_DEFINITIONS[item])
+    end
 end
 function ItemCatalog.prototype.getDefinition(self, item)
     return ITEM_DEFINITIONS[item]
@@ -6565,24 +6643,13 @@ local ReferenceError = ____lualib.ReferenceError
 local SyntaxError = ____lualib.SyntaxError
 local TypeError = ____lualib.TypeError
 local URIError = ____lualib.URIError
-local __TS__NumberIsFinite = ____lualib.__TS__NumberIsFinite
 local ____exports = {}
-local assertCount
+local ____assert_2Dcount = require("core.inventory.src.assert-count")
+local assertCount = ____assert_2Dcount.assertCount
 local ____catalog = require("core.inventory.src.catalog.index")
 local ItemCatalog = ____catalog.ItemCatalog
 local ____item = require("core.inventory.src.item")
 local Item = ____item.Item
-function assertCount(count)
-    if not __TS__NumberIsFinite(count) or count < 0 then
-        error(
-            __TS__New(
-                RangeError,
-                "Количество должно быть конечным неотрицательным числом, получено " .. tostring(count)
-            ),
-            0
-        )
-    end
-end
 --- Хранит количество каждого предмета. Количество — конечное неотрицательное число, в том числе
 -- дробное. Предметы с нулевым количеством не хранятся
 ____exports.Inventory = __TS__Class()
@@ -6667,7 +6734,7 @@ function Inventory.prototype.remove(self, item, count)
 end
 function Inventory.prototype.disassemble(self, item)
     local recipe = self.itemCatalog:getDefinition(item).disassembly
-    if #recipe == 0 then
+    if not #recipe then
         error(
             __TS__New(Error, ("У предмета " .. item) .. " нет рецепта разбора"),
             0
@@ -6681,14 +6748,7 @@ function Inventory.prototype.disassemble(self, item)
         )
     end
     for ____, result in ipairs(recipe) do
-        assertCount(result.count)
-        local initial = result.item == item and current - 1 or self:get(result.item)
-        local total = __TS__ArrayReduce(
-            recipe,
-            function(____, count, output) return output.item == result.item and count + output.count or count end,
-            initial
-        )
-        assertCount(total)
+        assertCount(self:get(result.item) + result.count)
     end
     self:write(item, current - 1)
     for ____, result in ipairs(recipe) do
@@ -6725,11 +6785,6 @@ function InventoryFactory.prototype.create(self, counts)
     end
     return __TS__New(Inventory, counts)
 end
-return ____exports
- end,
-["core.inventory.src.readonly-inventory"] = function(...) 
---[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
-local ____exports = {}
 return ____exports
  end,
 ["core.inventory.src.index"] = function(...) 

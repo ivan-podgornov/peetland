@@ -1,8 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Item, ItemCatalog, ItemTag } from '../src';
 
 describe('ItemCatalog', () => {
+  it('При создании передаёт валидатору каждое описание и его ключ', () => {
+    const validate = vi.fn();
+    const catalog = new ItemCatalog({ validator: { validate } });
+
+    expect(validate.mock.calls).toStrictEqual(
+      Object.values(Item).map((item) => [item, catalog.getDefinition(item)])
+    );
+  });
+
   describe('#getDefinition', () => {
     it('Возвращает описание предмета: название, базовую цену и теги', () => {
       const catalog = new ItemCatalog();

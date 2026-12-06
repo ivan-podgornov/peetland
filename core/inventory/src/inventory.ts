@@ -1,15 +1,16 @@
+import { assertCount } from './assert-count';
 import { ItemCatalog } from './catalog';
 import type { IItemCatalog } from './catalog';
 import { Item } from './item';
 import { ItemTag } from './item-tag';
 
-import type { InventoryCounts, InventoryDeps } from './types';
+import type { IInventory, InventoryCounts, InventoryDeps } from './types';
 
 /**
  * Хранит количество каждого предмета. Количество — конечное неотрицательное число, в том числе
  * дробное. Предметы с нулевым количеством не хранятся
  */
-export class Inventory {
+export class Inventory implements IInventory {
   private readonly counts = new Map<Item, number>();
   private readonly itemCatalog: IItemCatalog;
 
@@ -92,7 +93,7 @@ export class Inventory {
   /** Разбирает один целый экземпляр по рецепту из каталога */
   disassemble(item: Item): void {
     const recipe = this.itemCatalog.getDefinition(item).disassembly;
-    if (recipe.length === 0) {
+    if (!recipe.length) {
       throw new Error(`У предмета ${item} нет рецепта разбора`);
     }
 
@@ -102,14 +103,7 @@ export class Inventory {
     }
 
     for (const result of recipe) {
-      assertCount(result.count);
-      // Один предмет может встретиться в рецепте несколько раз.
-      const initial = result.item === item ? current - 1 : this.get(result.item);
-      const total = recipe.reduce(
-        (count, output) => (output.item === result.item ? count + output.count : count),
-        initial
-      );
-      assertCount(total);
+      assertCount(this.get(result.item) + result.count);
     }
 
     this.write(item, current - 1);
@@ -124,13 +118,5 @@ export class Inventory {
     } else {
       this.counts.set(item, count);
     }
-  }
-}
-
-function assertCount(count: number): void {
-  if (!Number.isFinite(count) || count < 0) {
-    throw new RangeError(
-      `Количество должно быть конечным неотрицательным числом, получено ${count}`
-    );
   }
 }

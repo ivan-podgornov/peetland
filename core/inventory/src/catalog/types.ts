@@ -36,3 +36,11 @@ export interface IItemCatalog {
   /** Возвращает все предметы каталога с тегом */
   getItemsByTag(tag: ItemTag): Item[];
 }
+
+export interface IItemDefinitionValidator {
+  validate(item: Item, definition: ItemDefinition): void;
+}
+
+export type ItemCatalogDeps = {
+  validator?: IItemDefinitionValidator;
+};

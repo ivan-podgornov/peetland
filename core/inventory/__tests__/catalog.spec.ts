@@ -10,14 +10,7 @@ describe('ItemCatalog', () => {
         validate: vi.fn().mockThrow(error),
         validateCount: vi.fn(),
       };
-      let thrown: unknown;
-      try {
-        new ItemCatalog({ validator });
-      } catch (cause) {
-        thrown = cause;
-      }
-
-      expect(thrown).toBe(error);
+      expect(() => new ItemCatalog({ validator })).toThrow(error);
     });
 
     it('Создаёт каталог, если валидатор принимает описания предметов', () => {

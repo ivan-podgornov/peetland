@@ -9,19 +9,21 @@ export type ItemProperties = {
   [ItemTag.Book]: true;
 };
 
+type DisassemblyResult = Readonly<{ item: Item; count: number }>;
+
 /** Описание предмета в каталоге */
-export type ItemDefinition = {
-  readonly name: string;
+export type ItemDefinition = Readonly<{
+  name: string;
   /** Что получается при разборе одного экземпляра */
-  readonly disassembly?: readonly { readonly item: Item; readonly count: number }[];
+  disassembly: readonly DisassemblyResult[];
   /**
    * Базовая цена предмета: цена в магазине считается от неё и может быть выше. У предмета, который
    * нельзя купить, поля нет
    */
-  readonly basePrice?: number;
+  basePrice?: number;
   /** Теги предмета */
-  readonly properties: Partial<ItemProperties>;
-};
+  properties: Partial<ItemProperties>;
+}>;
 
 /** Каталог предметов: единое место, где описаны теги и свойства всех предметов */
 export interface IItemCatalog {

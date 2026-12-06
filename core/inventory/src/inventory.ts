@@ -3,38 +3,13 @@ import type { IItemCatalog } from './catalog';
 import { Item } from './item';
 import { ItemTag } from './item-tag';
 
-/** Количество каждого предмета. Предметов, которых нет в инвентаре, в объекте нет */
-export type InventoryCounts = Partial<Record<Item, number>>;
-
-/** Зависимости инвентаря */
-export type InventoryDeps = {
-  itemCatalog?: IItemCatalog;
-};
-
-/**
- * Инвентарь только на чтение. Так инвентарь лежит в состоянии NPC: планирование читает его, а
- * эффекты задач пишут в копию из clone()
- */
-export interface IReadonlyInventory {
-  /** Возвращает количество предмета или 0, если его нет */
-  get(item: Item): number;
-  /** Возвращает количество всех предметов, которые есть в инвентаре */
-  getAll(): InventoryCounts;
-  /** Возвращает, есть ли предмет в инвентаре */
-  has(item: Item): boolean;
-  /** Возвращает, сколько всего предметов с тегом лежит в инвентаре */
-  countByTag(tag: ItemTag): number;
-  /** Возвращает предметы с тегом, которые есть в инвентаре */
-  getItemsByTag(tag: ItemTag): Item[];
-  /** Возвращает копию инвентаря, в которую можно писать. Исходный инвентарь копия не меняет */
-  clone(): Inventory;
-}
+import type { InventoryCounts, InventoryDeps } from './types';
 
 /**
  * Хранит количество каждого предмета. Количество — конечное неотрицательное число, в том числе
  * дробное. Предметы с нулевым количеством не хранятся
  */
-export class Inventory implements IReadonlyInventory {
+export class Inventory {
   private readonly counts = new Map<Item, number>();
   private readonly itemCatalog: IItemCatalog;
 
@@ -117,7 +92,7 @@ export class Inventory implements IReadonlyInventory {
   /** Разбирает один целый экземпляр по рецепту из каталога */
   disassemble(item: Item): void {
     const recipe = this.itemCatalog.getDefinition(item).disassembly;
-    if (!recipe) {
+    if (recipe.length === 0) {
       throw new Error(`У предмета ${item} нет рецепта разбора`);
     }
 
@@ -126,16 +101,21 @@ export class Inventory implements IReadonlyInventory {
       throw new Error(`Для разбора нужен целый экземпляр ${item}`);
     }
 
-    // Сначала проверяем всю операцию: ошибка в рецепте должна сохранить исходный инвентарь.
-    const updated = new Map<Item, number>();
-    updated.set(item, current - 1);
     for (const result of recipe) {
       assertCount(result.count);
-      const total = (updated.get(result.item) ?? this.get(result.item)) + result.count;
+      // Один предмет может встретиться в рецепте несколько раз.
+      const initial = result.item === item ? current - 1 : this.get(result.item);
+      const total = recipe.reduce(
+        (count, output) => (output.item === result.item ? count + output.count : count),
+        initial
+      );
       assertCount(total);
-      updated.set(result.item, total);
     }
-    updated.forEach((count, id) => this.write(id, count));
+
+    this.write(item, current - 1);
+    for (const result of recipe) {
+      this.write(result.item, this.get(result.item) + result.count);
+    }
   }
 
   private write(item: Item, count: number): void {

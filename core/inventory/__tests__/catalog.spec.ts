@@ -10,6 +10,7 @@ describe('ItemCatalog', () => {
       const definition = catalog.getDefinition(Item.RomashkaLoaf);
 
       expect(definition).toStrictEqual({
+        disassembly: [],
         name: 'Батон «Ромашка»',
         basePrice: 80,
         properties: { [ItemTag.Satiety]: 60 },
@@ -22,6 +23,7 @@ describe('ItemCatalog', () => {
       const definition = catalog.getDefinition(Item.Money);
 
       expect(definition).toStrictEqual({
+        disassembly: [],
         name: 'Деньги',
         properties: {},
       });

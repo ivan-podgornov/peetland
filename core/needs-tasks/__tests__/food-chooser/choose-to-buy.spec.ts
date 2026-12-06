@@ -48,6 +48,7 @@ describe('FoodChooser', () => {
       // Выгоднее была бы пицца, но у неё нет цены — она бесплатна
       const catalog = createMockedItemCatalog({
         [Item.SmilePizza]: {
+          disassembly: [],
           name: 'Пицца «Смайл»',
           properties: {
             [ItemTag.Satiety]: 100,

@@ -1,5 +1,5 @@
 import { Inventory } from './inventory';
-import type { InventoryCounts } from './inventory';
+import type { InventoryCounts } from './types';
 
 export interface IInventoryFactory {
   /** Создаёт инвентарь с начальным количеством предметов (см. Inventory) */

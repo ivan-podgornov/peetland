@@ -13,16 +13,19 @@ const BOOK_DISASSEMBLY = [
 /** Описания всех предметов */
 export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
   [Item.Money]: {
+    disassembly: [],
     name: 'Деньги',
     properties: {},
   },
   [Item.Bottles]: {
+    disassembly: [],
     name: 'Бутылки',
     properties: {
       [ItemTag.Recyclable]: true,
     },
   },
   [Item.Booze]: {
+    disassembly: [],
     name: 'Пойло',
     basePrice: 100,
     properties: {
@@ -30,6 +33,7 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     },
   },
   [Item.RomashkaLoaf]: {
+    disassembly: [],
     name: 'Батон «Ромашка»',
     basePrice: 80,
     properties: {
@@ -37,6 +41,7 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     },
   },
   [Item.SmilePizza]: {
+    disassembly: [],
     name: 'Пицца «Смайл»',
     basePrice: 120,
     properties: {
@@ -44,6 +49,7 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     },
   },
   [Item.WastePaper]: {
+    disassembly: [],
     name: 'Макулатура',
     properties: {
       [ItemTag.Recyclable]: true,

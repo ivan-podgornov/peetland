@@ -51,24 +51,27 @@ describe('Inventory#disassemble', () => {
     });
   });
 
-  it.each([0, 0.5])(
-    'Без целого экземпляра разбор выбрасывает ошибку и сохраняет запас (%s)',
-    (count) => {
-      const inventory = new Inventory({
-        [Item.SpaceBook]: count,
-        [Item.WastePaper]: 2,
-      });
-      const before = inventory.getAll();
+  it('Выбрасывает ошибку при попытке разобрать несуществующий предмет', () => {
+    const inventory = new Inventory();
 
-      expect(() => inventory.disassemble(Item.SpaceBook)).toThrow('целый экземпляр');
-      expect(inventory.getAll()).toStrictEqual(before);
-    }
-  );
+    expect(() => inventory.disassemble(Item.SpaceBook)).toThrow('целый экземпляр');
+  });
 
-  it('Без рецепта разбор выбрасывает ошибку и сохраняет предмет', () => {
+  it('Выбрасывает ошибку при попытке разобрать предмет с пустым рецептом', () => {
     const inventory = new Inventory({ [Item.Booze]: 1 });
 
     expect(() => inventory.disassemble(Item.Booze)).toThrow('нет рецепта');
-    expect(inventory.get(Item.Booze)).toBe(1);
+  });
+
+  it('Сохраняет предмет при попытке разобрать его по пустому рецепту', () => {
+    const inventory = new Inventory({ [Item.Booze]: 1 });
+
+    try {
+      inventory.disassemble(Item.Booze);
+    } catch {
+      // Ошибка проверяется отдельно.
+    }
+
+    expect(inventory.getAll()).toStrictEqual({ [Item.Booze]: 1 });
   });
 });

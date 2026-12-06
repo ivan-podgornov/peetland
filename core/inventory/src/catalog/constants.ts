@@ -3,6 +3,13 @@ import { ItemTag } from '../item-tag';
 
 import type { ItemDefinition } from './types';
 
+const BOOK_DISASSEMBLY = [
+  {
+    item: Item.WastePaper,
+    count: 1,
+  },
+] as const;
+
 /** Описания всех предметов */
 export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
   [Item.Money]: {
@@ -43,6 +50,7 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     },
   },
   [Item.UfoBook]: {
+    disassembly: BOOK_DISASSEMBLY,
     name: '«Воспоминания о будущем»',
     properties: {
       [ItemTag.Recyclable]: true,
@@ -50,6 +58,7 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     },
   },
   [Item.SpaceBook]: {
+    disassembly: BOOK_DISASSEMBLY,
     name: '«Занимательная астрономия»',
     properties: {
       [ItemTag.Recyclable]: true,
@@ -57,6 +66,7 @@ export const ITEM_DEFINITIONS: Readonly<Record<Item, ItemDefinition>> = {
     },
   },
   [Item.PhysicsBook]: {
+    disassembly: BOOK_DISASSEMBLY,
     name: '«Физика для самых маленьких»',
     properties: {
       [ItemTag.Recyclable]: true,

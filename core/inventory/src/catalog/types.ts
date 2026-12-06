@@ -12,6 +12,8 @@ export type ItemProperties = {
 /** Описание предмета в каталоге */
 export type ItemDefinition = {
   readonly name: string;
+  /** Что получается при разборе одного экземпляра */
+  readonly disassembly?: readonly { readonly item: Item; readonly count: number }[];
   /**
    * Базовая цена предмета: цена в магазине считается от неё и может быть выше. У предмета, который
    * нельзя купить, поля нет

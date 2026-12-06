@@ -114,6 +114,30 @@ export class Inventory implements IReadonlyInventory {
     return true;
   }
 
+  /** Разбирает один целый экземпляр по рецепту из каталога */
+  disassemble(item: Item): void {
+    const recipe = this.itemCatalog.getDefinition(item).disassembly;
+    if (!recipe) {
+      throw new Error(`У предмета ${item} нет рецепта разбора`);
+    }
+
+    const current = this.get(item);
+    if (current < 1) {
+      throw new Error(`Для разбора нужен целый экземпляр ${item}`);
+    }
+
+    // Сначала проверяем всю операцию: ошибка в рецепте должна сохранить исходный инвентарь.
+    const updated = new Map<Item, number>();
+    updated.set(item, current - 1);
+    for (const result of recipe) {
+      assertCount(result.count);
+      const total = (updated.get(result.item) ?? this.get(result.item)) + result.count;
+      assertCount(total);
+      updated.set(result.item, total);
+    }
+    updated.forEach((count, id) => this.write(id, count));
+  }
+
   private write(item: Item, count: number): void {
     if (count === 0) {
       this.counts.delete(item);

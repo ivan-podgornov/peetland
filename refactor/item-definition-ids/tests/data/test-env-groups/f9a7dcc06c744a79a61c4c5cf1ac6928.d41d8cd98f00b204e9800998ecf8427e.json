@@ -1,1 +1,0 @@
-{"id":"f9a7dcc06c744a79a61c4c5cf1ac6928.d41d8cd98f00b204e9800998ecf8427e","fullName":"peetland:core/needs/__tests__/satiety.spec.ts#Satiety #getGain Если у съеденного нет тега сытости, возвращает 0","name":"Если у съеденного нет тега сытости, возвращает 0","status":"passed","testResultsByEnv":{"default":"fc19dd35ab8773b91ddcc04f91be34dc"}}

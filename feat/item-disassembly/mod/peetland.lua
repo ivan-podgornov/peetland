@@ -6492,12 +6492,12 @@ local ItemTag = ____item_2Dtag.ItemTag
 local BOOK_DISASSEMBLY = {{item = Item.WastePaper, count = 1}}
 --- Описания всех предметов
 ____exports.ITEM_DEFINITIONS = {
-    [Item.Money] = {name = "Деньги", properties = {}},
-    [Item.Bottles] = {name = "Бутылки", properties = {[ItemTag.Recyclable] = true}},
-    [Item.Booze] = {name = "Пойло", basePrice = 100, properties = {[ItemTag.Alcohol] = true}},
-    [Item.RomashkaLoaf] = {name = "Батон «Ромашка»", basePrice = 80, properties = {[ItemTag.Satiety] = 60}},
-    [Item.SmilePizza] = {name = "Пицца «Смайл»", basePrice = 120, properties = {[ItemTag.Satiety] = 100}},
-    [Item.WastePaper] = {name = "Макулатура", properties = {[ItemTag.Recyclable] = true}},
+    [Item.Money] = {disassembly = {}, name = "Деньги", properties = {}},
+    [Item.Bottles] = {disassembly = {}, name = "Бутылки", properties = {[ItemTag.Recyclable] = true}},
+    [Item.Booze] = {disassembly = {}, name = "Пойло", basePrice = 100, properties = {[ItemTag.Alcohol] = true}},
+    [Item.RomashkaLoaf] = {disassembly = {}, name = "Батон «Ромашка»", basePrice = 80, properties = {[ItemTag.Satiety] = 60}},
+    [Item.SmilePizza] = {disassembly = {}, name = "Пицца «Смайл»", basePrice = 120, properties = {[ItemTag.Satiety] = 100}},
+    [Item.WastePaper] = {disassembly = {}, name = "Макулатура", properties = {[ItemTag.Recyclable] = true}},
     [Item.UfoBook] = {disassembly = BOOK_DISASSEMBLY, name = "«Воспоминания о будущем»", properties = {[ItemTag.Recyclable] = true, [ItemTag.Book] = true}},
     [Item.SpaceBook] = {disassembly = BOOK_DISASSEMBLY, name = "«Занимательная астрономия»", properties = {[ItemTag.Recyclable] = true, [ItemTag.Book] = true}},
     [Item.PhysicsBook] = {disassembly = BOOK_DISASSEMBLY, name = "«Физика для самых маленьких»", properties = {[ItemTag.Recyclable] = true, [ItemTag.Book] = true}}
@@ -6543,6 +6543,11 @@ do
     local ____item_2Dcatalog = require("core.inventory.src.catalog.item-catalog")
     ____exports.ItemCatalog = ____item_2Dcatalog.ItemCatalog
 end
+return ____exports
+ end,
+["core.inventory.src.types"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
 return ____exports
  end,
 ["core.inventory.src.inventory"] = function(...) 
@@ -6662,7 +6667,7 @@ function Inventory.prototype.remove(self, item, count)
 end
 function Inventory.prototype.disassemble(self, item)
     local recipe = self.itemCatalog:getDefinition(item).disassembly
-    if not recipe then
+    if #recipe == 0 then
         error(
             __TS__New(Error, ("У предмета " .. item) .. " нет рецепта разбора"),
             0
@@ -6675,15 +6680,23 @@ function Inventory.prototype.disassemble(self, item)
             0
         )
     end
-    local updated = __TS__New(Map)
-    updated:set(item, current - 1)
     for ____, result in ipairs(recipe) do
         assertCount(result.count)
-        local total = (updated:get(result.item) or self:get(result.item)) + result.count
+        local initial = result.item == item and current - 1 or self:get(result.item)
+        local total = __TS__ArrayReduce(
+            recipe,
+            function(____, count, output) return output.item == result.item and count + output.count or count end,
+            initial
+        )
         assertCount(total)
-        updated:set(result.item, total)
     end
-    updated:forEach(function(____, count, id) return self:write(id, count) end)
+    self:write(item, current - 1)
+    for ____, result in ipairs(recipe) do
+        self:write(
+            result.item,
+            self:get(result.item) + result.count
+        )
+    end
 end
 function Inventory.prototype.write(self, item, count)
     if count == 0 then
@@ -6712,6 +6725,11 @@ function InventoryFactory.prototype.create(self, counts)
     end
     return __TS__New(Inventory, counts)
 end
+return ____exports
+ end,
+["core.inventory.src.readonly-inventory"] = function(...) 
+--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____exports = {}
 return ____exports
  end,
 ["core.inventory.src.index"] = function(...) 

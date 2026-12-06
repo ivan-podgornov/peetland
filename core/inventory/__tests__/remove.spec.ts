@@ -59,7 +59,9 @@ describe('Inventory', () => {
       const inventory = new Inventory();
       inventory.set(Item.Money, 5);
 
-      expect(() => inventory.remove(Item.Money, -1)).toThrow(RangeError);
+      expect(() => inventory.remove(Item.Money, -1)).toThrow(
+        new RangeError('Количество должно быть конечным неотрицательным числом, получено -1')
+      );
     });
 
     it('Отнимает дробное количество', () => {
@@ -75,7 +77,9 @@ describe('Inventory', () => {
       const inventory = new Inventory();
       inventory.set(Item.Money, 5);
 
-      expect(() => inventory.remove(Item.Money, NaN)).toThrow(RangeError);
+      expect(() => inventory.remove(Item.Money, NaN)).toThrow(
+        new RangeError('Количество должно быть конечным неотрицательным числом, получено NaN')
+      );
     });
   });
 });

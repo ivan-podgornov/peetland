@@ -29,7 +29,9 @@ describe('Inventory', () => {
     });
 
     it('Если количество отрицательное, выбрасывает RangeError', () => {
-      expect(() => new Inventory({ [Item.Money]: -1 })).toThrow(RangeError);
+      expect(() => new Inventory({ [Item.Money]: -1 })).toThrow(
+        new RangeError('Количество должно быть конечным неотрицательным числом, получено -1')
+      );
     });
 
     it('Изменение переданного объекта не меняет инвентарь', () => {

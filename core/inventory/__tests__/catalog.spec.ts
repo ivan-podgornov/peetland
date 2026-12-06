@@ -1,8 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Item, ItemCatalog, ItemTag } from '../src';
 
 describe('ItemCatalog', () => {
+  describe('#constructor', () => {
+    it('Если валидатор выбрасывает ошибку, конструктор выбрасывает ту же ошибку', () => {
+      const error = new Error('Ошибка в описании предмета');
+      const validator = {
+        validate: vi.fn().mockThrow(error),
+        validateCount: vi.fn(),
+      };
+      expect(() => new ItemCatalog({ validator })).toThrow(error);
+    });
+
+    it('Создаёт каталог, если валидатор принимает описания предметов', () => {
+      const validator = {
+        validate: vi.fn(),
+        validateCount: vi.fn(),
+      };
+
+      expect(new ItemCatalog({ validator })).toBeInstanceOf(ItemCatalog);
+    });
+  });
+
   describe('#getDefinition', () => {
     it('Возвращает описание предмета: название, базовую цену и теги', () => {
       const catalog = new ItemCatalog();
@@ -10,6 +30,7 @@ describe('ItemCatalog', () => {
       const definition = catalog.getDefinition(Item.RomashkaLoaf);
 
       expect(definition).toStrictEqual({
+        disassembly: [],
         name: 'Батон «Ромашка»',
         basePrice: 80,
         properties: { [ItemTag.Satiety]: 60 },
@@ -22,6 +43,7 @@ describe('ItemCatalog', () => {
       const definition = catalog.getDefinition(Item.Money);
 
       expect(definition).toStrictEqual({
+        disassembly: [],
         name: 'Деньги',
         properties: {},
       });

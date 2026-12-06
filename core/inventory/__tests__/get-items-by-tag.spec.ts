@@ -39,6 +39,7 @@ describe('Inventory', () => {
     it('Копия из clone() возвращает предметы с тегом по каталогу оригинала, а не по умолчанию', () => {
       const catalog = createMockedItemCatalog({
         [Item.Money]: {
+          disassembly: [],
           name: 'Деньги',
           properties: {
             [ItemTag.Recyclable]: true,

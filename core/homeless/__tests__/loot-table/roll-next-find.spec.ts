@@ -56,6 +56,7 @@ describe('LootTable', () => {
     it('Книги берутся из каталога: предмет без тега книги в розыгрыш не попадает', () => {
       const catalog = createMockedItemCatalog({
         [Item.PhysicsBook]: {
+          disassembly: [],
           name: '«Физика для самых маленьких»',
           properties: {
             [ItemTag.Recyclable]: true,

@@ -6504,30 +6504,6 @@ ____exports.ITEM_DEFINITIONS = {
 }
 return ____exports
  end,
-["core.inventory.src.assert-count"] = function(...) 
-local ____lualib = require("lualib_bundle")
-local __TS__NumberIsFinite = ____lualib.__TS__NumberIsFinite
-local Error = ____lualib.Error
-local RangeError = ____lualib.RangeError
-local ReferenceError = ____lualib.ReferenceError
-local SyntaxError = ____lualib.SyntaxError
-local TypeError = ____lualib.TypeError
-local URIError = ____lualib.URIError
-local __TS__New = ____lualib.__TS__New
-local ____exports = {}
-function ____exports.assertCount(count)
-    if not __TS__NumberIsFinite(count) or count < 0 then
-        error(
-            __TS__New(
-                RangeError,
-                "Количество должно быть конечным неотрицательным числом, получено " .. tostring(count)
-            ),
-            0
-        )
-    end
-end
-return ____exports
- end,
 ["core.inventory.src.catalog.validator"] = function(...) 
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
@@ -6539,9 +6515,8 @@ local ReferenceError = ____lualib.ReferenceError
 local SyntaxError = ____lualib.SyntaxError
 local TypeError = ____lualib.TypeError
 local URIError = ____lualib.URIError
+local __TS__NumberIsFinite = ____lualib.__TS__NumberIsFinite
 local ____exports = {}
-local ____assert_2Dcount = require("core.inventory.src.assert-count")
-local assertCount = ____assert_2Dcount.assertCount
 ____exports.ItemDefinitionValidator = __TS__Class()
 local ItemDefinitionValidator = ____exports.ItemDefinitionValidator
 ItemDefinitionValidator.name = "ItemDefinitionValidator"
@@ -6552,18 +6527,29 @@ function ItemDefinitionValidator.prototype.validate(self, item, definition)
     for ____, result in ipairs(definition.disassembly) do
         if result.item == item then
             error(
-                __TS__New(Error, ("Рецепт " .. item) .. " содержит исходный предмет"),
+                __TS__New(Error, ("Рецепт разбора предмета " .. item) .. " содержит исходный предмет"),
                 0
             )
         end
         if seen:has(result.item) then
             error(
-                __TS__New(Error, (("Предмет " .. result.item) .. " повторяется в рецепте ") .. item),
+                __TS__New(Error, (("Предмет " .. result.item) .. " повторяется в рецепте разбора предмета ") .. item),
                 0
             )
         end
-        assertCount(result.count)
+        self:validateCount(result.count)
         seen:add(result.item)
+    end
+end
+function ItemDefinitionValidator.prototype.validateCount(self, count)
+    if not __TS__NumberIsFinite(count) or count < 0 then
+        error(
+            __TS__New(
+                RangeError,
+                "Количество должно быть конечным неотрицательным числом, получено " .. tostring(count)
+            ),
+            0
+        )
     end
 end
 return ____exports
@@ -6644,10 +6630,10 @@ local SyntaxError = ____lualib.SyntaxError
 local TypeError = ____lualib.TypeError
 local URIError = ____lualib.URIError
 local ____exports = {}
-local ____assert_2Dcount = require("core.inventory.src.assert-count")
-local assertCount = ____assert_2Dcount.assertCount
 local ____catalog = require("core.inventory.src.catalog.index")
 local ItemCatalog = ____catalog.ItemCatalog
+local ____validator = require("core.inventory.src.catalog.validator")
+local ItemDefinitionValidator = ____validator.ItemDefinitionValidator
 local ____item = require("core.inventory.src.item")
 local Item = ____item.Item
 --- Хранит количество каждого предмета. Количество — конечное неотрицательное число, в том числе
@@ -6664,10 +6650,15 @@ function Inventory.prototype.____constructor(self, counts, deps)
     end
     self.counts = __TS__New(Map)
     local ____deps_0 = deps
+    local validator = ____deps_0.validator
+    if validator == nil then
+        validator = __TS__New(ItemDefinitionValidator)
+    end
     local itemCatalog = ____deps_0.itemCatalog
     if itemCatalog == nil then
-        itemCatalog = __TS__New(ItemCatalog)
+        itemCatalog = __TS__New(ItemCatalog, {validator = validator})
     end
+    self.validator = validator
     self.itemCatalog = itemCatalog
     __TS__ArrayForEach(
         __TS__ObjectValues(Item),
@@ -6693,11 +6684,11 @@ function Inventory.prototype.clone(self)
     return __TS__New(
         ____exports.Inventory,
         self:getAll(),
-        {itemCatalog = self.itemCatalog}
+        {itemCatalog = self.itemCatalog, validator = self.validator}
     )
 end
 function Inventory.prototype.set(self, item, count)
-    assertCount(count)
+    self.validator:validateCount(count)
     self:write(item, count)
 end
 function Inventory.prototype.has(self, item)
@@ -6717,14 +6708,14 @@ function Inventory.prototype.getItemsByTag(self, tag)
     )
 end
 function Inventory.prototype.add(self, item, count)
-    assertCount(count)
+    self.validator:validateCount(count)
     self:write(
         item,
         self:get(item) + count
     )
 end
 function Inventory.prototype.remove(self, item, count)
-    assertCount(count)
+    self.validator:validateCount(count)
     local current = self:get(item)
     if current < count then
         return false
@@ -6748,7 +6739,7 @@ function Inventory.prototype.disassemble(self, item)
         )
     end
     for ____, result in ipairs(recipe) do
-        assertCount(self:get(result.item) + result.count)
+        self.validator:validateCount(self:get(result.item) + result.count)
     end
     self:write(item, current - 1)
     for ____, result in ipairs(recipe) do
